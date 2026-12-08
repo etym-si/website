@@ -1,3 +1,10 @@
 # Isolated git worktrees and agent scratch space
 .worktrees/
 .superpowers/
+
+# Secrets & local environment overrides (never commit)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*

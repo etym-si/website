@@ -8,3 +8,8 @@ public/_headers
 public/CREDITS.md
 public/licenses/
 src/generated/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
