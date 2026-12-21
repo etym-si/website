@@ -1,7 +1,10 @@
-// User settings (UI language, character script, sound, and narrator voices). Persisted locally; validated on load.
+// User settings (UI language, character script, sound, narrator voices, theme, and daily goal).
+// Persisted locally; validated on load.
 export type Lang = 'en' | 'zh';
 export type Script = 'simp' | 'trad';
 export type TtsMode = 'pack' | 'live' | 'kokoro';
+export type Theme = 'system' | 'light' | 'dark';
+
 export interface Settings {
   lang: Lang;
   script: Script;
@@ -10,10 +13,14 @@ export interface Settings {
   voiceZh: string;
   liveTts: boolean;
   ttsMode: TtsMode;
+  theme: Theme;
+  dailyGoal: number;
 }
 
 const KEY = 'etymsi.settings.v1';
 const VALID_VOICE = /^[a-z][a-z0-9-]{1,31}$/;
+const VALID_GOALS = new Set([5, 10, 20, 30]);
+
 const DEFAULTS: Settings = {
   lang: 'en',
   script: 'simp',
@@ -22,6 +29,8 @@ const DEFAULTS: Settings = {
   voiceZh: 'zh',
   liveTts: false,
   ttsMode: 'pack',
+  theme: 'system',
+  dailyGoal: 10,
 };
 
 function load(): Settings {
@@ -37,6 +46,8 @@ function load(): Settings {
         : o.liveTts === true
           ? 'live'
           : 'pack';
+    const theme: Theme = o.theme === 'light' || o.theme === 'dark' || o.theme === 'system' ? o.theme : 'system';
+    const dailyGoal = typeof o.dailyGoal === 'number' && VALID_GOALS.has(o.dailyGoal) ? o.dailyGoal : DEFAULTS.dailyGoal;
     return {
       lang: o.lang === 'zh' ? 'zh' : 'en',
       script: o.script === 'trad' ? 'trad' : 'simp',
@@ -45,6 +56,8 @@ function load(): Settings {
       voiceZh: typeof o.voiceZh === 'string' && VALID_VOICE.test(o.voiceZh) ? o.voiceZh : DEFAULTS.voiceZh,
       liveTts: ttsMode === 'live',
       ttsMode,
+      theme,
+      dailyGoal,
     };
   } catch {
     return { ...DEFAULTS }; // corrupted/blocked storage: fall back safely
@@ -58,6 +71,22 @@ export function settings(): Settings {
   return current;
 }
 
+export function isDarkEffective(): boolean {
+  if (current.theme === 'dark') return true;
+  if (current.theme === 'light') return false;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+}
+
+function applyDocumentAttrs(s: Settings): void {
+  const root = document.documentElement;
+  root.lang = s.lang === 'en' ? 'en' : s.script === 'trad' ? 'zh-Hant' : 'zh-Hans';
+  if (s.theme === 'system') {
+    delete root.dataset.theme;
+  } else {
+    root.dataset.theme = s.theme;
+  }
+}
+
 export function updateSettings(patch: Partial<Settings>): void {
   const next = { ...current, ...patch };
   if (patch.ttsMode !== undefined) {
@@ -65,13 +94,16 @@ export function updateSettings(patch: Partial<Settings>): void {
   } else if (patch.liveTts !== undefined) {
     next.ttsMode = patch.liveTts ? 'live' : 'pack';
   }
+  if (patch.dailyGoal !== undefined && !VALID_GOALS.has(patch.dailyGoal)) {
+    next.dailyGoal = DEFAULTS.dailyGoal;
+  }
   current = next;
   try {
     localStorage.setItem(KEY, JSON.stringify(current));
   } catch {
     /* storage unavailable (private mode): keep in memory */
   }
-  document.documentElement.lang = current.lang === 'en' ? 'en' : current.script === 'trad' ? 'zh-Hant' : 'zh-Hans';
+  applyDocumentAttrs(current);
   listeners.forEach((fn) => fn(current));
 }
 

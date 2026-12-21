@@ -255,7 +255,22 @@ function buildCollection(content: ContentSet, coll: CollectionDoc, signLocs: Map
       const clip = spoken ? clips.pronunciation(spoken, sys.data.pronounce?.voice) : undefined;
       if (clip && !prons.includes(clip)) prons.push(clip);
       const loc = signLocs.get(key)!;
-      signs[key] = { key, id: s.data.id, text: s.data.text, reading: primaryReading(sys, s), meaning: L(s.data.meaning), file: loc.file, range: loc.range, ...(clip ? { clip } : {}) };
+      const parts = s.data.origin?.parts?.map((p) => p.char).filter(Boolean);
+      const ancientCount = (s.data.forms ?? []).length;
+      signs[key] = {
+        key,
+        id: s.data.id,
+        text: s.data.text,
+        reading: primaryReading(sys, s),
+        meaning: L(s.data.meaning),
+        file: loc.file,
+        range: loc.range,
+        ...(clip ? { clip } : {}),
+        ...(s.data.origin?.type ? { originType: s.data.origin.type } : {}),
+        ...(parts?.length ? { parts } : {}),
+        ...(ancientCount ? { ancientCount } : {}),
+        ...(s.data.picture ? { hasPicture: true } : {}),
+      };
     }
   });
   const featured = (coll.data.featured ?? []).map((r) => qualify(r, system)).filter((k) => signLocs.has(k));

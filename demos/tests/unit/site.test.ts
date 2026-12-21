@@ -73,12 +73,19 @@ test('every say step in every bundle has a clip for every locale', () => {
   assert.equal(seenSigns.size, 502);
 });
 
-test('the collection bundle has lessons by the default rule and every pronunciation', () => {
+test('the collection bundle has lessons by the default rule, all units playable, and enriched summaries', () => {
   const coll = readCollectionSlice(site.files, site.catalog.collections[0]);
   assert.deepEqual(coll.lessons.slice(0, 5).map((l) => l.id), ['film-36/u1-l1', 'film-36/u1-l2', 'film-36/u1-l3', 'film-36/u1-review', 'film-36/u1-story']);
   assert.equal(Object.keys(coll.signs).length, 36);
   assert.equal(Object.keys(coll.audio!.clips).length, 36);
   assert.deepEqual(coll.stories.map((s) => s.unit), [1, 2, 3, 4, 5, 6]);
+  assert.ok(coll.units.every((u) => u.playable), 'every film-36 unit is playable');
+  assert.equal(coll.signs['han/马'].hasPicture, true);
+  assert.ok((coll.signs['han/马'].ancientCount ?? 0) >= 4);
+  const first500 = readCollectionSlice(site.files, site.catalog.collections[1]);
+  assert.equal(first500.signs['han/好'].originType, 'compound-ideogram');
+  assert.deepEqual(first500.signs['han/好'].parts, ['女', '子']);
+  assert.equal(first500.signs['han/你'].ancientCount, undefined);
 });
 
 test('_headers sends the strict CSP with blob: media, immutable caching, and octet-stream for .pack.gz shards', () => {

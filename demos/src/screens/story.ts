@@ -1,11 +1,14 @@
+// Story Time (#/story): animated folk-art stories where historical glyphs act out scenes,
+// plus a clickable character cast bar underneath so kids can immediately inspect & trace any character.
 import { h } from '../dom';
-import { t, tx } from '../i18n';
-import { header, scriptViewer, button } from '../ui/common';
+import { signText, t, tx } from '../i18n';
+import { button, header, mobileTabBar, scriptViewer, setPageTitle, siteFooter } from '../ui/common';
 import { Stage } from '../engine/stage';
 import { Player } from '../engine/player';
 import { withoutNarration } from '../engine/narration';
 import { loadCollection, loadStory } from '../content';
 import { storySource } from '../play-source';
+import { theaterHref } from '../ui/etymology';
 import type { StoryBundle } from '../../shared/bundle-types.ts';
 
 let narration = true;
@@ -30,14 +33,26 @@ export function storyPlayer(host: HTMLElement, opts: { onDone?: () => void; with
     else player.pause();
     playBtn.textContent = player.paused ? `▶ ${t('play')}` : `⏸ ${t('pause')}`;
   }, 'secondary');
-  const speedBtns = [0.5, 1, 2].map((x) => h('button', {
-    type: 'button', class: `chip ${x === speed ? 'on' : ''}`,
-    onclick: () => { speed = x; player.setSpeed(x); speedBtns.forEach((b, i) => b.classList.toggle('on', [0.5, 1, 2][i] === x)); },
+  const speedBtns = [0.5, 1, 1.5, 2].map((x) => h('button', {
+    type: 'button',
+    class: `chip num ${x === speed ? 'on' : ''}`,
+    onclick: () => {
+      speed = x;
+      player.setSpeed(x);
+      speedBtns.forEach((b, i) => b.classList.toggle('on', [0.5, 1, 1.5, 2][i] === x));
+    },
   }, `${x}×`));
   let current: StoryBundle | null = null;
   const narrBtn = h('button', {
-    type: 'button', class: `chip ${narration ? 'on' : ''}`, 'aria-pressed': String(narration),
-    onclick: () => { narration = !narration; narrBtn.classList.toggle('on', narration); if (current) void run(current); },
+    type: 'button',
+    class: `chip ${narration ? 'on' : ''}`,
+    'aria-pressed': String(narration),
+    onclick: () => {
+      narration = !narration;
+      narrBtn.classList.toggle('on', narration);
+      narrBtn.setAttribute('aria-pressed', String(narration));
+      if (current) void run(current);
+    },
   }, `🗣️ ${t('narration')}`);
   const controls = h('div', { class: 'controls' },
     playBtn,
@@ -60,12 +75,20 @@ export function storyPlayer(host: HTMLElement, opts: { onDone?: () => void; with
 
 export function renderStory(root: HTMLElement, r: { collection: string; story: string | null; index: number }): () => void {
   let alive = true;
+  setPageTitle(t('storyTitle'));
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const topicBar = h('div', { class: 'story-topic' });
+  const castBar = h('section', { class: 'story-cast-bar', hidden: true });
   const body = h('section', { class: 'story-main' }, topicBar);
   root.replaceChildren(
-    header(),
-    h('main', { class: 'story' }, h('h1', { class: 'page-title' }, `🎬 ${t('storyTitle')}`), tabs, body),
+    header({ active: 'story' }),
+    h('main', { id: 'main-content', class: 'story', tabindex: '-1' },
+      h('h1', { class: 'page-title' }, `🎬 ${t('storyTitle')}`),
+      tabs,
+      body,
+      castBar),
+    siteFooter(),
+    mobileTabBar('story'),
   );
   const sp = storyPlayer(body);
   void loadCollection(r.collection).then((coll) => {
@@ -73,10 +96,35 @@ export function renderStory(root: HTMLElement, r: { collection: string; story: s
     const byId = r.story ? coll.stories.findIndex((s) => s.id === r.story) : -1;
     const at = byId >= 0 ? byId : Math.min(Math.max(r.index, 1), coll.stories.length) - 1;
     const ref = coll.stories[at];
+    setPageTitle(`${tx(ref.title)} · ${t('storyTitle')}`);
     tabs.replaceChildren(...coll.stories.map((s, i) => h('a', {
-      href: `#/story/${coll.id}/${s.id}`, role: 'tab', class: `tab ${i === at ? 'on' : ''}`, 'aria-selected': String(i === at),
+      href: `#/story/${coll.id}/${s.id}`,
+      role: 'tab',
+      class: `tab ${i === at ? 'on' : ''}`,
+      'aria-selected': String(i === at),
     }, `${t('chapter')} ${i + 1}${t('chapter') === '第' ? '章' : ''} · ${tx(s.title)}`)));
     topicBar.textContent = `📖 ${tx(ref.title)} — ${tx(ref.topic)}`;
+
+    // Show clickable characters from this chapter's unit so learners can practice them directly
+    const unit = coll.units.find((u) => u.n === ref.unit);
+    if (unit) {
+      const chips = unit.signs
+        .map((k) => coll.signs[k])
+        .filter(Boolean)
+        .map((s) => h('a', { href: theaterHref(s.key), class: 'family-chip' },
+          h('span', { class: 'family-char', lang: 'zh' }, signText(s.text)),
+          h('span', { class: 'family-meta' },
+            h('span', { class: 'family-pinyin' }, s.reading),
+            h('span', { class: 'family-meaning' }, tx(s.meaning)))));
+      if (chips.length) {
+        castBar.hidden = false;
+        castBar.replaceChildren(
+          h('h2', {}, `✨ ${t('unit')} ${unit.n} · ${t('pickChar')}`),
+          h('div', { class: 'story-cast-list' }, ...chips),
+        );
+      }
+    }
+
     const start = h('button', { type: 'button', class: 'start-overlay', 'aria-label': t('play') }, h('span', {}, '▶'));
     body.querySelector('.stage-box')?.appendChild(start);
     start.addEventListener('click', () => {

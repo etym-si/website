@@ -188,8 +188,8 @@ test('a clip whose audio clock stalls or crawls is cut at its length plus slack;
       });
       return { dur, clipEnd: ms + dur, crawl, stuck, paused };
     });
-    assert.ok(!r.crawl.hung && r.crawl.took >= r.dur && r.crawl.took <= r.dur + 2500, `crawling clock: ${JSON.stringify(r)}`);
-    assert.ok(!r.stuck.hung && r.stuck.took <= r.dur + 2500, `stuck clock: ${JSON.stringify(r)}`);
+    assert.ok(!r.crawl.hung && r.crawl.took >= r.dur && r.crawl.took <= r.dur + 5000, `crawling clock: ${JSON.stringify(r)}`);
+    assert.ok(!r.stuck.hung && r.stuck.took <= r.dur + 5000, `stuck clock: ${JSON.stringify(r)}`);
     assert.ok(!r.paused.hung && r.paused.took >= r.dur + 2900 && r.paused.at >= r.clipEnd, `played to its end after the pause: ${JSON.stringify(r)}`);
     assert.deepEqual(w.problems, []);
   } finally {

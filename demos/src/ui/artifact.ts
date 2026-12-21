@@ -112,13 +112,14 @@ export function openArtifact(a: CardB, b: CardSign, onModal?: (open: boolean) =>
   const marks = a.marks ?? [];
   const mainVisual = marks.length ? markedPhotoSvg(a.img, T(a.title), marks, 'a-full-svg') : photo(a.img, T(a.title));
   const compareBox = marks.length && mainVisual instanceof SVGSVGElement ? buildCompare(a, b, mainVisual) : null;
-  dialog = h('dialog', { class: 'a-dialog', 'aria-label': T(a.title) },
+  const titleId = 'artifact-dialog-title';
+  dialog = h('dialog', { class: 'a-dialog', 'aria-labelledby': titleId },
     close,
     h('div', { class: 'a-dialog-body' },
       h('div', { class: 'a-dialog-photos' }, mainVisual, a.img2 ? photo(a.img2, T(a.title)) : null),
       h('div', { class: 'a-dialog-text' },
         badge(a.kind),
-        h('h3', {}, T(a.title)),
+        h('h1', { id: titleId, class: 'a-dialog-heading' }, T(a.title)),
         h('p', {}, T(a.text)),
         compareBox,
         a.source ? h('p', { class: 'a-source' }, `${t('catalogue')}: ${a.source}`) : null,
@@ -126,7 +127,16 @@ export function openArtifact(a: CardB, b: CardSign, onModal?: (open: boolean) =>
         a.img2 ? creditLine(a.img2) : null)));
   const d = dialog;
   close.addEventListener('click', () => d.close());
-  d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // click on the backdrop
+  d.setAttribute('closedby', 'any');
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e: PointerEvent) => {
+      const r = d.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    d.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+    d.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) d.close(); });
+  }
   d.addEventListener('close', () => { d.remove(); onModal?.(false); });
   document.body.appendChild(d);
   onModal?.(true);

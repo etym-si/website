@@ -236,6 +236,10 @@ message SignSummaryProto {
   string file = 6;
   ByteRangeProto range = 7;
   string clip = 8;
+  string origin_type = 9;
+  repeated string parts = 10;
+  uint32 ancient_count = 11;
+  bool has_picture = 12;
 }
 
 message UnitProto {

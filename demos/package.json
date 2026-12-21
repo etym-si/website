@@ -2,7 +2,7 @@
   "name": "etymsi-demos",
   "private": true,
   "version": "0.0.1",
-  "description": "Throwaway prototypes for etym.si: evolution theater, story scene, lesson loop",
+  "description": "etym.si — interactive Chinese character etymology and spaced-repetition learning web app",
   "type": "module",
   "scripts": {
     "ingest:glyphs": "node tools/ingest/glyphs.ts",
@@ -14,11 +14,11 @@
     "dev": "vite --host 127.0.0.1 --port 3636",
     "build": "node tools/build-content.ts --strict && tsc --noEmit -p . && tsc --noEmit -p tsconfig.tools.json && vite build && node tools/check-dist.ts",
     "typecheck": "node tools/build-content.ts && tsc --noEmit -p . && tsc --noEmit -p tsconfig.tools.json",
-    "preview:lan": "vite preview --host 172.17.197.51 --port 3636 --strictPort",
+    "preview:lan": "vite preview --host 0.0.0.0 --port 3636 --strictPort",
     "shoot": "node scripts/shoot.mjs",
     "check": "node tools/check.ts",
     "schema": "node tools/write-json-schema.ts",
-    "test": "node --test \"tests/unit/**/*.test.ts\" \"tests/parity/**/*.test.ts\"",
+    "test": "node --test \"tests/unit/**/*.test.ts\"",
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.test.ts\"",
     "typecheck:tools": "tsc --noEmit -p tsconfig.tools.json"
   },

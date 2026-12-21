@@ -1,9 +1,10 @@
-// Live Pack & Lazy-Load Inspector: visualizes the multi-member .pack.gz shards (<=20 MiB each),
+// Live Pack & Lazy-Load Inspector: native <dialog> visualizing multi-member .pack.gz shards,
 // Protobuf + gzip compression savings, and every HTTP 206 byte-range slice lazy-loaded in the session.
 import { h, s } from '../dom';
 import { CATALOG } from '../content';
 import { chime } from '../audio';
 import { packTelemetry } from '../pack-loader';
+import { t } from '../i18n';
 
 function fmtBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -16,22 +17,35 @@ function shortShard(file: string): string {
   return base.replace(/\.[0-9a-f]{10}\.pack\.gz$/, '.pack.gz');
 }
 
-let activeModal: HTMLElement | null = null;
+export function attachLightDismiss(dialog: HTMLDialogElement): void {
+  dialog.setAttribute('closedby', 'any');
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+    dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(); });
+  }
+}
+
+let activeDialog: HTMLDialogElement | null = null;
 let unsubscribeModal: (() => void) | null = null;
 
-function closeInspector(): void {
+function cleanupInspector(): void {
   if (unsubscribeModal) {
     unsubscribeModal();
     unsubscribeModal = null;
   }
-  if (activeModal) {
-    activeModal.remove();
-    activeModal = null;
+  if (activeDialog) {
+    activeDialog.remove();
+    activeDialog = null;
   }
 }
 
 export function openPackInspector(): void {
-  closeInspector();
+  cleanupInspector();
   const packs = CATALOG.packs ?? [];
   const body = h('div', { class: 'pack-dialog-body' });
 
@@ -47,16 +61,16 @@ export function openPackInspector(): void {
     const kpis = h('div', { class: 'pack-kpis' },
       h('div', { class: 'pack-kpi' },
         h('span', { class: 'pack-kpi-label' }, 'Batched Shards (≤20 MiB cap)'),
-        h('strong', { class: 'pack-kpi-val' }, `${sum.shardCount} .pack.gz files`),
-        h('span', { class: 'pack-kpi-sub' }, '502 signs + 6 stories + 3,432 clips')),
+        h('strong', { class: 'pack-kpi-val num' }, `${sum.shardCount} .pack.gz files`),
+        h('span', { class: 'pack-kpi-sub' }, '502 signs + 6 stories + audio clips')),
       h('div', { class: 'pack-kpi' },
         h('span', { class: 'pack-kpi-label' }, 'Protobuf + Gzip Corpus'),
-        h('strong', { class: 'pack-kpi-val' }, `${fmtBytes(sum.totalPackGzBytes)}`),
-        h('span', { class: 'pack-kpi-sub' }, `from ${fmtBytes(sum.totalPackRawBytes)} raw (−${savedPct}%)`)),
+        h('strong', { class: 'pack-kpi-val num' }, `${fmtBytes(sum.totalPackGzBytes)}`),
+        h('span', { class: 'pack-kpi-sub num' }, `from ${fmtBytes(sum.totalPackRawBytes)} raw (−${savedPct}%)`)),
       h('div', { class: 'pack-kpi accent' },
         h('span', { class: 'pack-kpi-label' }, 'Lazy-Loaded This Session'),
-        h('strong', { class: 'pack-kpi-val' }, `${ fmtBytes(sum.fetchedGzBytes) } (${sum.slices} slices)`),
-        h('span', { class: 'pack-kpi-sub' }, `${fmtBytes(sum.fetchedRawBytes)} gunzipped · ${fetchedPct}% of corpus`)),
+        h('strong', { class: 'pack-kpi-val num' }, `${fmtBytes(sum.fetchedGzBytes)} (${sum.slices} slices)`),
+        h('span', { class: 'pack-kpi-sub num' }, `${fmtBytes(sum.fetchedRawBytes)} gunzipped · ${fetchedPct}% of corpus`)),
     );
 
     const shardRows = packs.map((p) => {
@@ -82,8 +96,8 @@ export function openPackInspector(): void {
       return h('div', { class: `pack-shard-row ${hits.length ? 'active' : ''}` },
         h('div', { class: 'pack-shard-meta' },
           h('code', { class: 'pack-shard-name' }, shortShard(p.file)),
-          h('span', { class: 'pack-shard-size' }, `${fmtBytes(p.bytes)} gz / ${fmtBytes(p.rawBytes)} raw · ${p.items} members`),
-          h('span', { class: 'pack-shard-hits' }, hits.length ? `${hits.length} slice(s) · ${fmtBytes(hitBytes)}` : 'idle')),
+          h('span', { class: 'pack-shard-size num' }, `${fmtBytes(p.bytes)} gz / ${fmtBytes(p.rawBytes)} raw · ${p.items} members`),
+          h('span', { class: 'pack-shard-hits num' }, hits.length ? `${hits.length} slice(s) · ${fmtBytes(hitBytes)}` : 'idle')),
         bar,
       );
     });
@@ -91,36 +105,37 @@ export function openPackInspector(): void {
     const logRows = packTelemetry.entries.slice(0, 40).map((e) => {
       const [start, len] = e.range;
       return h('tr', { class: 'pack-log-row' },
-        h('td', {}, `#${e.id}`),
+        h('td', { class: 'num' }, `#${e.id}`),
         h('td', {}, h('span', { class: `pack-tag ${e.kind}` }, e.kind === 'proto' ? 'Protobuf.gz' : 'MP3.gz')),
         h('td', {}, h('code', {}, e.label)),
         h('td', {}, h('code', {}, shortShard(e.file))),
-        h('td', {}, h('code', {}, `${start}..${start + len - 1}`)),
-        h('td', {}, `${fmtBytes(e.gzBytes)} → ${fmtBytes(e.rawBytes)}`),
-        h('td', {}, h('span', { class: 'pack-status' }, `HTTP ${e.status}`)),
-        h('td', {}, `${e.ms} ms`),
+        h('td', { class: 'num' }, h('code', {}, `${start}..${start + len - 1}`)),
+        h('td', { class: 'num' }, `${fmtBytes(e.gzBytes)} → ${fmtBytes(e.rawBytes)}`),
+        h('td', { class: 'num' }, h('span', { class: 'pack-status' }, `HTTP ${e.status}`)),
+        h('td', { class: 'num' }, `${e.ms} ms`),
       );
     });
 
     body.replaceChildren(
       kpis,
       h('section', { class: 'pack-section' },
-        h('h4', {}, 'Shard Map (RFC 1952 Multi-Member .pack.gz · ≤20 MiB per file)'),
+        h('h2', {}, 'Shard Map (RFC 1952 Multi-Member .pack.gz · ≤20 MiB per file)'),
         h('div', { class: 'pack-shards' }, ...shardRows)),
       h('section', { class: 'pack-section' },
-        h('h4', {}, 'Live HTTP 206 Byte-Range & DecompressionStream("gzip") Log'),
+        h('h2', {}, 'Live HTTP 206 Byte-Range & DecompressionStream("gzip") Log'),
         h('div', { class: 'pack-table-wrap' },
           h('table', { class: 'pack-table' },
+            h('caption', { class: 'visually-hidden' }, 'HTTP 206 range requests log'),
             h('thead', {},
               h('tr', {},
-                h('th', {}, '#'),
-                h('th', {}, 'Format'),
-                h('th', {}, 'Bundle / Section'),
-                h('th', {}, 'Shard'),
-                h('th', {}, 'Range (bytes)'),
-                h('th', {}, 'Gzip → Gunzipped'),
-                h('th', {}, 'Status'),
-                h('th', {}, 'Time'))),
+                h('th', { scope: 'col' }, '#'),
+                h('th', { scope: 'col' }, 'Format'),
+                h('th', { scope: 'col' }, 'Bundle / Section'),
+                h('th', { scope: 'col' }, 'Shard'),
+                h('th', { scope: 'col' }, 'Range (bytes)'),
+                h('th', { scope: 'col' }, 'Gzip → Gunzipped'),
+                h('th', { scope: 'col' }, 'Status'),
+                h('th', { scope: 'col' }, 'Time'))),
             h('tbody', {}, ...logRows)))),
     );
   };
@@ -128,36 +143,35 @@ export function openPackInspector(): void {
   render();
   unsubscribeModal = packTelemetry.subscribe(render);
 
-  const modal = h('div', {
-    class: 'modal-backdrop pack-backdrop',
-    onclick: (ev: Event) => { if (ev.target === modal) closeInspector(); },
-  },
-    h('div', { class: 'pack-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Pack & Lazy-Load Inspector' },
-      h('div', { class: 'pack-dialog-head' },
-        h('div', {},
-          h('h3', { class: 'pack-dialog-title' }, '📦 Protobuf + Multi-Member .pack.gz Lazy-Load Inspector'),
-          h('p', { class: 'pack-dialog-sub' },
-            'Every sign, story, collection (proto3) and voice audio section is gzipped as an independent RFC 1952 member inside <=20 MiB .pack.gz shards, fetched via HTTP 206 byte ranges, and decompressed in the browser via DecompressionStream("gzip").')),
-        h('button', {
-          type: 'button',
-          class: 'chip pack-close',
-          'aria-label': 'Close Pack Inspector',
-          onclick: () => { chime('tap'); closeInspector(); },
-        }, '✕')),
-      body),
+  const titleId = 'pack-dialog-title';
+  const dialog = h('dialog', { class: 'pack-dialog', 'aria-labelledby': titleId },
+    h('div', { class: 'pack-dialog-head' },
+      h('div', {},
+        h('h1', { id: titleId, class: 'pack-dialog-title' }, '📦 Pack & Lazy-Load Inspector'),
+        h('p', { class: 'pack-dialog-sub' },
+          'Every sign, story, collection (proto3), and audio section is gzipped as an independent RFC 1952 member inside <=20 MiB .pack.gz shards, fetched via HTTP 206 byte ranges.')),
+      h('button', {
+        type: 'button',
+        class: 'icon-close',
+        'aria-label': t('close'),
+        autofocus: true,
+        onclick: () => { chime('tap'); dialog.close(); },
+      }, '✕')),
+    body,
   );
-
-  activeModal = modal;
-  document.body.appendChild(modal);
+  attachLightDismiss(dialog);
+  dialog.addEventListener('close', cleanupInspector);
+  activeDialog = dialog;
+  document.body.appendChild(dialog);
+  dialog.showModal();
 }
 
-/** Topbar pill that displays live lazy-loaded slice count & bytes and opens the Pack Inspector modal. */
+/** Subtle status pill (placed in footer) showing lazy-loaded slices and opening the Pack Inspector modal. */
 export function packPill(): HTMLButtonElement {
   const packs = CATALOG.packs ?? [];
   const btn = h('button', {
     type: 'button',
-    class: 'chip pack-pill',
-    title: 'Inspect Protobuf + .pack.gz Shards & Lazy-Loaded Byte Ranges',
+    class: 'chip pack-pill num',
     'aria-label': 'Inspect Protobuf and .pack.gz lazy-loaded shards',
     onclick: () => { chime('tap'); openPackInspector(); },
   });
@@ -167,7 +181,7 @@ export function packPill(): HTMLButtonElement {
   };
   update();
   const unsub = packTelemetry.subscribe(() => {
-    if (!btn.isConnected && activeModal === null) {
+    if (!btn.isConnected && activeDialog === null) {
       unsub();
       return;
     }

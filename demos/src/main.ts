@@ -1,4 +1,6 @@
 import './styles.css';
+import './explorer.css';
+import './learning.css';
 import './pictures.css';
 import { cancelSpeech } from './audio';
 import { defaultCollectionId, defaultSystemId } from './content';
@@ -9,6 +11,7 @@ import { renderTheater } from './screens/theater';
 import { renderStory } from './screens/story';
 import { renderPath } from './screens/path';
 import { renderLesson } from './screens/lesson';
+import { renderReview } from './screens/review';
 import { renderBook } from './screens/book';
 
 const app = document.getElementById('app');
@@ -29,6 +32,7 @@ function route(): void {
     case 'story': cleanup = renderStory(root, r); break;
     case 'learn': cleanup = renderPath(root, r.collection); break;
     case 'lesson': cleanup = renderLesson(root, r.collection, r.lesson); break;
+    case 'review': cleanup = renderReview(root, r.collection, r.mode); break;
     case 'book': cleanup = renderBook(root, r.collection); break;
     default: cleanup = renderHome(root);
   }
@@ -43,12 +47,13 @@ onSettingsChange((s) => {
     s.voiceEn !== last.voiceEn ||
     s.voiceZh !== last.voiceZh ||
     s.liveTts !== last.liveTts ||
-    s.ttsMode !== last.ttsMode;
+    s.ttsMode !== last.ttsMode ||
+    s.dailyGoal !== last.dailyGoal;
   last = { ...s };
   if (!s.sound) cancelSpeech();
   if (relayout) route();
 });
 
 window.addEventListener('hashchange', route);
-updateSettings({}); // sets <html lang>
+updateSettings({}); // sets <html lang> and data-theme
 route();

@@ -11,6 +11,11 @@ test('namespaced routes', () => {
   assert.deepEqual(parseRoute('#/lesson/film-36/u1-l1', d), { name: 'lesson', collection: 'film-36', lesson: 'u1-l1' });
   assert.deepEqual(parseRoute('#/learn/first-500', d), { name: 'learn', collection: 'first-500' });
   assert.deepEqual(parseRoute('#/book', d), { name: 'book', collection: 'film-36' });
+  assert.deepEqual(parseRoute('#/review', d), { name: 'review', collection: 'film-36', mode: 'flashcards' });
+  assert.deepEqual(parseRoute('#/review/first-500?mode=quiz', d), { name: 'review', collection: 'first-500', mode: 'quiz' });
+  assert.deepEqual(parseRoute('#/review/first-500?mode=match', d), { name: 'review', collection: 'first-500', mode: 'match' });
+  assert.deepEqual(parseRoute('#/review/match', d), { name: 'review', collection: 'film-36', mode: 'match' });
+  assert.deepEqual(parseRoute('#/review/writing', d), { name: 'review', collection: 'film-36', mode: 'writing' });
 });
 
 test('legacy links keep working', () => {
@@ -24,5 +29,6 @@ test('legacy links keep working', () => {
 test('junk is rejected', () => {
   assert.deepEqual(parseRoute('#/lesson/..%2F..%2Fx', d), { name: 'lesson', collection: 'film-36', lesson: '' });
   assert.deepEqual(parseRoute('#/theater/%E0%A4', d), { name: 'theater', sign: null });
+  assert.deepEqual(parseRoute('#/review?mode=bogus', d), { name: 'review', collection: 'film-36', mode: 'flashcards' });
   assert.deepEqual(parseRoute('#/nope', d), { name: 'home' });
 });
