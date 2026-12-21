@@ -1094,6 +1094,10 @@ export function encodeCollectionBundle(b: CollectionBundle): Uint8Array {
         sw.string(6, s.file);
         if (s.range) writeByteRange(sw, 7, s.range);
         if (s.clip) sw.string(8, s.clip);
+        if (s.originType) sw.string(9, s.originType);
+        for (const pt of s.parts ?? []) sw.string(10, pt);
+        if (s.ancientCount) sw.uint32(11, s.ancientCount);
+        if (s.hasPicture) sw.bool(12, true);
       });
     });
   }
@@ -1184,6 +1188,10 @@ export function decodeCollectionBundle(bytes: Uint8Array): CollectionBundle {
             const meaning: L10n = {};
             let range: ByteRange | undefined;
             let clip: string | undefined;
+            let originType: string | undefined;
+            const parts: string[] = [];
+            let ancientCount = 0;
+            let hasPicture = false;
             while (sr.next()) {
               switch (sr.field) {
                 case 1: sKey = sr.string(); break;
@@ -1194,6 +1202,10 @@ export function decodeCollectionBundle(bytes: Uint8Array): CollectionBundle {
                 case 6: file = sr.string(); break;
                 case 7: range = readByteRange(sr.sub()); break;
                 case 8: clip = sr.string(); break;
+                case 9: originType = sr.string(); break;
+                case 10: parts.push(sr.string()); break;
+                case 11: ancientCount = sr.uint32(); break;
+                case 12: hasPicture = sr.bool(); break;
                 default: sr.skip();
               }
             }
@@ -1206,6 +1218,10 @@ export function decodeCollectionBundle(bytes: Uint8Array): CollectionBundle {
               file,
               ...(range ? { range } : {}),
               ...(clip ? { clip } : {}),
+              ...(originType ? { originType } : {}),
+              ...(parts.length ? { parts } : {}),
+              ...(ancientCount ? { ancientCount } : {}),
+              ...(hasPicture ? { hasPicture: true } : {}),
             };
           } else mr.skip();
         }

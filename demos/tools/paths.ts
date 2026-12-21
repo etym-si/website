@@ -7,7 +7,6 @@ export const CONTENT_DIR = path.join(REPO, 'content');
 export const MEDIA_DIR = path.join(REPO, 'media');
 export const PUBLIC_DIR = path.join(DEMOS, 'public');
 export const GENERATED_DIR = path.join(DEMOS, 'src', 'generated');
-export const GOLDEN_DIR = path.join(DEMOS, 'tests', 'golden');
 export const TMP_DIR = path.join(DEMOS, 'tests', '.tmp');
 
 /** Repo-relative path with forward slashes (used in diagnostics). */

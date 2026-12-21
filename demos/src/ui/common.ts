@@ -1,88 +1,159 @@
-// Shared UI building blocks.
+// Shared UI building blocks: clean responsive header, skip link, footer, interactive timeline, mascot, confetti.
 import { h, s } from '../dom';
-import { CATALOG } from '../content';
 import { t, tx } from '../i18n';
-import { settings, updateSettings, type TtsMode } from '../settings';
-import { chime, warmupKokoro } from '../audio';
-import { progress } from '../progress';
-import type { Step, SystemB, VoiceOptionB } from '../../shared/bundle-types.ts';
+import { settings, updateSettings } from '../settings';
+import { chime } from '../audio';
+import { dueTotalCount, progress } from '../progress';
+import type { Step, SystemB } from '../../shared/bundle-types.ts';
 import { buildMascot } from './mascot';
 import { packPill } from './pack-inspector';
+import { openSettingsDialog } from './settings-dialog';
 
-function ttsModePicker(current: TtsMode, onSelect: (m: TtsMode) => void): HTMLSelectElement {
-  const modes: { id: TtsMode; label: string }[] = [
-    { id: 'pack', label: '📦 Mode: Pack Audio (.pack.gz)' },
-    { id: 'live', label: '⚡ Mode: Live Edge-TTS (/api/tts)' },
-    { id: 'kokoro', label: '🧠 Mode: Kokoro Offline (82M fp32)' },
-  ];
-  const sel = h(
-    'select',
-    {
-      class: 'chip voice-select tts-mode-select',
-      'aria-label': 'TTS synthesis mode',
-      title: 'Choose between pre-packed audio, live Edge-TTS WebSocket, or 100% offline in-browser Kokoro-82M WASM',
-      onchange: (ev: Event) => {
-        chime('tap');
-        const val = (ev.target as HTMLSelectElement).value as TtsMode;
-        if (val === 'kokoro') warmupKokoro();
-        onSelect(val);
-      },
-    },
-    ...modes.map((m) => h('option', { value: m.id, selected: m.id === current ? 'selected' : undefined }, m.label)),
-  );
-  sel.value = current;
-  return sel;
-}
+export type NavSection = 'home' | 'learn' | 'review' | 'theater' | 'story' | 'book';
 
-function voicePicker(prefix: string, aria: string, options: VoiceOptionB[] | undefined, currentId: string, onSelect: (id: string) => void): HTMLSelectElement | null {
-  if (!options || options.length <= 1) return null;
-  const sel = h('select', {
-    class: 'chip voice-select',
-    'aria-label': aria,
-    title: aria,
-    onchange: (ev: Event) => {
-      chime('tap');
-      onSelect((ev.target as HTMLSelectElement).value);
-    },
-  },
-    ...options.map((o) => h('option', { value: o.id, selected: o.id === currentId ? 'selected' : undefined }, `${prefix}: ${o.label}`)),
-  );
-  sel.value = options.some((o) => o.id === currentId) ? currentId : options[0].id;
-  return sel;
-}
-
-export function button(label: string, onClick: () => void, variant: 'primary' | 'secondary' | 'ghost' | 'danger' = 'primary', extra: Record<string, string> = {}): HTMLButtonElement {
+export function button(
+  label: string,
+  onClick: () => void,
+  variant: 'primary' | 'secondary' | 'ghost' | 'danger' = 'primary',
+  extra: Record<string, string> = {},
+): HTMLButtonElement {
   return h('button', {
-    type: 'button', class: `btn btn-${variant}`, ...extra,
+    type: 'button',
+    class: `btn btn-${variant}`,
+    ...extra,
     onclick: () => { chime('tap'); onClick(); },
   }, label);
 }
 
-export function header(opts: { showStats?: boolean } = {}): HTMLElement {
+/** Update browser tab title dynamically on SPA navigation (WCAG 2.4.2). */
+export function setPageTitle(section?: string): void {
+  document.title = section ? `${section} · etym.si` : 'etym.si · Learn Chinese Characters Through Living History';
+}
+
+function getNavItems(due: number): { id: NavSection; href: string; label: string; icon: string; badge?: number }[] {
+  return [
+    { id: 'learn', href: '#/learn', label: t('navLearn'), icon: '🧭' },
+    { id: 'review', href: '#/review', label: t('navReview'), icon: '🧠', badge: due > 0 ? due : undefined },
+    { id: 'theater', href: '#/theater', label: t('navExplore'), icon: '🎭' },
+    { id: 'story', href: '#/story', label: t('navStories'), icon: '🎬' },
+    { id: 'book', href: '#/book', label: t('navCharacters'), icon: '📒' },
+  ];
+}
+
+export function header(opts: { showStats?: boolean; active?: NavSection } = {}): HTMLElement {
   const st = settings();
   const p = progress();
-  const toggle = (label: string, aria: string, active: boolean, on: () => void) =>
-    h('button', { type: 'button', class: `chip ${active ? 'on' : ''}`, 'aria-label': aria, 'aria-pressed': String(active), onclick: on }, label);
+  const due = dueTotalCount();
+  const active = opts.active ?? 'home';
+
+  const toggle = (label: string, aria: string, isOn: boolean, on: () => void) =>
+    h('button', {
+      type: 'button',
+      class: `chip ${isOn ? 'on' : ''}`,
+      'aria-label': aria,
+      'aria-pressed': String(isOn),
+      onclick: () => { chime('tap'); on(); },
+    }, label);
+
+  const navItems = getNavItems(due);
+
+  const menuId = 'mobile-site-menu';
+  const navLinks = (closePopover?: () => void) =>
+    navItems.map((item) =>
+      h('li', {},
+        h('a', {
+          href: item.href,
+          class: `nav-link ${active === item.id ? 'is-current' : ''}`,
+          'aria-current': active === item.id ? 'page' : undefined,
+          onclick: () => closePopover?.(),
+        },
+          h('span', { class: 'nav-ico', 'aria-hidden': 'true' }, item.icon),
+          h('span', {}, item.label),
+          item.badge ? h('span', { class: 'nav-badge num', 'aria-label': `${item.badge} ${t('dueForReview')}` }, String(item.badge)) : null)),
+    );
+
+  const mobileMenu = h('ul', { id: menuId, class: 'mobile-menu', popover: 'auto', role: 'list' });
+  const closePopover = () => {
+    try { (mobileMenu as HTMLElement & { hidePopover?: () => void }).hidePopover?.(); } catch { /* ignore */ }
+  };
+  mobileMenu.append(...navLinks(closePopover));
+
+  const menuBtn = h('button', {
+    type: 'button',
+    class: 'chip menu-toggle',
+    popovertarget: menuId,
+    popovertargetaction: 'toggle',
+    'aria-controls': menuId,
+    'aria-label': t('menu'),
+  }, '☰');
+
+  // Fallback for browsers without native Popover API
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    mobileMenu.hidden = true;
+    menuBtn.addEventListener('click', () => { mobileMenu.hidden = !mobileMenu.hidden; });
+  }
+
   return h('header', { class: 'topbar' },
-    h('a', { href: '#/', class: 'brand', 'aria-label': t('home') },
-      h('span', { class: 'brand-mark' }, '字'),
-      h('span', { class: 'brand-name' }, 'etym.si'),
-      h('span', { class: 'badge' }, t('prototype'))),
+    h('a', { href: '#main-content', class: 'skip-link visually-hidden' }, t('skipToContent')),
+    h('div', { class: 'topbar-left' },
+      h('a', { href: '#/', class: 'brand', 'aria-label': `${t('home')} — etym.si`, 'aria-current': active === 'home' ? 'page' : undefined },
+        h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, '字'),
+        h('span', { class: 'brand-name' }, 'etym.si')),
+      h('nav', { class: 'site-nav', 'aria-label': 'Primary' },
+        h('ul', { class: 'nav-list', role: 'list' }, ...navLinks()),
+        menuBtn,
+        mobileMenu)),
     h('div', { class: 'topbar-right' },
-      opts.showStats ? h('span', { class: 'stat streak', title: t('streak') }, `🔥 ${p.streak}`) : null,
-      opts.showStats ? h('span', { class: 'stat xp' }, `⭐ ${p.xp} XP`) : null,
-      packPill(),
-      ttsModePicker(st.ttsMode, (ttsMode) => updateSettings({ ttsMode })),
-      voicePicker('🎙️ EN', 'English narrator voice', CATALOG.voices?.en, st.voiceEn, (voiceEn) => updateSettings({ voiceEn })),
-      voicePicker('🎙️ 中文', 'Chinese narrator voice', CATALOG.voices?.zh, st.voiceZh, (voiceZh) => updateSettings({ voiceZh })),
-      h('div', { class: 'seg', role: 'group', 'aria-label': t('langToggle') },
+      opts.showStats || p.xp > 0
+        ? h('a', { href: '#/review', class: 'stat-group', 'aria-label': `${p.streak} ${t('streak')}, ${p.xp} XP` },
+          h('span', { class: 'stat streak num', title: t('streak') }, `🔥 ${p.streak}`),
+          h('span', { class: 'stat xp num' }, `⭐ ${p.xp}`))
+        : null,
+      h('div', { class: 'seg seg-lang', role: 'group', 'aria-label': t('langToggle') },
         toggle('EN', 'English', st.lang === 'en', () => updateSettings({ lang: 'en' })),
         toggle('中文', '中文', st.lang === 'zh', () => updateSettings({ lang: 'zh' }))),
-      h('div', { class: 'seg', role: 'group', 'aria-label': t('scriptToggle') },
+      h('div', { class: 'seg seg-script', role: 'group', 'aria-label': t('scriptToggle') },
         toggle('简', '简体', st.script === 'simp', () => updateSettings({ script: 'simp' })),
         toggle('繁', '繁體', st.script === 'trad', () => updateSettings({ script: 'trad' }))),
       toggle(st.sound ? '🔊' : '🔇', st.sound ? t('soundOn') : t('soundOff'), st.sound, () => updateSettings({ sound: !st.sound })),
+      h('button', {
+        type: 'button',
+        class: 'chip settings-btn',
+        'aria-label': t('settings'),
+        title: t('settings'),
+        onclick: () => { chime('tap'); openSettingsDialog(); },
+      }, '⚙️'),
     ),
+  );
+}
+
+/** Fixed bottom navigation bar on mobile and tablet screens (<= 820px). */
+export function mobileTabBar(active: NavSection = 'home'): HTMLElement {
+  const due = dueTotalCount();
+  const items = getNavItems(due);
+  return h('nav', { class: 'mobile-tabbar', 'aria-label': 'Mobile navigation' },
+    ...items.map((item) =>
+      h('a', {
+        href: item.href,
+        class: `mobile-tab ${active === item.id ? 'is-current' : ''}`,
+        'aria-current': active === item.id ? 'page' : undefined,
+      },
+        h('span', { class: 'mobile-tab-ico', 'aria-hidden': 'true' },
+          item.icon,
+          item.badge ? h('span', { class: 'mobile-tab-badge num' }, String(item.badge > 99 ? '99+' : item.badge)) : null),
+        h('span', { class: 'mobile-tab-label' }, item.label)),
+    ),
+  );
+}
+
+/** Clean site footer with attribution and unobtrusive Pack Inspector trigger. */
+export function siteFooter(): HTMLElement {
+  return h('footer', { class: 'site-footer' },
+    h('p', { class: 'footer-note' }, t('prototypeNote')),
+    h('div', { class: 'footer-meta' },
+      h('p', { class: 'credits' },
+        'Glyphs: Wikimedia Commons Ancient Chinese Characters Project (Public Domain) · Strokes: hanzi-writer-data (Arphic PL) · Inspired by 《三十六个字》 (1984)'),
+      packPill()),
   );
 }
 
@@ -109,21 +180,34 @@ export function scriptViewer(open = false): { el: HTMLElement; load: (steps: Ste
 }
 
 function compact(st: Step): string {
-  // one readable line per step; keep only the English text and drop clip keys to keep it short
   return JSON.stringify(st, (k, v) => (k === 'zh-Hans' || k === 'zh-Hant' || k === 'clip' ? undefined : v));
 }
 
-/** The journey ribbon: one station per stage this character actually has. */
-export function timeline(stages: string[], sys: SystemB): { el: HTMLElement; set: (id: string, variant?: string) => void } {
+/** Interactive journey ribbon: one station per stage this character actually has. Clickable when onSelect is provided. */
+export function timeline(
+  stages: string[],
+  sys: SystemB,
+  onSelect?: (stageId: string) => void,
+): { el: HTMLElement; set: (id: string, variant?: string) => void } {
   const label = h('div', { class: 'tl-label' });
-  const metaOf = (id: string) => sys.stages.find((s) => s.id === id) ?? { id, icon: '•', color: '#888888', name: { en: id }, era: { en: '' } };
+  const metaOf = (id: string) => sys.stages.find((st) => st.id === id) ?? { id, icon: '•', color: '#888888', name: { en: id }, era: { en: '' } };
   const stations = stages.map((id) => {
     const meta = metaOf(id);
-    return h('li', { class: 'tl-station', 'data-stage': id, style: { '--c': meta.color } as Partial<CSSStyleDeclaration> },
-      h('span', { class: 'tl-dot' }, meta.icon),
-      h('span', { class: 'tl-name' }, tx(meta.name)));
+    const content = [
+      h('span', { class: 'tl-dot', 'aria-hidden': 'true' }, meta.icon),
+      h('span', { class: 'tl-name' }, tx(meta.name)),
+    ];
+    const inner = onSelect
+      ? h('button', {
+        type: 'button',
+        class: 'tl-btn',
+        'aria-label': `${tx(meta.name)} — ${tx(meta.era)}`,
+        onclick: () => { chime('tap'); onSelect(id); },
+      }, ...content)
+      : h('div', { class: 'tl-btn static' }, ...content);
+    return h('li', { class: 'tl-station', 'data-stage': id, style: { '--c': meta.color } as Partial<CSSStyleDeclaration> }, inner);
   });
-  const el = h('div', { class: 'timeline' }, h('ol', { class: 'tl-track' }, ...stations), label);
+  const el = h('div', { class: 'timeline' }, h('ol', { class: 'tl-track', role: 'list' }, ...stations), label);
   return {
     el,
     set(id, variant) {
@@ -132,6 +216,8 @@ export function timeline(stages: string[], sys: SystemB): { el: HTMLElement; set
         const isCur = li.dataset.stage === id;
         li.classList.toggle('current', isCur);
         li.classList.toggle('past', reached && !isCur);
+        const btn = li.querySelector('button');
+        if (btn) btn.setAttribute('aria-current', isCur ? 'step' : 'false');
         if (isCur) reached = false;
       }
       const meta = metaOf(id);
@@ -147,7 +233,7 @@ export function mascot(size = 120, mood: 'idle' | 'cheer' = 'idle'): SVGSVGEleme
 
 export function confetti(host: HTMLElement, n = 60): void {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  const colors = ['#e8453c', '#f5b82e', '#2fb67c', '#4aa3df', '#8b5cf6', '#ff7aa8'];
+  const colors = ['#d63a31', '#e8a215', '#1d8a5b', '#2276b8', '#7c4ee6', '#e0538b'];
   const layer = h('div', { class: 'confetti', 'aria-hidden': 'true' });
   host.appendChild(layer);
   const anims: Promise<unknown>[] = [];
@@ -166,6 +252,11 @@ export function confetti(host: HTMLElement, n = 60): void {
   Promise.allSettled(anims).then(() => layer.remove());
 }
 
-export function speakerButton(onClick: () => void, big = false): HTMLButtonElement {
-  return h('button', { type: 'button', class: `speaker ${big ? 'big' : ''}`, 'aria-label': t('tapToHear'), onclick: onClick }, '🔊');
+export function speakerButton(onClick: () => void, big = false, label?: string): HTMLButtonElement {
+  return h('button', {
+    type: 'button',
+    class: `speaker ${big ? 'big' : ''}`,
+    'aria-label': label ?? t('tapToHear'),
+    onclick: onClick,
+  }, '🔊');
 }

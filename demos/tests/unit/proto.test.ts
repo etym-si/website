@@ -249,6 +249,10 @@ test('SignBundle, StoryBundle and CollectionBundle round-trip losslessly through
         file: 'data/packs/pack-00.1234567890.pack.gz',
         range: [1440, 3200],
         clip: 'c'.repeat(64),
+        originType: 'pictogram',
+        parts: ['門'],
+        ancientCount: 1,
+        hasPicture: true,
       },
     },
     stories: [

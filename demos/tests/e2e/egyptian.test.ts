@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync } from 'node:fs';
 import path from 'node:path';
-import { CONTENT_DIR, DEMOS, TMP_DIR } from '../../tools/paths.ts';
+import { CONTENT_DIR, DEMOS, PUBLIC_DIR, TMP_DIR } from '../../tools/paths.ts';
 import { launchChromium } from '../helpers/browser.ts';
 import { EGYPT_FIXTURE } from '../helpers/fixture.ts';
 import { startTheater } from '../helpers/player.ts';
@@ -16,6 +16,10 @@ test('the Egyptian fixture builds and plays in the Theater', async () => {
   cpSync(EGYPT_FIXTURE, content, { recursive: true });
   copyFileSync(path.join(CONTENT_DIR, 'ui.yaml'), path.join(content, 'ui.yaml')); // the app needs every UI string
   const dirs = { public: path.join(tmp, 'public'), generated: path.join(tmp, 'generated'), dist: path.join(tmp, 'dist') };
+  mkdirSync(dirs.public, { recursive: true });
+  for (const icon of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png']) {
+    copyFileSync(path.join(PUBLIC_DIR, icon), path.join(dirs.public, icon));
+  }
   runNode(['tools/build-content.ts', '--content', content, '--public', dirs.public, '--generated', dirs.generated]);
   runNode([path.join(DEMOS, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'error'],
     { ETYM_PUBLIC_DIR: dirs.public, ETYM_GENERATED_DIR: dirs.generated, ETYM_OUT_DIR: dirs.dist });

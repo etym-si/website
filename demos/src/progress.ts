@@ -1,35 +1,83 @@
 // Learner progress: stored only on this device (no accounts, no personal data — kid-privacy by design).
 import type { LessonB } from '../shared/bundle-types.ts';
 import { defaultCollectionId, defaultSystemId } from './content';
-import { freshProgress, parseProgress, type ProgressV2 } from './progress-migrate';
+import { freshProgress, parseProgress, type ProgressV3 } from './progress-migrate';
+import { freshCard, isDue, scheduleReview, type CardProgress, type ReviewQuality } from './srs';
 
-export type Progress = ProgressV2;
+export type Progress = ProgressV3;
 
-const KEY = 'etymsi.progress.v2';
-const LEGACY_KEY = 'etymsi.progress.v1'; // read once when v2 is absent
+const KEY_V3 = 'etymsi.progress.v3';
+const KEY_V2 = 'etymsi.progress.v2';
+const LEGACY_KEY = 'etymsi.progress.v1';
+
+const dayStr = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+function defaults() {
+  return { system: defaultSystemId(), collection: defaultCollectionId() };
+}
 
 function load(): Progress {
   try {
-    return parseProgress(localStorage.getItem(KEY), localStorage.getItem(LEGACY_KEY), { system: defaultSystemId(), collection: defaultCollectionId() });
+    const v3 = localStorage.getItem(KEY_V3);
+    const v2 = localStorage.getItem(KEY_V2);
+    const v1 = localStorage.getItem(LEGACY_KEY);
+    return parseProgress(v3 ?? v2, v1, defaults());
   } catch {
-    return freshProgress(); // storage blocked
+    return freshProgress();
   }
 }
 
 let state = load();
+const listeners = new Set<() => void>();
 
 function save(): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY_V3, JSON.stringify(state));
   } catch {
     /* storage unavailable: progress lives for this session only */
   }
+  listeners.forEach((fn) => fn());
 }
 
-const dayStr = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function touchToday(learnedDelta = 0, reviewedDelta = 0): void {
+  const today = dayStr(new Date());
+  const yesterday = dayStr(new Date(Date.now() - 86_400_000));
+  if (state.lastDay !== today) {
+    state.streak = state.lastDay === yesterday ? state.streak + 1 : 1;
+    state.lastDay = today;
+  }
+  if (state.daily.date !== today) {
+    state.daily = { date: today, reviewed: 0, learned: 0 };
+  }
+  state.daily.learned += learnedDelta;
+  state.daily.reviewed += reviewedDelta;
+}
+
+export function onProgressChange(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
 
 export function progress(): Readonly<Progress> {
   return state;
+}
+
+export function todayReviewedCount(): number {
+  const today = dayStr(new Date());
+  return state.daily.date === today ? state.daily.reviewed : 0;
+}
+
+export function dueTotalCount(nowMs = Date.now()): number {
+  let n = 0;
+  for (const c of Object.values(state.cards)) {
+    if (isDue(c, nowMs)) n++;
+  }
+  return n;
+}
+
+export function cardOf(signKey: string): CardProgress | undefined {
+  return state.cards[signKey];
 }
 
 export interface Award {
@@ -39,26 +87,86 @@ export interface Award {
   streak: number;
 }
 
-export function completeLesson(lesson: LessonB, mistakes: number): Award {
+/** Record an individual recall/writing exercise outcome for a character (used in lessons, explorer writing, and review studio). */
+export function recordPractice(signKey: string, quality: ReviewQuality, opts: { xp?: number; nowMs?: number } = {}): CardProgress {
+  const now = opts.nowMs ?? Date.now();
+  const isNew = !state.cards[signKey];
+  const next = scheduleReview(state.cards[signKey], quality, now);
+  state.cards[signKey] = next;
+  if (!state.stickers.includes(signKey)) state.stickers.push(signKey);
+  const xpGain = opts.xp ?? (quality === 'again' ? 1 : quality === 'hard' ? 2 : 3);
+  state.xp += xpGain;
+  touchToday(isNew ? 1 : 0, 1);
+  save();
+  return next;
+}
+
+/** Add a character directly to the learner's study/review deck (e.g. from Character Explorer). */
+export function addToDeck(signKey: string, nowMs = Date.now()): boolean {
+  if (state.cards[signKey]) return false;
+  state.cards[signKey] = freshCard(nowMs);
+  if (!state.stickers.includes(signKey)) state.stickers.push(signKey);
+  touchToday(1, 0);
+  save();
+  return true;
+}
+
+/** Remove a character from the review deck. */
+export function removeFromDeck(signKey: string): boolean {
+  if (!state.cards[signKey] && !state.stickers.includes(signKey)) return false;
+  delete state.cards[signKey];
+  state.stickers = state.stickers.filter((k) => k !== signKey);
+  save();
+  return true;
+}
+
+export function completeLesson(lesson: LessonB, mistakes: number, signMistakes: Record<string, number> = {}): Award {
   const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
-  const xp = lesson.kind === 'story' ? 15 : 10 + (stars === 3 ? 5 : 0);
-  const today = dayStr(new Date());
-  const yesterday = dayStr(new Date(Date.now() - 86_400_000));
-  if (state.lastDay !== today) state.streak = state.lastDay === yesterday ? state.streak + 1 : 1;
-  state.lastDay = today;
+  const xp = lesson.kind === 'story' ? 15 : 12 + (stars === 3 ? 6 : 0);
+  const now = Date.now();
   state.xp += xp;
   state.done[lesson.id] = Math.max(state.done[lesson.id] ?? 0, stars);
-  const newStickers = lesson.kind === 'learn' ? lesson.signs.filter((k) => !state.stickers.includes(k)) : [];
-  state.stickers.push(...newStickers);
+  const newStickers: string[] = [];
+
+  if (lesson.kind === 'learn' || lesson.kind === 'review') {
+    for (const k of lesson.signs) {
+      const had = state.stickers.includes(k);
+      if (!had) {
+        state.stickers.push(k);
+        newStickers.push(k);
+      }
+      const misses = signMistakes[k] ?? 0;
+      const quality: ReviewQuality = misses === 0 ? 'good' : misses === 1 ? 'hard' : 'again';
+      state.cards[k] = scheduleReview(state.cards[k], quality, now);
+    }
+  }
+
+  touchToday(newStickers.length, lesson.kind === 'story' ? 1 : lesson.signs.length);
   save();
   return { xp, stars, newStickers, streak: state.streak };
 }
 
-/** A lesson is open when it's the first of its collection or the previous lesson is done. */
-export function isUnlocked(lesson: LessonB, lessons: LessonB[]): boolean {
-  const i = lessons.findIndex((l) => l.id === lesson.id);
-  if (i <= 0) return true;
-  return !!state.done[lessons[i - 1].id];
+/** Every lesson in a playable unit is open so learners can jump to any theme without artificial locks. */
+export function isUnlocked(_lesson: LessonB, _lessons: LessonB[]): boolean {
+  return true;
+}
+
+export function exportProgressJson(): string {
+  return JSON.stringify(state, null, 2);
+}
+
+export function importProgressJson(raw: string): { ok: boolean } {
+  try {
+    const parsedObj: unknown = JSON.parse(raw);
+    if (!parsedObj || typeof parsedObj !== 'object' || Array.isArray(parsedObj)) return { ok: false };
+    const v = (parsedObj as Record<string, unknown>).v;
+    if (v !== 1 && v !== 2 && v !== 3) return { ok: false };
+    state = parseProgress(v === 1 ? null : raw, v === 1 ? raw : null, defaults());
+    save();
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
 }
 
 export function resetProgress(): void {
