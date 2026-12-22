@@ -8,13 +8,26 @@
   min-height: clamp(420px, 35vw, 600px);
   padding: 44px var(--gutter) 60px;
   margin: 0;
-  background: #f7eddc;
+  background: #f4ede0;
   color: #26322d;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
 }
 .home .hero-mascot, .home .hero .scene { position: absolute; inset: 0; margin: 0; max-width: none; width: 100%; height: 100%; z-index: -1; }
-.home .hero .scene { object-fit: fill; }
+.home .hero .scene { object-fit: cover; object-position: 78% 46%; }
+[data-learner=standard] .home .hero .scene {
+  left: auto;
+  right: 0;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  aspect-ratio: 1344 / 756;
+  object-fit: cover;
+  object-position: right center;
+  mask-image: linear-gradient(to right, transparent, #000 18%);
+}
 .home .hero-left { width: 49%; }
-.home .hero h1 { font-family: var(--display); font-size: clamp(42px, 4.8vw, 80px); line-height: 1.05; }
+.home .hero h1 { font-family: var(--display); font-size: clamp(2.6rem, 1.3rem + 3.2vw, 5rem); line-height: 1.05; }
 .home .hero h1 em { display: block; color: #9d2c1a; font-weight: 500; }
 .home .seal-line { font-size: 22px; font-weight: 700; color: #942f21; letter-spacing: .2em; margin-bottom: 18px; }
 .home .hero-sub { max-width: 41ch; color: inherit; line-height: 1.45; font-weight: 500; margin: 0; }
@@ -32,7 +45,7 @@
 .home .worked-example .sample { width: min(100%, 540px); }
 .home-search-wrap { width: 100%; }
 .home .home-search-wrap { margin-bottom: 18px; }
-.home-today:has(> div:not([hidden])) { display: grid; gap: 18px; grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: 32px; align-items: center; }
+.home-today:has(> div:not([hidden])) { display: grid; gap: 18px; grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: 32px; align-items: start; }
 .home .cards { grid-template-columns: repeat(3, minmax(0,1fr)); }
 [data-learner=kid] .home .card { border-radius: 20px; padding: 18px; box-shadow: 0 4px var(--border); }
 [data-learner=kid] .home .card-title { font: 600 20px var(--display); }
@@ -51,10 +64,10 @@
 .history-strip figcaption { color: var(--muted); font-size: 14px; font-weight: 600; }
 .history-strip svg { max-width: 100%; }
 /* Game cover */
-[data-learner=kid] .home .hero { color: var(--ocean); background: #a7e6f4; }
+[data-learner=kid] .home .hero { color: var(--ocean); background: #a7e6f4; border-bottom: 0; }
 [data-learner=kid] .hero-left { width: fit-content; max-width: 49%; text-align: center; }
 [data-learner=kid] .hero h1 {
-  font-size: clamp(66px,6.75vw,111px);
+  font-size: clamp(3.75rem, 1.8rem + 4.7vw, 6.8rem);
   line-height: .93;
   font-weight: 700;
   letter-spacing: -.035em;
@@ -111,7 +124,7 @@
 .play-tile:nth-child(3) { --tile: #09835d; }
 .play-tile:nth-child(4) { --tile: #8463b8; }
 .play-tile:nth-child(5) { --tile: #2173a5; }
-.chest-done { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; color: white; background: var(--jade); border: 2px solid white; border-radius: 50%; font-weight: 900; }
+.chest-done { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 30px; height: 30px; line-height: 1; color: white; background: var(--jade); border: 2px solid white; border-radius: 50%; font-weight: 900; }
 /* Daily picture rounds and sticker album */
 .collectible { display: inline-block; width: 60px; aspect-ratio: 1; background: url('./art/stickers.webp') 0 0 / 400% 400% no-repeat; flex: none; }
 dialog.hunt { width: min(94vw,510px); max-height: 90dvh; border: 0; border-radius: 30px; }
@@ -150,7 +163,8 @@ dialog.hunt { width: min(94vw,510px); max-height: 90dvh; border: 0; border-radiu
 }
 @media (max-width: 1050px) {
   .home .hero { min-height: 386px; }
-  [data-learner=kid] .hero h1 { font-size: 6.8vw; }
+  [data-learner=kid] .home .hero .scene { object-position: 86% 45%; }
+  [data-learner=kid] .hero h1 { font-size: clamp(2.8rem, 1.4rem + 4.8vw, 4.5rem); }
   [data-learner=kid] .hero .btn { padding: 10px 16px; min-width: 0; min-height: 52px; }
   .tile-label { padding-inline: 6px; }
   .tile-label svg { width: 22px; height: 22px; padding: 4px; }
@@ -168,12 +182,12 @@ dialog.hunt { width: min(94vw,510px); max-height: 90dvh; border: 0; border-radiu
   .home .hero .hero-cta-row { justify-content: center; }
   .home .hero-sub { margin-inline: auto; }
   [data-learner=standard] .home .hero { padding-bottom: 55vw; }
-  [data-learner=standard] .home .hero .scene { object-fit: cover; object-position: right 75%; height: 60vw; top: auto; mask-image: linear-gradient(transparent,#000 24%); }
-  [data-learner=standard] .hero h1 { font-size: clamp(36px,8.5vw,48px); }
+  [data-learner=standard] .home .hero .scene { left: 0; right: 0; width: 100%; max-width: none; aspect-ratio: auto; object-fit: cover; object-position: 82% 72%; height: 60vw; top: auto; mask-image: linear-gradient(transparent,#000 24%); }
+  [data-learner=standard] .hero h1 { font-size: clamp(2.25rem, 1.2rem + 6vw, 3rem); }
   [data-learner=standard] .seal-line { margin-bottom: 10px; font-size: 16px; }
   [data-learner=kid] .home .hero { min-height: 0; padding-bottom: min(79vw,380px); background: #79cce5; }
   [data-learner=kid] .home .hero .scene { top: auto; height: min(145vw,705px); object-fit: cover; object-position: center bottom; mask-image: linear-gradient(transparent,#000 24%); }
-  [data-learner=kid] .hero h1 { font-size: clamp(48px,13vw,64px); margin-bottom: 14px; }
+  [data-learner=kid] .hero h1 { font-size: clamp(3rem, 1.4rem + 9vw, 4rem); margin-bottom: 14px; }
   [data-learner=kid] .hero-sub { font-size: clamp(15px,4.25vw,20px); }
   [data-learner=kid] .hero .hero-cta-row { margin-top: 14px; }
   [data-learner=kid] .hero .btn { min-height: 46px; border-radius: 16px; padding-inline: 12px; }
