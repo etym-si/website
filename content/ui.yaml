@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=_schema/ui.schema.json
 strings:
-  tagline: { en: Learn Chinese characters through their living history, zh-Hans: 通过汉字演变，真正学会500个基础汉字, zh-Hant: 透過漢字演變，真正學會500個基礎漢字 }
+  tagline: { en: Learn Chinese characters by their roots, zh-Hans: 从字源开始学汉字, zh-Hant: 從字源開始學漢字 }
   heroSubtitle:
-    en: Master 502 foundational characters with 3,200-year visual origins, component breakdowns, stroke writing, and spaced repetition.
-    zh-Hans: 结合3200年字形演变、部件拆解、笔顺描摹与间隔复习，系统掌握502个基础汉字。
-    zh-Hant: 結合3200年字形演變、部件拆解、筆順描摹與間隔複習，系統掌握502個基礎漢字。
+    en: Watch a drawing become a character. Learn how it sounds, then read it in a phrase and test yourself from memory.
+    zh-Hans: 看图画怎样变成汉字，学读音，在短语中认字，再试试自己能记住多少。
+    zh-Hant: 看圖畫怎樣變成漢字，學讀音，在短語中認字，再試試自己能記住多少。
   prototype: { en: Beta, zh-Hans: 学习版, zh-Hant: 學習版 }
   prototypeNote:
     en: Free, open-source Chinese etymology & character mastery studio. Progress stays private on your device.
@@ -31,7 +31,7 @@ strings:
     zh-Hant: 循序漸進的課程：涵義、讀音、部件、聽辨與筆順描摹，全部單元自由學習。
   reviewTitle: { en: Spaced Review, zh-Hans: 间隔复习, zh-Hant: 間隔複習 }
   reviewDesc:
-    en: Active recall flashcards, quizzes, and blind writing drills scheduled right before you forget.
+    en: Active recall flashcards, quizzes, and blind writing drills based on your past answers.
     zh-Hans: 科学安排的闪卡、综合测验与默写练习，在遗忘前巩固记忆。
     zh-Hant: 科學安排的閃卡、綜合測驗與默寫練習，在遺忘前鞏固記憶。
   bookTitle: { en: My Characters, zh-Hans: 我的字库, zh-Hant: 我的字庫 }
@@ -40,9 +40,9 @@ strings:
     zh-Hans: 追踪已学汉字的掌握程度，筛选薄弱字并随时开始复习。
     zh-Hant: 追蹤已學漢字的掌握程度，篩選薄弱字並隨時開始複習。
   mascotHello:
-    en: Hi, I’m Gugu! Every character tells a story — learn its roots, practice writing it, and review before you forget.
-    zh-Hans: 你好，我是龟龟！每个汉字都有故事——看懂字源、动手描摹、按时复习，很快就能牢牢记住。
-    zh-Hant: 你好，我是龜龜！每個漢字都有故事——看懂字源、動手描摹、按時複習，很快就能牢牢記住。
+    en: Come back for a short review. Characters you miss come back sooner, and your progress stays on this device.
+    zh-Hans: 记得回来复习。答错的字会更早出现，学习进度保存在本机。
+    zh-Hant: 記得回來複習。答錯的字會更早出現，學習進度儲存在本機。
   home: { en: Home, zh-Hans: 首页, zh-Hant: 首頁 }
   navLearn: { en: Learn, zh-Hans: 课程, zh-Hant: 課程 }
   navReview: { en: Review, zh-Hans: 复习, zh-Hant: 複習 }
@@ -58,7 +58,7 @@ strings:
   reviewNow: { en: Review due now, zh-Hans: 立即复习, zh-Hant: 立即複習 }
   todayStudy: { en: Today’s progress, zh-Hans: 今日学习, zh-Hant: 今日學習 }
   dueForReview: { en: Due for review, zh-Hans: 待复习, zh-Hant: 待複習 }
-  charactersLearned: { en: Characters learned, zh-Hans: 已学汉字, zh-Hant: 已學漢字 }
+  charactersLearned: { en: In your deck, zh-Hans: 已学汉字, zh-Hant: 已學漢字 }
   dailyGoal: { en: Daily goal, zh-Hans: 每日目标, zh-Hant: 每日目標 }
   searchPlaceholder:
     en: "Search character, pinyin (e.g. ma), meaning, or radical…"
@@ -124,7 +124,7 @@ strings:
   storyDone: { en: Story complete!, zh-Hans: 故事看完了！, zh-Hant: 故事看完了！ }
   newStickers: { en: Added to your review deck, zh-Hans: 已加入你的字库与复习计划, zh-Hant: 已加入你的字庫與複習計畫 }
   mistakes: { en: mistakes, zh-Hans: 个错误, zh-Hant: 個錯誤 }
-  collected: { en: learned, zh-Hans: 已学习, zh-Hant: 已學習 }
+  collected: { en: in your deck, zh-Hans: 已学习, zh-Hant: 已學習 }
   bookEmpty: { en: Finish a lesson or add characters from Explorer to start your collection!, zh-Hans: 完成一节课程或在字源页加入汉字，开始积累你的字库！, zh-Hant: 完成一節課程或在字源頁加入漢字，開始累積你的字庫！ }
   resetProgress: { en: Reset progress, zh-Hans: 重置进度, zh-Hant: 重置進度 }
   resetConfirm: { en: Click again to confirm reset, zh-Hans: 再点一次确认重置, zh-Hant: 再點一次確認重置 }
@@ -178,7 +178,6 @@ strings:
   traditionalLabel: { en: Trad, zh-Hans: 繁, zh-Hant: 繁 }
   simplifiedLabel: { en: Simp, zh-Hans: 简, zh-Hant: 簡 }
   skipTrace: { en: Skip writing (keyboard), zh-Hans: 跳过手写, zh-Hant: 跳過手寫 }
-  keyboardHint: { en: "Shortcuts: 1–4 choose · R replay audio · Enter continue", zh-Hans: 快捷键：1–4 选择 · R 重播读音 · Enter 继续, zh-Hant: 快速鍵：1–4 選擇 · R 重播讀音 · Enter 繼續 }
   reviewHeading: { en: Spaced Review Studio, zh-Hans: 间隔复习工坊, zh-Hant: 間隔複習工坊 }
   reviewSubtitle: { en: "Strengthen long-term recall with active flashcards, mixed quizzes, and blind writing.", zh-Hans: 通过主动回忆闪卡、综合测验与默写，把认识的字变成长期记忆。, zh-Hant: 透過主動回憶閃卡、綜合測驗與默寫，把認識的字變成長期記憶。 }
   modeFlashcards: { en: Flashcards, zh-Hans: 记忆闪卡, zh-Hant: 記憶閃卡 }
@@ -243,3 +242,38 @@ strings:
   importError: { en: Invalid progress file., zh-Hans: 无效的进度文件。, zh-Hant: 無效的進度檔案。 }
   diagnosticsSection: { en: Data & Diagnostics, zh-Hans: 数据与诊断, zh-Hant: 資料與診斷 }
   openPackInspector: { en: Open Pack & Lazy-Load Inspector, zh-Hans: 打开分片与按需加载检查器, zh-Hant: 開啟分片與按需載入檢查器 }
+  firstLesson: { en: Start first lesson, zh-Hans: 开始第一课, zh-Hant: 開始第一課 }
+  courseMap: { en: Course map, zh-Hans: 课程地图, zh-Hant: 課程地圖 }
+  studyTools: { en: Courses and practice, zh-Hans: 课程与练习, zh-Hant: 課程與練習 }
+  readingQuestion: { en: Which character completes the phrase?, zh-Hans: 填入哪个字？, zh-Hant: 填入哪個字？ }
+  readAloud: { en: Read the whole phrase aloud. Use the pinyin above each character., zh-Hans: 看着拼音读一读整句话。, zh-Hant: 看著拼音讀一讀整句話。 }
+  withoutAudio: { en: Can’t listen? Show pinyin, zh-Hans: 不方便听？显示拼音, zh-Hant: 不方便聽？顯示拼音 }
+  practiceReading: { en: Read in context, zh-Hans: 语境练习, zh-Hant: 語境練習 }
+  practiceTones: { en: Type pinyin, zh-Hans: 输入拼音, zh-Hant: 輸入拼音 }
+  typeHint: { en: 'Use a tone mark or number (mǎ or ma3). Type v for ü and 5 for a neutral tone.', zh-Hans: '可用声调符号或数字（mǎ 或 ma3）。v 代表 ü，轻声用 5。', zh-Hant: '可用聲調符號或數字（mǎ 或 ma3）。v 代表 ü，輕聲用 5。' }
+  checkAnswer: { en: Check, zh-Hans: 检查, zh-Hant: 檢查 }
+  needChoices: { en: Show choices instead, zh-Hans: 改用选择题, zh-Hant: 改用選擇題 }
+  rememberTone: { en: 'The mark tells you how your voice moves.', zh-Hans: 声调符号表示音高的变化。, zh-Hant: 聲調符號表示音高的變化。 }
+  toneOne: { en: 'Tone 1 · high and level', zh-Hans: 第一声 · 高平, zh-Hant: 第一聲 · 高平 }
+  toneTwo: { en: 'Tone 2 · rise from the middle', zh-Hans: 第二声 · 上扬, zh-Hant: 第二聲 · 上揚 }
+  toneThree: { en: 'Tone 3 · dip low, then rise when said alone', zh-Hans: 第三声 · 低降，单读时再上扬, zh-Hant: 第三聲 · 低降，單讀時再上揚 }
+  toneFour: { en: 'Tone 4 · fall sharply', zh-Hans: 第四声 · 快速下降, zh-Hant: 第四聲 · 快速下降 }
+  toneFive: { en: 'Neutral tone · short and light', zh-Hans: 轻声 · 短而轻, zh-Hant: 輕聲 · 短而輕 }
+  pinyinKey: { en: 'Pinyin spells the sound. Try saying it before you listen.', zh-Hans: 先试着读出拼音，再听发音。, zh-Hant: 先試著讀出拼音，再聽發音。 }
+  recallGoal: { en: 'Learn the shape and sound. Then use each character in a phrase.', zh-Hans: 认字形，读字音，再把字填进短语。, zh-Hant: 認字形，讀字音，再把字填進短語。 }
+  reviewAt: { en: Next review, zh-Hans: 下次复习, zh-Hant: 下次複習 }
+  retryWord: { en: Needed another try, zh-Hans: 需要再练, zh-Hant: 需要再練 }
+  answeredFirst: { en: First try, zh-Hans: 一次答对, zh-Hant: 一次答對 }
+  studyLoading: { en: Opening your study materials…, zh-Hans: 正在加载学习内容…, zh-Hant: 正在載入學習內容… }
+  studyError: { en: 'Could not load the study materials. Check your connection and try again.', zh-Hans: 无法加载学习内容，请检查网络后重试。, zh-Hant: 無法載入學習內容，請檢查網路後重試。 }
+  retryLoad: { en: Try again, zh-Hans: 重试, zh-Hant: 重試 }
+  chooseHint: { en: 'Use the number keys to choose, then Enter to continue.', zh-Hans: 按数字键选择，按回车键继续。, zh-Hant: 按數字鍵選擇，按 Enter 鍵繼續。 }
+  writingSkipped: { en: Writing skipped, zh-Hans: 已跳过书写, zh-Hant: 已跳過書寫 }
+  matchRetry: { en: 'Those don’t match. Try another pair.', zh-Hans: 这两个不匹配，再试一对。, zh-Hant: 這兩個不匹配，再試一對。 }
+  stageSequence: { en: 'From oldest to newest', zh-Hans: 从古到今, zh-Hant: 從古到今 }
+  readingCheck: { en: Reading check, zh-Hans: 阅读理解, zh-Hant: 閱讀理解 }
+  showPronunciation: { en: Show pinyin, zh-Hans: 显示拼音, zh-Hant: 顯示拼音 }
+  listenPhrase: { en: Hear the phrase, zh-Hans: 听例句, zh-Hant: 聽例句 }
+  studyWithPinyin: { en: How do I read pinyin?, zh-Hans: 怎么看拼音？, zh-Hant: 怎麼看拼音？ }
+  resumeLesson: { en: Resume lesson, zh-Hans: 继续上次课程, zh-Hant: 繼續上次課程 }
+  restartLesson: { en: Start over, zh-Hans: 重新开始, zh-Hant: 重新開始 }

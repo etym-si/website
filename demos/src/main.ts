@@ -2,6 +2,7 @@ import './styles.css';
 import './explorer.css';
 import './learning.css';
 import './pictures.css';
+import './study.css';
 import { cancelSpeech } from './audio';
 import { defaultCollectionId, defaultSystemId } from './content';
 import { parseRoute } from './route';

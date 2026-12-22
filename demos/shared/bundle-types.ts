@@ -30,7 +30,9 @@ export interface AudioIndex {
 }
 export interface SignLabel { text: Record<string, string>; reading: string }
 export interface OriginB { type: string; parts?: { char: string; role: string; gloss?: L10n }[] }
+export type ReadingExample = { Hans: string; Hant: string; pinyin: string; en: string };
 export interface SignBundle {
+  example?: ReadingExample;
   v: 1; key: string; system: string; id: string; status: 'draft' | 'reviewed';
   text: Record<string, string>; readings: Record<string, string>; reading: string;
   meaning: L10n; fact: L10n; topic?: L10n;
@@ -56,7 +58,8 @@ export interface SignSummary {
   key: string; id: string; text: Record<string, string>; reading: string; meaning: L10n; file: string; range?: ByteRange; clip?: string;
   originType?: string; parts?: string[]; ancientCount?: number; hasPicture?: boolean;
 }
-export interface UnitB { n: number; title: L10n; color: string; playable: boolean; signs: string[]; story?: string }
+export type Passage = ReadingExample & { ask: string; askHans: string; askHant: string; answer: string };
+export interface UnitB { passage?: Passage; n: number; title: L10n; color: string; playable: boolean; signs: string[]; story?: string }
 export interface LessonB { id: string; unit: number; kind: 'learn' | 'review' | 'story'; signs: string[] }
 export interface StoryRefB { id: string; unit: number; title: L10n; topic: L10n; file: string; range?: ByteRange }
 export interface CollectionBundle {

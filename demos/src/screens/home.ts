@@ -1,22 +1,25 @@
 // Home screen: structured learner launchpad with clear next action, daily goal progress,
-// instant search across all 502 characters, and an offscreen-pausing evolution teaser.
-import { h } from '../dom';
+// instant search across all 502 characters, and a worked example.
+import { exampleLine } from '../ui/study';
+import { currentCourse, nextStudy } from '../study-path';
+import { h, s, prefersReducedMotion } from '../dom';
 import { signText, t, tx } from '../i18n';
 import { header, mascot, mobileTabBar, setPageTitle, siteFooter } from '../ui/common';
 import { Stage } from '../engine/stage';
 import { Player } from '../engine/player';
 import { CATALOG, defaultCollectionId, loadCollection, loadSign, system } from '../content';
-import { signSource } from '../play-source';
+import { glyphFromData, showInstant } from '../glyphs';
+import { firstGlyph, signSource } from '../play-source';
 import { dueTotalCount, progress, todayReviewedCount } from '../progress';
 import { settings } from '../settings';
 import { matchesSignQuery } from '../pinyin';
 import { theaterHref } from '../ui/etymology';
-import type { CollectionBundle, SignSummary, Step } from '../../shared/bundle-types.ts';
+import type { CollectionBundle, SignSummary } from '../../shared/bundle-types.ts';
 
 function card(href: string, icon: string, title: string, desc: string, cls: string): HTMLElement {
   return h('a', { href, class: `card ${cls}` },
     h('span', { class: 'card-icon', 'aria-hidden': 'true' }, icon),
-    h('span', { class: 'card-title' }, title),
+    h('span', { class: 'card-title' }, title), h('span', { 'aria-hidden': 'true' }, '→'),
     h('span', { class: 'card-desc' }, desc));
 }
 
@@ -24,7 +27,8 @@ export function renderHome(root: HTMLElement): () => void {
   setPageTitle();
   const stageBox = h('div', { class: 'teaser' });
   const teaserLink = h('a', { href: '#/theater', class: 'teaser-caption', hidden: true });
-  stageBox.appendChild(teaserLink);
+  const sampleLine = h('div', { class: 'sample-line' }, teaserLink, h('progress', { 'aria-label': t('studyLoading') }));
+  const course = currentCourse();
 
   const film36 = CATALOG.collections.find((c) => c.id === 'film-36');
   const first500 = CATALOG.collections.find((c) => c.id === 'first-500');
@@ -47,13 +51,22 @@ export function renderHome(root: HTMLElement): () => void {
       h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${goalPct}%` } })))
     : null;
 
-  const primaryCta = due > 0
-    ? h('a', { href: '#/review', class: 'btn btn-primary' }, `🧠 ${t('reviewNow')} (${due})`)
-    : h('a', { href: `#/learn/${mainCollId}`, class: 'btn btn-primary' }, `▶ ${hasStarted ? t('continueLearning') : t('startLearning')}`);
-
-  const secondaryCta = due > 0
-    ? h('a', { href: `#/learn/${mainCollId}`, class: 'btn btn-secondary' }, `🧭 ${t('continueLearning')}`)
-    : h('a', { href: `#/theater/${mainCollId}`, class: 'btn btn-secondary' }, `🔍 ${t('exploreAll')}`);
+  const lessonLink = h('a', { href: `#/learn/${course}`, class: `btn ${due ? 'btn-secondary' : 'btn-primary'}` },
+    p.checkpoint ? t('resumeLesson') : hasStarted ? t('continueLearning') : t('firstLesson'));
+  const actions = due
+    ? [h('a', { href: '#/review', class: 'btn btn-primary' }, `${t('reviewNow')} (${due})`), lessonLink]
+    : [lessonLink, h('a', { href: `#/learn/${course}`, class: 'btn btn-secondary' }, t('courseMap'))];
+  void loadCollection(course).then((coll) => {
+    const next = nextStudy(coll);
+    if (next) {
+      lessonLink.href = `#/lesson/${next.id}`;
+      lessonLink.append(' · ', h('span', { lang: 'zh' }, next.kind === 'learn'
+        ? next.signs.map((k) => signText(coll.signs[k].text)).join(' ') : tx(coll.units.find((u) => u.n === next.unit)!.title)));
+    } else {
+      lessonLink.textContent = t('courseMap');
+      if (!due) actions[1].replaceWith(h('a', { href: '#/review', class: 'btn btn-secondary' }, t('navReview')));
+    }
+  }).catch(() => { lessonLink.textContent = t('courseMap'); });
 
   // Quick search across all characters
   const searchInput = h('input', {
@@ -67,19 +80,20 @@ export function renderHome(root: HTMLElement): () => void {
   const resultsHost = h('div', { class: 'search-results', 'aria-live': 'polite', hidden: true });
   const searchWrap = h('section', { class: 'home-search-wrap', 'aria-label': t('searchResults') },
     h('div', { class: 'search-input-row' },
-      h('span', { 'aria-hidden': 'true' }, '🔎'),
+      s('svg', { 'aria-hidden': 'true', viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 },
+        s('circle', { cx: 10, cy: 10, r: 7 }), s('path', { d: 'M15 15L21 21' })),
       searchInput),
     resultsHost);
 
   const modeCards: HTMLElement[] = [
-    ...(film36 ? [card(`#/learn/${film36.id}`, '🌟', t('starterTitle'), t('starterDesc'), 'c6')] : []),
+    ...(film36 ? [card(`#/learn/${film36.id}`, '日', t('starterTitle'), t('starterDesc'), 'c6')] : []),
     first500
-      ? card(`#/learn/${first500.id}`, '🧭', tx(first500.title), t('first500Desc'), 'c3')
+      ? card(`#/learn/${first500.id}`, '人', tx(first500.title), t('first500Desc'), 'c3')
       : card('#/learn', '🧭', t('learnTitle'), t('learnDesc'), 'c3'),
-    card('#/review', '🧠', t('reviewTitle'), t('reviewDesc'), 'c5'),
-    card(`#/theater/${mainCollId}`, '🎭', t('theaterTitle'), t('theaterDesc'), 'c1'),
-    card('#/story', '🎬', t('storyTitle'), t('storyDesc'), 'c2'),
-    card(`#/book/${mainCollId}`, '📒', t('bookTitle'), t('bookDesc'), 'c4'),
+    card('#/review', signText({ Hans: '习', Hant: '習' }), t('reviewTitle'), t('reviewDesc'), 'c5'),
+    card('#/theater', '字', t('theaterTitle'), t('theaterDesc'), 'c1'),
+    card('#/story', '山', t('storyTitle'), t('storyDesc'), 'c2'),
+    card(`#/book/${mainCollId}`, signText({ Hans: '书', Hant: '書' }), t('bookTitle'), t('bookDesc'), 'c4'),
   ];
 
   root.replaceChildren(
@@ -90,11 +104,12 @@ export function renderHome(root: HTMLElement): () => void {
           h('h1', {}, t('tagline')),
           h('p', { class: 'hero-sub' }, t('heroSubtitle')),
           todayCard,
-          h('div', { class: 'hero-cta-row' }, primaryCta, secondaryCta),
-          h('div', { class: 'hero-mascot' }, mascot(96), h('p', { class: 'bubble' }, t('mascotHello')))),
-        stageBox),
+          h('div', { class: 'hero-cta-row' }, ...actions)),
+        h('div', { class: 'sample' }, stageBox, sampleLine)),
       searchWrap,
-      h('nav', { class: 'cards', 'aria-label': 'Learning modes' }, ...modeCards)),
+      h('h2', { class: 'study-title' }, t('studyTools')),
+      h('nav', { class: 'cards', 'aria-label': t('studyTools') }, ...modeCards),
+      h('div', { class: 'hero-mascot' }, mascot(88), h('p', { class: 'bubble' }, t('mascotHello')))),
     siteFooter(),
     mobileTabBar('home'),
   );
@@ -125,8 +140,9 @@ export function renderHome(root: HTMLElement): () => void {
       lastHits = [];
       return;
     }
+    lastHits = [];
     const pool = await ensureSearchPool();
-    if (!alive) return;
+    if (!alive || searchInput.value.trim() !== q) return;
     const hits = pool.filter((s) => matchesSignQuery(s, q)).slice(0, 12);
     lastHits = hits;
     resultsHost.hidden = false;
@@ -152,48 +168,32 @@ export function renderHome(root: HTMLElement): () => void {
     }
   });
 
-  // Teaser: silently loops featured evolutions and pauses automatically when off-screen or hidden (zero idle loops).
-  const stage = new Stage(stageBox, { label: 'Character evolution preview' });
-  stageBox.insertBefore(stage.svg, teaserLink);
-  const player = new Player(stage);
+  // The preview demonstrates the first sign once, with explicit replay rather than an idle loop.
   let alive = true;
-  let visible = true;
-
-  const syncPause = () => {
-    const shouldRun = visible && document.visibilityState !== 'hidden';
-    if (shouldRun) player.resume();
-    else player.pause();
-  };
-  const io = new IntersectionObserver((entries) => {
-    visible = entries.some((e) => e.isIntersecting);
-    syncPause();
-  }, { threshold: 0.05 });
-  io.observe(stageBox);
-  document.addEventListener('visibilitychange', syncPause);
-
-  (async () => {
+  const stage = new Stage(stageBox, { label: t('newChar') });
+  const player = new Player(stage);
+  void (async () => {
     const coll = await loadCollection(defaultCollectionId());
-    const keys = (coll.featured.length ? coll.featured : coll.units[0]?.signs ?? []).filter((k) => coll.signs[k]);
-    for (let i = 0; alive && keys.length; i = (i + 1) % keys.length) {
-      const sum = coll.signs[keys[i]];
-      const b = await loadSign(sum);
-      if (!alive) break;
-      teaserLink.hidden = false;
-      teaserLink.setAttribute('href', theaterHref(b.key));
-      teaserLink.replaceChildren(
-        h('span', { lang: 'zh' }, signText(b.text)),
-        h('span', {}, `${b.reading} · ${tx(b.meaning)} →`),
-      );
-      const script: Step[] = b.scripts.compact.filter((st) => st.do !== 'say' && st.do !== 'caption' && st.do !== 'tag');
-      script.push({ do: 'wait', ms: 1400 });
-      if (!(await player.play(script, signSource(b, system(b.system), { audio: false })))) break;
+    const key = coll.featured[0] ?? coll.units[0].signs[0];
+    const b = await loadSign(coll.signs[key]);
+    if (!alive) return;
+    teaserLink.hidden = false;
+    teaserLink.href = theaterHref(b.key);
+    teaserLink.append(h('span', { lang: 'zh' }, signText(b.text)), `${b.reading} · ${tx(b.meaning)} ↗`);
+    sampleLine.replaceChildren(teaserLink, ...(b.example ? [exampleLine(b)!] : []));
+    stage.svg.setAttribute('aria-label', tx(b.fact));
+    const script = b.scripts.compact.filter((st) => !['say', 'caption', 'tag', 'ambient'].includes(st.do));
+    const play = () => void player.play(script, signSource(b, system(b.system), { audio: false }));
+    const replay = h('button', { type: 'button', class: 'preview-play', 'aria-label': t('replay'), onclick: play }, '↻');
+    stageBox.append(replay);
+    if (!prefersReducedMotion()) play();
+    else {
+      const glyph = firstGlyph(b, system(b.system));
+      if (glyph) {
+        const actor = stage.place('preview', 500, 312, 270);
+        actor.glyph.append(showInstant(glyphFromData(glyph, 270)).wrap);
+      }
     }
-  })().catch(() => { /* teaser is decorative */ });
-
-  return () => {
-    alive = false;
-    io.disconnect();
-    document.removeEventListener('visibilitychange', syncPause);
-    player.stop();
-  };
+  })().catch(() => { sampleLine.replaceChildren(t('studyError')); });
+  return () => { alive = false; player.stop(); };
 }

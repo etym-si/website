@@ -32,3 +32,10 @@ test('junk is rejected', () => {
   assert.deepEqual(parseRoute('#/review?mode=bogus', d), { name: 'review', collection: 'film-36', mode: 'flashcards' });
   assert.deepEqual(parseRoute('#/nope', d), { name: 'home' });
 });
+
+test('reading and typed recall work with explicit and automatic course selection', () => {
+  for (const mode of ['reading', 'pinyin']) {
+    assert.deepEqual(parseRoute(`#/review/${mode}`, d), { name: 'review', collection: d.collection, mode });
+    assert.deepEqual(parseRoute(`#/review/first-500?mode=${mode}`, d), { name: 'review', collection: 'first-500', mode });
+  }
+});

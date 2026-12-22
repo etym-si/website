@@ -759,6 +759,7 @@ export function encodeSignBundle(b: SignBundle): Uint8Array {
   for (const st of b.scripts.compact) writeStep(w, 21, st);
   if (b.clip) w.string(22, b.clip);
   writeAudio(w, 23, b.audio);
+  if (b.example) w.stringMap(24, b.example);
   return w.finish();
 }
 
@@ -774,6 +775,7 @@ export function decodeSignBundle(bytes: Uint8Array): SignBundle {
   let reading = '';
   const meaning: L10n = {};
   const fact: L10n = {};
+  const example: Record<string, string> = {};
   const topic: L10n = {};
   let origin: OriginB | undefined;
   const sources: { title: string; url: string }[] = [];
@@ -890,6 +892,7 @@ export function decodeSignBundle(bytes: Uint8Array): SignBundle {
       case 21: compact.push(readStep(r.sub())); break;
       case 22: clip = r.string(); break;
       case 23: audio = readAudio(r.sub()); break;
+      case 24: r.stringMapEntry(example); break;
       default: r.skip();
     }
   }
@@ -905,6 +908,7 @@ export function decodeSignBundle(bytes: Uint8Array): SignBundle {
     reading,
     meaning,
     fact,
+    ...(Object.keys(example).length ? { example: example as SignBundle['example'] } : {}),
     ...(Object.keys(topic).length ? { topic } : {}),
     ...(origin ? { origin } : {}),
     ...(sources.length ? { sources } : {}),
@@ -1071,6 +1075,7 @@ export function encodeCollectionBundle(b: CollectionBundle): Uint8Array {
       uw.bool(4, u.playable);
       for (const s of u.signs) uw.string(5, s);
       if (u.story) uw.string(6, u.story);
+      if (u.passage) uw.stringMap(7, u.passage);
     });
   }
   for (const l of b.lessons) {
@@ -1142,6 +1147,7 @@ export function decodeCollectionBundle(bytes: Uint8Array): CollectionBundle {
         let color = '';
         let playable = false;
         const uSigns: string[] = [];
+        const passage: Record<string, string> = {};
         let story: string | undefined;
         while (ur.next()) {
           switch (ur.field) {
@@ -1151,10 +1157,11 @@ export function decodeCollectionBundle(bytes: Uint8Array): CollectionBundle {
             case 4: playable = ur.bool(); break;
             case 5: uSigns.push(ur.string()); break;
             case 6: story = ur.string(); break;
+            case 7: ur.stringMapEntry(passage); break;
             default: ur.skip();
           }
         }
-        units.push({ n, title: uTitle, color, playable, signs: uSigns, ...(story ? { story } : {}) });
+        units.push({ n, title: uTitle, ...(Object.keys(passage).length ? { passage: passage as UnitB['passage'] } : {}), color, playable, signs: uSigns, ...(story ? { story } : {}) });
         break;
       }
       case 7: {

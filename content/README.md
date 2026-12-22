@@ -12,6 +12,8 @@ content/
 ├─ systems/<system>/
 │  ├─ system.yaml                 # stages, reading schemes, sign-id rule, pronunciation voice, ingest adapters
 │  └─ signs/<id>.yaml             # everything about one sign
+├─ reading/*.yaml                 # short examples keyed by Han sign id
+├─ passages/*.yaml                # one new comprehension check per course/unit
 ├─ artifacts/<id>.yaml + <id>.jpg # real objects (bones, bronzes, slips, books) with their photo and credit
 ├─ sources/<id>.yaml              # catalogues and texts that glyph provenance points to (Heji, Shuowen, 千字文 …)
 └─ collections/<id>/
@@ -140,3 +142,9 @@ git rm -r demos/tests/golden demos/tests/parity demos/tests/unit/golden.test.ts 
 
 From then on the YAML is the only source of truth; the unit tests and the end-to-end smoke test keep guarding the
 compiler and the app.
+
+## Reading material
+
+- `reading/`: map the exact Han sign ID to `[Hans, Hant, pinyin, English]`. Write a natural 2–8 character phrase containing the target exactly once, in the same position in both scripts. Use a sense and pronunciation consistent with the entry. The same example appears in the lesson, character explorer and review; the learner fills the missing character before seeing the full phrase again.
+- `passages/`: map `course-id/unit-number` to `[Hans, Hant, pinyin, English, question-en, question-Hans, question-Hant, answer-id]`. Use a new short text with at least two signs from the unit. Ask a question with exactly one unambiguous answer among the unit signs. Include the answer in the text, not the question. The translation is shown only in feedback.
+- Write one space-separated syllable per Han character, using tone marks, unmarked neutral syllables and dictionary tones rather than contextual tone changes. Sentence punctuation belongs only in the text. Quote English strings that include commas. Run `npm run check`, `npm test` and `npm run build` from `demos/` to check the authoring constraints and round trip the packed examples. These checks cannot establish that translations are idiomatic or questions are fair; review both scripts in context.

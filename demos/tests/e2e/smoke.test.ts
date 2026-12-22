@@ -37,7 +37,7 @@ async function visit(hash: string, act: (page: Page) => Promise<void>, prepare?:
   return w;
 }
 
-test('home renders and loops the teaser', async () => {
+test('home renders the animated starter example', async () => {
   await visit('#/', async (p) => {
     await p.locator('.cards').waitFor();
     await p.locator('.teaser .actor').first().waitFor({ timeout: 20000 });
@@ -94,6 +94,10 @@ async function playLesson(p: Page): Promise<void> {
     if (await p.locator('.results').count()) return;
     if (await p.locator('.meet-card').count()) {
       await p.locator('.meet-card.show').waitFor({ timeout: 60000 });
+    } else if (await p.locator('.recall-form').count()) {
+      const character = await p.locator('.prompt-big-char').textContent();
+      await p.locator('#reading-answer').fill(character === '日' ? 'ri4' : 'shān');
+      await p.locator('#reading-answer').press('Enter');
     } else if (await p.locator('.order').count()) {
       await p.locator('.order-card').first().waitFor();
       for (let k = 0; k < 4; k++) {

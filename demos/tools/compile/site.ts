@@ -221,6 +221,7 @@ function buildSignBundle(content: ContentSet, sys: SystemDoc, sign: SignDoc, pho
     v: 1, key: sign.key, system: sys.data.id, id: d.id, status: d.status ?? 'draft',
     text: d.text, readings: d.readings, reading: primaryReading(sys, sign),
     meaning: L(d.meaning), fact: L(d.fact),
+    ...(sign.example ? { example: sign.example } : {}),
     ...(d.story ? { topic: L(d.story.topic) } : {}),
     ...(d.origin ? { origin: { type: d.origin.type, ...(d.origin.parts ? { parts: d.origin.parts.map((p) => ({ char: p.char, role: p.role, ...(p.gloss ? { gloss: L(p.gloss) } : {}) })) } : {}) } } : {}),
     ...(d.sources ? { sources: d.sources } : {}),
@@ -247,7 +248,8 @@ function buildCollection(content: ContentSet, coll: CollectionDoc, signLocs: Map
   coll.data.units.forEach((u, i) => {
     const n = u.n ?? i + 1;
     const keys = u.signs.map((r) => qualify(r, system)).filter((k) => signLocs.has(k));
-    units.push({ n, title: L(u.title), color: u.color ?? PALETTE[i % PALETTE.length], playable: u.playable ?? true, signs: keys, ...(u.story && storyFiles.has(u.story) ? { story: u.story } : {}) });
+    const passage = coll.passages?.get(n);
+    units.push({ n, ...(passage ? { passage } : {}), title: L(u.title), color: u.color ?? PALETTE[i % PALETTE.length], playable: u.playable ?? true, signs: keys, ...(u.story && storyFiles.has(u.story) ? { story: u.story } : {}) });
     lessons.push(...unitLessons(coll.data.id, n, { ...u, story: u.story && storyFiles.has(u.story) ? u.story : undefined }, keys, system));
     for (const key of keys) {
       const s = signByKey(content, key)!;

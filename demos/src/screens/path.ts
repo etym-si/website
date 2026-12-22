@@ -1,11 +1,13 @@
 // Structured Learning Path (#/learn): open access to every unit, Unit Guidebook preview,
 // course progress bar, unit filter/search, and a single recommended "Start" node.
+import { loadingStudy, studyError } from '../ui/study';
+import { nextStudy } from '../study-path';
 import { h } from '../dom';
 import { signText, t, tx } from '../i18n';
 import { header, mascot, mobileTabBar, setPageTitle, siteFooter } from '../ui/common';
 import { openUnitGuidebook } from '../ui/guidebook';
 import { CATALOG, defaultCollectionId, loadCollection } from '../content';
-import { dueTotalCount, isUnlocked, progress, todayReviewedCount } from '../progress';
+import { isUnlocked, progress, todayReviewedCount } from '../progress';
 import { masterySummary } from '../srs';
 import { settings } from '../settings';
 import { matchesSignQuery } from '../pinyin';
@@ -15,7 +17,7 @@ const glyphs = (coll: CollectionBundle, keys: string[], sep = '') =>
   keys.map((k) => signText(coll.signs[k]?.text ?? {})).join(sep);
 
 function nodeLabel(coll: CollectionBundle, l: LessonB): { icon: string; text: string } {
-  if (l.kind === 'review') return { icon: '★', text: t('review') };
+  if (l.kind === 'review') return { icon: '★', text: coll.units.find((u) => u.n === l.unit)?.passage ? t('readingCheck') : t('review') };
   if (l.kind === 'story') return { icon: '🎬', text: t('storyNode') };
   return { icon: glyphs(coll, l.signs), text: '' };
 }
@@ -37,7 +39,7 @@ export function collectionTabs(current: string, href: (id: string) => string): H
 export function renderPath(root: HTMLElement, collectionId: string): () => void {
   let alive = true;
   setPageTitle(t('learnTitle'));
-  const col = h('div', { class: 'path-col' });
+  const col = h('div', { class: 'path-col' }, loadingStudy());
   const side = h('aside', { class: 'path-side' });
   root.replaceChildren(
     header({ showStats: true, active: 'learn' }),
@@ -52,13 +54,12 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
     const p = progress();
     const allSignKeys = coll.units.flatMap((u) => u.signs).filter((k) => !!coll.signs[k]);
     const stats = masterySummary(p.cards, allSignKeys);
-    const due = dueTotalCount();
+    const due = stats.due;
     const goal = settings().dailyGoal;
     const todayDone = todayReviewedCount();
     const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
 
-    const playable = (l: LessonB) => coll.units.find((u) => u.n === l.unit)?.playable ?? false;
-    const firstOpen = coll.lessons.find((l) => playable(l) && isUnlocked(l, coll.lessons) && !p.done[l.id]);
+    const firstOpen = nextStudy(coll);
     const continueHref = firstOpen ? `#/lesson/${coll.id}/${firstOpen.id.slice(coll.id.length + 1)}` : `#/review/${coll.id}`;
 
     // Sidebar with Daily Goal, Due Reviews, and Gugu
@@ -154,8 +155,9 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
             ` ${t('collected')} · `,
             h('strong', {}, String(stats.mastered)),
             ` ${t('masteredCount')}`)),
-        h('a', { href: continueHref, class: 'btn btn-primary small' }, `▶ ${stats.learned > 0 ? t('continueLearning') : t('startLearning')}`)),
+        h('a', { href: continueHref, class: 'btn btn-primary small' }, `▶ ${firstOpen && p.checkpoint?.lesson === firstOpen.id ? t('resumeLesson') : stats.learned > 0 ? t('continueLearning') : t('startLearning')}`)),
       h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${pctLearned}%` } })),
+      firstOpen?.kind === 'learn' ? h('p', { class: 'study-note' }, h('strong', { lang: 'zh' }, glyphs(coll, firstOpen.signs, ' · ')), ' — ', t('recallGoal')) : null,
       coll.units.length > 6 ? filterInput : null,
     );
 
@@ -164,7 +166,7 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
     renderUnits('');
     const hasProgressInColl = Object.keys(p.done).some((id) => id.startsWith(`${coll.id}/`));
     if (hasProgressInColl) root.querySelector('.node.current')?.scrollIntoView({ block: 'center' });
-  });
+  }).catch(() => { if (alive) col.replaceChildren(studyError()); });
 
   return () => { alive = false; };
 }

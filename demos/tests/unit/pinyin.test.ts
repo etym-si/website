@@ -48,3 +48,12 @@ test('matchesSignQuery matches Simplified, Traditional, tone-free/numbered Pinyi
   assert.equal(matchesSignQuery(ma, '女'), true);
   assert.equal(matchesSignQuery(ma, 'water'), false);
 });
+
+test('typed recall requires an exact tone, allows numbered and decomposed pinyin, and distinguishes ü', async () => {
+  const { matchesReading } = await import('../../src/pinyin.ts');
+  for (const answer of ['nǚ', ' NǙ ', 'nu:3', 'nv3', 'nü3', 'nu\u0308\u030c']) assert.ok(matchesReading(answer, 'nǚ'), answer);
+  for (const answer of ['nu3', 'nü', 'nu', 'nǘ', 'nǚ3', '', 'nǚnǚ']) assert.ok(!matchesReading(answer, 'nǚ'), answer);
+  assert.ok(matchesReading('de5', 'de'));
+  assert.ok(matchesReading('de', 'de'));
+  assert.ok(!matchesReading('de', 'dé'));
+});

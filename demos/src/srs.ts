@@ -42,10 +42,20 @@ function roundEase(v: number): number {
   return Math.round(clamp(v, MIN_EASE, MAX_EASE) * 100) / 100;
 }
 
+/** A lesson records one outcome per sign: a retry doesn't erase a missed recall. */
+export function scheduleLessonReview(prev: CardProgress | undefined, misses: number, nowMs = Date.now()): CardProgress {
+  return scheduleReview(prev, misses === 0 ? 'good' : 'again', nowMs);
+}
+
 /** Deterministic next SRS state given the prior card and a recall quality rating. */
 export function scheduleReview(prev: CardProgress | undefined, quality: ReviewQuality, nowMs = Date.now()): CardProgress {
   const c = prev ?? freshCard(nowMs);
   const seen = c.seen + 1;
+
+  // Extra practice counts as recall, not evidence of retention over the scheduled interval.
+  if ((quality === 'good' || quality === 'easy') && !isDue(c, nowMs)) {
+    return { ...c, seen, correct: c.correct + 1, lastReviewedAt: nowMs };
+  }
 
   if (quality === 'again') {
     return {
@@ -112,10 +122,15 @@ export function scheduleReview(prev: CardProgress | undefined, quality: ReviewQu
 }
 
 /** Human-readable preview of the next interval for rating buttons (e.g. '10m', '12h', '3d', '2mo'). */
-export function previewIntervalLabel(prev: CardProgress | undefined, quality: ReviewQuality, lang: 'en' | 'zh' = 'en'): string {
-  const now = 0;
-  const next = scheduleReview(prev, quality, now);
-  const ms = Math.max(0, next.dueAt - now);
+export function previewIntervalLabel(
+  prev: CardProgress | undefined,
+  quality: ReviewQuality,
+  lang: 'en' | 'zh' = 'en',
+  nowMs = Date.now(),
+): string {
+  const next = scheduleReview(prev, quality, nowMs);
+  const ms = next.dueAt - nowMs;
+  if (ms < MINUTE_MS) return lang === 'zh' ? '<1分钟' : '<1m';
   const mins = Math.round(ms / MINUTE_MS);
   if (mins < 60) return lang === 'zh' ? `${mins}分钟` : `${mins}m`;
   const hours = Math.round(ms / (60 * MINUTE_MS));

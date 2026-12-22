@@ -1,4 +1,5 @@
 // Shared UI building blocks: clean responsive header, skip link, footer, interactive timeline, mascot, confetti.
+import { currentCourse } from '../study-path';
 import { h, s } from '../dom';
 import { t, tx } from '../i18n';
 import { settings, updateSettings } from '../settings';
@@ -32,11 +33,11 @@ export function setPageTitle(section?: string): void {
 
 function getNavItems(due: number): { id: NavSection; href: string; label: string; icon: string; badge?: number }[] {
   return [
-    { id: 'learn', href: '#/learn', label: t('navLearn'), icon: '🧭' },
+    { id: 'learn', href: `#/learn/${currentCourse()}`, label: t('navLearn'), icon: '🧭' },
     { id: 'review', href: '#/review', label: t('navReview'), icon: '🧠', badge: due > 0 ? due : undefined },
     { id: 'theater', href: '#/theater', label: t('navExplore'), icon: '🎭' },
     { id: 'story', href: '#/story', label: t('navStories'), icon: '🎬' },
-    { id: 'book', href: '#/book', label: t('navCharacters'), icon: '📒' },
+    { id: 'book', href: `#/book/${currentCourse()}`, label: t('navCharacters'), icon: '📒' },
   ];
 }
 
@@ -94,7 +95,7 @@ export function header(opts: { showStats?: boolean; active?: NavSection } = {}):
   }
 
   return h('header', { class: 'topbar' },
-    h('a', { href: '#main-content', class: 'skip-link visually-hidden' }, t('skipToContent')),
+    h('a', { href: '#main-content', onclick: (e: Event) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }, class: 'skip-link visually-hidden' }, t('skipToContent')),
     h('div', { class: 'topbar-left' },
       h('a', { href: '#/', class: 'brand', 'aria-label': `${t('home')} — etym.si`, 'aria-current': active === 'home' ? 'page' : undefined },
         h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, '字'),
