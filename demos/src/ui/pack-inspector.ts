@@ -64,7 +64,7 @@ export function openPackInspector(): void {
         h('strong', { class: 'pack-kpi-val num' }, `${sum.shardCount} .pack.gz files`),
         h('span', { class: 'pack-kpi-sub' }, '502 signs + 6 stories + audio clips')),
       h('div', { class: 'pack-kpi' },
-        h('span', { class: 'pack-kpi-label' }, 'Protobuf + Gzip Corpus'),
+        h('span', { class: 'pack-kpi-label' }, 'Compressed collection'),
         h('strong', { class: 'pack-kpi-val num' }, `${fmtBytes(sum.totalPackGzBytes)}`),
         h('span', { class: 'pack-kpi-sub num' }, `from ${fmtBytes(sum.totalPackRawBytes)} raw (−${savedPct}%)`)),
       h('div', { class: 'pack-kpi accent' },
@@ -106,7 +106,7 @@ export function openPackInspector(): void {
       const [start, len] = e.range;
       return h('tr', { class: 'pack-log-row' },
         h('td', { class: 'num' }, `#${e.id}`),
-        h('td', {}, h('span', { class: `pack-tag ${e.kind}` }, e.kind === 'proto' ? 'Protobuf.gz' : 'MP3.gz')),
+        h('td', {}, h('span', { class: `pack-tag ${e.kind}` }, e.kind === 'proto' ? 'Data.gz' : 'MP3.gz')),
         h('td', {}, h('code', {}, e.label)),
         h('td', {}, h('code', {}, shortShard(e.file))),
         h('td', { class: 'num' }, h('code', {}, `${start}..${start + len - 1}`)),
@@ -172,7 +172,7 @@ export function packPill(): HTMLButtonElement {
   const btn = h('button', {
     type: 'button',
     class: 'chip pack-pill num',
-    'aria-label': 'Inspect Protobuf and .pack.gz lazy-loaded shards',
+    'aria-label': 'Inspect downloaded lesson data and audio',
     onclick: () => { chime('tap'); openPackInspector(); },
   });
   const update = () => {

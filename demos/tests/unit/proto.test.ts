@@ -146,7 +146,7 @@ test('SignBundle, StoryBundle and CollectionBundle round-trip losslessly through
             author: 'Photo',
             page: 'https://commons.wikimedia.org/wiki/File:Vessel.jpg',
           },
-          marks: [{ x: 10, y: 20, w: 30, h: 40, label: { en: 'gate', 'zh-Hans': '门', 'zh-Hant': '門' } }],
+          marks: [{ x: 0.6317, y: 0.8864, w: 0.0383, h: 0.0439, label: { en: 'gate', 'zh-Hans': '门', 'zh-Hant': '門' } }],
           form: { stage: 'bronze', index: 0 },
           title: { en: 'Rubbing', 'zh-Hans': '拓片', 'zh-Hant': '拓片' },
           text: { en: 'See {shown}', 'zh-Hans': '看{shown}', 'zh-Hant': '看{shown}' },

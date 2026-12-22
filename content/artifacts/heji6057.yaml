@@ -15,12 +15,20 @@ occurrences:
           en: 田 (“field”) in “侵我西鄙田” — invaded the fields on our western border
           zh-Hans: “侵我西鄙田”（侵犯我们西边的农田）里的“田”
           zh-Hant: 「侵我西鄙田」（侵犯我們西邊的農田）裡的「田」
+  - sign: han/日
+    text: { en: "The small outline with a mark inside is 日. It follows 五 in 五日 on this ox bone.", zh-Hans: 牛骨上“五日”的“日”在“五”下方，外框里还有一道刻痕。, zh-Hant: 牛骨上「五日」的「日」在「五」下方，外框裡還有一道刻痕。 }
+    marks:
+      - box: [ 0.2919, 0.46, 0.0535, 0.0311 ]
+  - sign: han/五
+    text: { en: "Look directly above 日. The crossing strokes here stand for 五 in 五日.", zh-Hans: “日”正上方的交叉笔画就是“五日”的“五”。, zh-Hant: 「日」正上方的交叉筆畫就是「五日」的「五」。 }
+    marks:
+      - box: [ 0.2965, 0.4122, 0.0535, 0.0444 ]
 templates:
   exact:
     text:
-      en: This very ox bone! The {sign} you just saw (circled in red) was copied right from it. It is about 3,200 years old and lives in the National Museum of China.
-      zh-Hans: 就是这块牛骨！刚才的“{sign}”（红圈处）就是从它上面描下来的。它已经约3200岁了，现藏中国国家博物馆。
-      zh-Hant: 就是這塊牛骨！剛才的「{sign}」（紅圈處）就是從它上面描下來的。它已經約3200歲了，現藏中國國家博物館。
+      en: This very ox bone! The {sign} you just saw was copied right from it. It is about 3,200 years old and lives in the National Museum of China.
+      zh-Hans: 就是这块牛骨！刚才的“{sign}”就是从它上面描下来的。它已经约3200岁了，现藏中国国家博物馆。
+      zh-Hant: 就是這塊牛骨！剛才的「{sign}」就是從它上面描下來的。它已經約3200歲了，現藏中國國家博物館。
 credit:
   author: Gary Lee Todd
   license: CC0

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-grove
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 林
+  zh-Hans: 《说文解字》卷六上 · 林
+  zh-Hant: 《說文解字》卷六上 · 林
+image:
+  file: seal-grove.jpg
+  commons: "File:說文解字卷六上~卷六下.pdf"
+occurrences:
+  - sign: han/林
+    text:
+      en: Look at the top of the leftmost column for the small seal form of 林 (“grove”). The smaller writing below it explains the character.
+      zh-Hans: 在最左一栏的上方找找小篆“林”。下面的小字是对这个字的解释。
+      zh-Hant: 在最左一欄的上方找找小篆「林」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.084, 0.055, 0.1309, 0.1225]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%85%AD%E4%B8%8A~%E5%8D%B7%E5%85%AD%E4%B8%8B.pdf?page=51
+  width: 833
+  height: 1200

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: kangxi-umbrella
+kind: book
+stage: han.regular
+title:
+  en: Kangxi Dictionary · 傘
+  zh-Hans: 《康熙字典》子集中 · 傘
+  zh-Hant: 《康熙字典》子集中 · 傘
+image:
+  file: kangxi-umbrella.jpg
+  commons: "File:SSID-12830265 康熙字典 子集、丑集.pdf"
+occurrences:
+  - sign: han/伞
+    text:
+      en: Look near the lower right for 傘, the traditional form of 伞 (“umbrella”). The dictionary lists it under 人. Can you spot that shape at the very top of 傘?
+      zh-Hans: 在右下方找找“伞”的繁体字“傘”。《康熙字典》把它收在人部。你能在“傘”的最上面找到“人”吗？
+      zh-Hant: 在右下方找找「傘」，它的簡體字是「伞」。《康熙字典》把它收在人部。你能在「傘」的最上面找到「人」嗎？
+    marks:
+      - box: [0.87269, 0.75714, 0.04514, 0.03]
+        label: { en: 傘 under the 人 radical, zh-Hans: 人部的“傘”字头, zh-Hant: 人部的「傘」字頭 }
+credit:
+  author: （清）张玉书等撰
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3ASSID-12830265_%E5%BA%B7%E7%86%99%E5%AD%97%E5%85%B8_%E5%AD%90%E9%9B%86%E3%80%81%E4%B8%91%E9%9B%86.pdf?page=93
+  width: 864
+  height: 1400

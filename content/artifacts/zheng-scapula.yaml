@@ -27,6 +27,14 @@ occurrences:
           en: "月 (“month”) under 五 (“five”): 五月, “in the fifth month”"
           zh-Hans: “五”下面的弯月：“五月”
           zh-Hant: 「五」下面的彎月：「五月」
+  - sign: han/三
+    text: { en: "Three cuts above 日 make 三. Together 三日 records the third day.", zh-Hans: “日”上方三道刻痕就是“三”。“三日”指第三天。, zh-Hant: 「日」上方三道刻痕就是「三」。「三日」指第三天。 }
+    marks:
+      - box: [ 0.6404, 0.7178, 0.0565, 0.0256 ]
+  - sign: han/五
+    text: { en: "Above the crescent 月 is 五. Read them together as 五月, the fifth month.", zh-Hans: 弯月上方是“五”。两个字连起来就是“五月”。, zh-Hant: 彎月上方是「五」。兩個字連起來就是「五月」。 }
+    marks:
+      - box: [ 0.2038, 0.62, 0.0616, 0.0444 ]
 credit:
   author: BabelStone
   license: CC BY-SA 3.0

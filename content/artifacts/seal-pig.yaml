@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-pig
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 豕 and 而
+  zh-Hans: 《说文解字》卷九下 · 豕、而
+  zh-Hant: 《說文解字》卷九下 · 豕、而
+image:
+  file: seal-pig.jpg
+  commons: "File:說文解字卷八上~卷九下.pdf"
+occurrences:
+  - sign: han/豕
+    text:
+      en: Look at the top left of the page for the small seal form of 豕 (“pig”). The gloss below begins “彘也，竭其尾，故謂之豕” — a boar with its tail raised.
+      zh-Hans: 在页面左上方找找小篆“豕”。下面的释文写着“彘也，竭其尾，故谓之豕”，描绘野猪竖起尾巴的样子。
+      zh-Hant: 在頁面左上方找找小篆「豕」。下面的釋文寫著「彘也，竭其尾，故謂之豕」，描繪野豬豎起尾巴的樣子。
+    marks:
+      - box: [0.0847, 0.0617, 0.1114, 0.11]
+  - sign: han/而
+    text:
+      en: Look near the upper right of the page for the small seal form of 而, originally a drawing of whiskers on the chin (“頰毛也”).
+      zh-Hans: 在页面右上方找找小篆“而”。下面的释文说“颊毛也”，原本描绘的是下巴上的胡须。
+      zh-Hant: 在頁面右上方找找小篆「而」。下面的釋文說「頰毛也」，原本描繪的是下巴上的鬍鬚。
+    marks:
+      - box: [0.6538, 0.0617, 0.1017, 0.1083]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%85%AB%E4%B8%8A~%E5%8D%B7%E4%B9%9D%E4%B8%8B.pdf?page=169
+  width: 826
+  height: 1200

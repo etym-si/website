@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-person
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 人
+  zh-Hans: 《说文解字》卷八上 · 人
+  zh-Hant: 《說文解字》卷八上 · 人
+image:
+  file: seal-person.jpg
+  commons: "File:說文解字卷八上~卷九下.pdf"
+occurrences:
+  - sign: han/人
+    text:
+      en: Look at the top of the rightmost column for the small seal form of 人 (“person”). The smaller writing below it explains the character.
+      zh-Hans: 在最右一栏的上方找找小篆“人”。下面的小字是对这个字的解释。
+      zh-Hant: 在最右一欄的上方找找小篆「人」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.7832, 0.0583, 0.1142, 0.12]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%85%AB%E4%B8%8A~%E5%8D%B7%E4%B9%9D%E4%B8%8B.pdf?page=4
+  width: 858
+  height: 1200

@@ -21,9 +21,9 @@ strings:
     zh-Hant: 62個主題單元、502個常用基礎漢字：從象形字到日常合體字，全部開放學習。
   storyTitle: { en: Story Time, zh-Hans: 汉字故事, zh-Hant: 漢字故事 }
   storyDesc:
-    en: Characters come alive and act out animated stories inspired by the 1984 classic “Thirty-Six Characters”.
-    zh-Hans: 汉字活起来演动画故事，致敬1984年经典《三十六个字》。
-    zh-Hant: 漢字活起來演動畫故事，致敬1984年經典《三十六個字》。
+    en: Watch the sun rise and a bird find its nest as Chinese characters tell six animated stories.
+    zh-Hans: 看太阳升起、小鸟归巢，听汉字讲故事。
+    zh-Hant: 看太陽升起、小鳥歸巢，聽漢字講故事。
   learnTitle: { en: Structured Course, zh-Hans: 系统课程, zh-Hant: 系統課程 }
   learnDesc:
     en: Bite-sized lessons with meaning, pinyin, component, listening, and handwriting exercises across every unit.
@@ -132,13 +132,17 @@ strings:
   showMe: { en: Show stroke order, zh-Hans: 示范笔顺, zh-Hant: 示範筆順 }
   artifactExact: { en: Copied from this very object, zh-Hans: 就是从它上面描下来的, zh-Hant: 就是從它上面描下來的 }
   artifactBook: { en: Found in this text, zh-Hans: 这部文献里有它, zh-Hant: 這部文獻裡有它 }
-  artifactAppears: { en: This character is written here, zh-Hans: 这上面写着这个字, zh-Hant: 這上面寫著這個字 }
-  artifactExample: { en: A real object from that time, zh-Hans: 同一时代的真实文物, zh-Hant: 同一時代的真實文物 }
+  artifactAppears: { en: Visible here, zh-Hans: 实物见字, zh-Hant: 實物見字 }
+  artifactExample: { en: Period example, zh-Hans: 同时代例证, zh-Hant: 同時代例證 }
   lookCloser: { en: Look closer, zh-Hans: 仔细看看, zh-Hant: 仔細看看 }
-  realArtifacts: { en: Real artifacts on this journey, zh-Hans: 这一路上的真实文物, zh-Hant: 這一路上的真實文物 }
+  realArtifacts: { en: Artifacts and glyph sources, zh-Hans: 文物与字形出处, zh-Hant: 文物與字形出處 }
   photo: { en: Photo, zh-Hans: 图片, zh-Hant: 圖片 }
-  catalogue: { en: Catalogue, zh-Hans: 著录, zh-Hant: 著錄 }
-  viewSource: { en: Wikimedia Commons, zh-Hans: 维基共享资源, zh-Hant: 維基共享資源 }
+  catalogue: { en: Glyph reference, zh-Hans: 字形出处, zh-Hant: 字形出處 }
+  tracedGlyphRef: { en: Animated glyph reference, zh-Hans: 动画描摹字形出处, zh-Hant: 動畫描摹字形出處 }
+  viewGlyph: { en: View glyph source, zh-Hans: 查看字形来源, zh-Hant: 查看字形來源 }
+  photoUnavailable: { en: Image unavailable, zh-Hans: 图片暂时无法显示, zh-Hant: 圖片暫時無法顯示 }
+  contextPhoto: { en: Show period artifact photo, zh-Hans: 查看同时代文物参考图, zh-Hant: 查看同時代文物參考圖 }
+  viewSource: { en: View original, zh-Hans: 查看原图, zh-Hant: 查看原圖 }
   close: { en: Close, zh-Hans: 关闭, zh-Hant: 關閉 }
   circledHere: { en: Circled in red on this artifact, zh-Hans: 文物上红圈标出的字, zh-Hant: 文物上紅圈標出的字 }
   hideCircle: { en: Hide red circle, zh-Hans: 隐藏红圈, zh-Hant: 隱藏紅圈 }
@@ -169,6 +173,7 @@ strings:
   filterNotStarted: { en: Not started, zh-Hans: 未学, zh-Hant: 未學 }
   filterAncient: { en: Ancient forms, zh-Hans: 有古字形, zh-Hant: 有古字形 }
   fullStory: { en: Etymology story, zh-Hans: 字源故事, zh-Hant: 字源故事 }
+  dictionaryEntry: { en: Dictionary entry, zh-Hans: 字典条目, zh-Hant: 字典條目 }
   sourcesTitle: { en: Sources, zh-Hans: 参考资料, zh-Hant: 參考資料 }
   strokeCount: { en: strokes, zh-Hans: 画, zh-Hant: 畫 }
   guidedMode: { en: Guided outline, zh-Hans: 描红模式, zh-Hant: 描紅模式 }
@@ -232,8 +237,8 @@ strings:
   voiceZhLabel: { en: Chinese narrator, zh-Hans: 中文旁白声音, zh-Hant: 中文旁白聲音 }
   ttsModeLabel: { en: Audio engine, zh-Hans: 音频模式, zh-Hant: 音訊模式 }
   ttsPack: { en: Pre-packed Audio (Fast & Offline), zh-Hans: 内置音频包（快速离线）, zh-Hant: 內建音訊包（快速離線） }
-  ttsLive: { en: Live Edge-TTS (/api/tts), zh-Hans: 在线实时语音 (/api/tts), zh-Hant: 線上即時語音 (/api/tts) }
-  ttsKokoro: { en: Offline Neural TTS (Kokoro-82M WASM), zh-Hans: 浏览器离线神经语音 (Kokoro), zh-Hant: 瀏覽器離線神經語音 (Kokoro) }
+  ttsLive: { en: Online speech, zh-Hans: 在线实时语音, zh-Hant: 線上即時語音 }
+  ttsKokoro: { en: Offline speech in this browser, zh-Hans: 浏览器离线语音, zh-Hant: 瀏覽器離線語音 }
   dailyGoalLabel: { en: Daily review target, zh-Hans: 每日复习目标, zh-Hant: 每日複習目標 }
   progressSection: { en: Progress Backup (Local Only), zh-Hans: 学习进度备份（仅本地）, zh-Hant: 學習進度備份（僅本地） }
   exportProgress: { en: Export progress JSON, zh-Hans: 导出进度 JSON, zh-Hant: 匯出進度 JSON }

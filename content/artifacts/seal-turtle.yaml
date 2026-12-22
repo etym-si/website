@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-turtle
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 龜
+  zh-Hans: 《说文解字》卷十三下 · 龟
+  zh-Hant: 《說文解字》卷十三下 · 龜
+image:
+  file: seal-turtle.jpg
+  commons: "File:說文解字卷十三上~卷十三下.pdf"
+occurrences:
+  - sign: han/龟
+    text:
+      en: Look at the top of the rightmost column for the small seal form of 龜 (“turtle”). The smaller writing below it explains the character.
+      zh-Hans: 在最右一栏的上方找找小篆“龜”。下面的小字是对这个字的解释。
+      zh-Hant: 在最右一欄的上方找找小篆「龜」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.7857, 0.055, 0.1332, 0.1242]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%8D%81%E4%B8%89%E4%B8%8A~%E5%8D%B7%E5%8D%81%E4%B8%89%E4%B8%8B.pdf?page=64
+  width: 826
+  height: 1200

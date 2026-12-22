@@ -17,6 +17,7 @@ import { complete } from '../content/l10n.ts';
 import type { ArtifactDoc, ContentSet, SignDoc, SystemDoc } from '../content/load.ts';
 import { primaryText } from '../content/lookup.ts';
 import type { Form, Source } from '../content/schema.ts';
+import { glyphPage } from './credits.ts';
 import { fill, type Vars } from './template.ts';
 
 export type PhotoUrl = (artifactId: string) => string;
@@ -93,55 +94,66 @@ function fragmentVars(ctx: Ctx, note: string, base: Vars, hit: CatalogueHit | nu
   return out;
 }
 
-function resolveCard(ctx: Ctx): CardB | null {
+function resolveCard(ctx: Ctx, more: CardB[]): CardB | null {
   const { content, sys, sign, stageId, qualified, form, index, url } = ctx;
-  const note = form?.provenance?.note ?? '';
+  // Provider-only or non-catalogue wiki notes are not catalogue references.
+  const raw = (form?.provenance?.note ?? '').trim();
+  const note = /^(?:From\b.*|[A-Za-z]|Taken from bronze script.*)$/i.test(raw) ? '' : raw;
+  const source = note || form?.provenance?.code;
   const variant = form?.variant ?? '';
   const base: Vars = { sign: primaryText(sys, sign), note };
   const hit = matchCatalogue(content, qualified, note);
   const vars: Vars = { ...base, ...fragmentVars(ctx, note, base, hit), ...(hit?.vars ?? {}) };
-  const card = (kind: CardKind, photo: string, title: L10n, text: L10n, extra: { photo2?: string; marks?: MarkB[]; source?: string } = {}): CardB => ({
+  const card = (kind: CardKind, photo: string, title: L10n, text: L10n, extra: { photo2?: string; marks?: MarkB[] } = {}): CardB => ({
     kind,
     img: photoOf(content, photo, url),
     ...(extra.photo2 ? { img2: photoOf(content, extra.photo2, url) } : {}),
     ...(extra.marks ? { marks: extra.marks } : {}),
     ...(form ? { form: { stage: stageId, index } } : {}),
     title, text,
-    ...(extra.source ? { source: extra.source } : {}),
+    ...(form?.commons ? { glyphPage: glyphPage(form.commons) } : {}),
+    ...(source ? { source } : {}),
   });
 
   const override = sign.data.cards?.[stageId];
   if (override) {
     const where = `${sign.key} cards.${stageId}`;
     return card(override.kind, override.artifact, fill(content, override.title, vars, where), fill(content, override.text, vars, where),
-      { photo2: override.artifact2, marks: marksOf(content, override), source: note || undefined });
+      { photo2: override.artifact2, marks: marksOf(content, override) });
   }
   const arts = artifactsOf(content, qualified);
+  const evidence: CardB[] = [];
+  const originals = new Set<string>();
   if (note) {
     for (const a of arts) {
       if (!(a.data.aliases ?? []).some((al) => namesNote(al, note))) continue;
       const tpl = a.data.templates?.exact;
       if (!tpl) throw new Error(`artifact ${a.data.id}: provenance "${note}" names it, but it has no exact template`);
       const occ = a.data.occurrences?.find((o) => o.sign === sign.key);
-      return card('exact', a.data.id, fill(content, tpl.title ?? a.data.title, vars, a.data.id), fill(content, tpl.text, vars, a.data.id),
-        { photo2: a.data.related?.[0], marks: marksOf(content, occ), source: note });
+      originals.add(a.data.id);
+      evidence.push(card('exact', a.data.id, fill(content, tpl.title ?? a.data.title, vars, a.data.id), fill(content, occ?.text ?? tpl.text, vars, a.data.id),
+        { photo2: a.data.related?.[0], marks: marksOf(content, occ) }));
     }
   }
   for (const a of arts) {
     const occ = a.data.occurrences?.find((o) => o.sign === sign.key);
-    if (!occ) continue;
+    if (!occ || originals.has(a.data.id)) continue;
     const tpl = a.data.templates?.appears;
     const text = occ.text ?? tpl?.text;
     if (!text) throw new Error(`artifact ${a.data.id}: occurrence ${sign.key} needs a text, or the artifact needs an appears template`);
     const v: Vars = occ.phrase ? { ...vars, phrase: occ.phrase } : vars;
-    return card('appears', a.data.id, fill(content, tpl?.title ?? a.data.title, v, a.data.id), fill(content, text, v, a.data.id),
-      { photo2: a.data.related?.[0], marks: marksOf(content, occ), source: note || undefined });
+    evidence.push(card('appears', a.data.id, fill(content, tpl?.title ?? a.data.title, v, a.data.id), fill(content, text, v, a.data.id),
+      { photo2: a.data.related?.[0], marks: marksOf(content, occ) }));
+  }
+  if (evidence.length) {
+    more.push(...evidence.slice(1));
+    return evidence[0];
   }
   if (hit) {
     const kind: CardKind = hit.artifact ? 'book' : 'example';
     const tpl = hit.source.templates[kind === 'book' ? 'book' : 'example'];
     if (!tpl) throw new Error(`source ${hit.source.id}: no ${kind} template`);
-    return card(kind, hit.artifact ?? hit.source.photo, fill(content, tpl.title, vars, hit.source.id), fill(content, tpl.text, vars, hit.source.id), { source: note });
+    return card(kind, hit.artifact ?? hit.source.photo, fill(content, tpl.title, vars, hit.source.id), fill(content, tpl.text, vars, hit.source.id));
   }
   for (const s of sourcesOf(content, qualified)) {
     const quote = s.templates.quote;
@@ -156,12 +168,12 @@ function resolveCard(ctx: Ctx): CardB | null {
     if (ex.when?.variant && ex.when.variant !== variant) continue;
     if (ex.when?.note && !note) continue;
     const where = `${sys.data.id}.${stageId} examples`;
-    return card(ex.kind ?? 'example', ex.artifact, fill(content, ex.title, vars, where), fill(content, ex.text, vars, where), { source: ex.when?.note ? note : undefined });
+    return card(ex.kind ?? 'example', ex.artifact, fill(content, ex.title, vars, where), fill(content, ex.text, vars, where));
   }
   return null;
 }
 
-/** Cards for every stage on the timeline: one per form for paths stages, one for every other stage. */
+/** Preserve the playback indices before appending independently attested examples to the gallery. */
 export function resolveSignCards(content: ContentSet, sys: SystemDoc, sign: SignDoc, url: PhotoUrl, timeline: string[]): Record<string, (CardB | null)[]> {
   const out: Record<string, (CardB | null)[]> = {};
   const forms = sign.data.forms ?? [];
@@ -169,9 +181,15 @@ export function resolveSignCards(content: ContentSet, sys: SystemDoc, sign: Sign
     const stage = sys.data.stages.find((s) => s.id === stageId);
     if (!stage) continue;
     const qualified = `${sys.data.id}.${stageId}`;
+    const more: CardB[] = [];
     const list = stage.kind === 'paths'
-      ? forms.filter((f) => f.stage === stageId).map((form, index) => resolveCard({ content, sys, sign, stageId, qualified, form, index, url }))
-      : [resolveCard({ content, sys, sign, stageId, qualified, index: 0, url })];
+      ? forms.filter((f) => f.stage === stageId).map((form, index) => resolveCard({ content, sys, sign, stageId, qualified, form, index, url }, more))
+      : [resolveCard({ content, sys, sign, stageId, qualified, index: 0, url }, more)];
+    const seen = new Set(list.map(c => c?.img.file));
+    for (const c of more) {
+      if (!seen.has(c.img.file)) list.push(c);
+      seen.add(c.img.file);
+    }
     if (list.some((c) => c)) out[stageId] = list;
   }
   return out;

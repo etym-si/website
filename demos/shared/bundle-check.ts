@@ -49,7 +49,13 @@ function checkCard(v: unknown, what: string): void {
   if (!['exact', 'book', 'appears', 'example'].includes(str(c.kind, `${what}.kind`))) fail(`${what}.kind`);
   checkPhoto(c.img, `${what}.img`);
   if (c.img2 !== undefined) checkPhoto(c.img2, `${what}.img2`);
-  if (c.marks !== undefined) arr(c.marks, `${what}.marks`).forEach((m, i) => { const k = obj(m, `${what}.marks[${i}]`); for (const n of ['x', 'y', 'w', 'h']) num(k[n], `${what}.marks[${i}].${n}`); });
+  if (c.glyphPage !== undefined && !COMMONS_PAGE.test(str(c.glyphPage, what))) fail(what + '.glyphPage');
+  if (c.marks !== undefined) arr(c.marks, what + '.marks').forEach((m, i) => {
+    const id = what + '.marks[' + i + ']';
+    const k = obj(m, id);
+    const [x, y, w, h] = ['x', 'y', 'w', 'h'].map(n => num(k[n], id + '.' + n));
+    if (c.kind === 'example' || x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 || y + h > 1) fail(id);
+  });
   obj(c.title, `${what}.title`); obj(c.text, `${what}.text`);
 }
 

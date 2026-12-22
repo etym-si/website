@@ -22,7 +22,7 @@ export function evolutionScript(content: ContentSet, sys: SystemDoc, sign: SignD
   let hasGlyph = false;
 
   if (pic && pictureStage) {
-    steps.push({ do: 'stage', stage: pictureStage.id }, ...(opts.compact || !story ? [] : narr(story.hook)), { do: 'picture', actor: A, pic: key }, { do: 'wait', ms: 1000 * k });
+    steps.push({ do: 'stage', stage: pictureStage.id }, ...(opts.compact || !story ? [] : narr(story.hook)), { do: 'picture', actor: A, pic: key, ...(pic.ambient === 'glow' ? { ms: 2000 * k } : {}) }, { do: 'wait', ms: 1000 * k });
     if (pic.svg.includes('data-part="leaf-l"') && pic.svg.includes('data-part="leaf-r"')) {
       steps.push(
         {

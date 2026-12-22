@@ -48,7 +48,11 @@ autocomplete and check them. The schemas are strict: unknown keys are errors, co
   `<image>`, `<foreignObject>`, event handlers or `url()`.
 - **Artifact** (`artifacts/dayu-inscription.yaml`): the object's title, `aliases` (provenance notes that name it),
   `image: { file, commons }`, `occurrences` (where a sign is circled on the photo, with mark boxes in 0–1 units) and
-  card `templates`. The `credit:` section at the end is generated.
+  card `templates`. A box is [left, top, width, height] relative to the whole image. Verify the actual ink
+  against its surrounding inscription, not a similar form or a modern caption. Omit marks if uncertain.
+  For single photographs the credit is generated. For a public-domain PDF, render the full page without cropping,
+  record its actual pixel dimensions and cite the file with `?page=N` (one-based) in the credit. Page images
+  are curated manually, not refreshed by the photo importer. Recheck every box if a scan changes.
 - **Source** (`sources/heji.yaml`): how a provenance note is recognized (`match`, `entries`), the card templates it
   produces (`book`, `example`, `quote`) and, for texts like the 千字文, its `lines`.
 - **Story** (`collections/film-36/stories/03-casting-the-net.yaml`): `cast` and a `script` in the step vocabulary of

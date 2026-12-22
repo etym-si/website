@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-07
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 7", zh-Hans: 赵孟頫《真草千字文》第7页, zh-Hant: 趙孟頫《真草千字文》第7頁 }
+image: { file: zhao-07.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/女
+    marks:
+      - box: [0.655, 0.15526, 0.04444, 0.0384]
+        label: { en: "女 in 女慕貞絜 · column 2, row 1", zh-Hans: “女慕貞絜”里的“女” · 右起第2列第1字, zh-Hant: 「女慕貞絜」裡的「女」 · 右起第2列第1字 }
+  - sign: han/男
+    marks:
+      - box: [0.66222, 0.47078, 0.02778, 0.05175]
+        label: { en: "男 in 男效才良 · column 2, row 5", zh-Hans: “男效才良”里的“男” · 右起第2列第5字, zh-Hant: 「男效才良」裡的「男」 · 右起第2列第5字 }
+  - sign: han/才
+    marks:
+      - box: [0.665, 0.62437, 0.02778, 0.05175]
+        label: { en: "才 in 男效才良 · column 2, row 7", zh-Hans: “男效才良”里的“才” · 右起第2列第7字, zh-Hant: 「男效才良」裡的「才」 · 右起第2列第7字 }
+  - sign: han/知
+    marks:
+      - box: [0.65667, 0.77713, 0.04056, 0.04257]
+        label: { en: "知 in 知過 · column 2, row 9", zh-Hans: “知過”里的“知” · 右起第2列第9字, zh-Hant: 「知過」裡的「知」 · 右起第2列第9字 }
+  - sign: han/过
+    marks:
+      - box: [0.66, 0.84391, 0.04111, 0.05259]
+        label: { en: "過 in 知過 · column 2, row 10", zh-Hans: “知過”里的“過” · 右起第2列第10字, zh-Hant: 「知過」裡的「過」 · 右起第2列第10字 }
+  - sign: han/必
+    marks:
+      - box: [0.54778, 0.1586, 0.04, 0.04424]
+        label: { en: "必 in 必改 · column 4, row 1", zh-Hans: “必改”里的“必” · 右起第4列第1字, zh-Hant: 「必改」裡的「必」 · 右起第4列第1字 }
+  - sign: han/得
+    marks:
+      - box: [0.54833, 0.30467, 0.03833, 0.05342]
+        label: { en: "得 in 得能莫忘 · column 4, row 3", zh-Hans: “得能莫忘”里的“得” · 右起第4列第3字, zh-Hant: 「得能莫忘」裡的「得」 · 右起第4列第3字 }
+  - sign: han/能
+    marks:
+      - box: [0.54944, 0.37896, 0.03889, 0.05426]
+        label: { en: "能 in 得能莫忘 · column 4, row 4", zh-Hans: “得能莫忘”里的“能” · 右起第4列第4字, zh-Hant: 「得能莫忘」裡的「能」 · 右起第4列第4字 }
+  - sign: han/忘
+    marks:
+      - box: [0.55444, 0.54591, 0.03333, 0.05008]
+        label: { en: "忘 in 得能莫忘 · column 4, row 6", zh-Hans: “得能莫忘”里的“忘” · 右起第4列第6字, zh-Hant: 「得能莫忘」裡的「忘」 · 右起第4列第6字 }
+  - sign: han/己
+    marks:
+      - box: [0.41833, 0.32554, 0.03667, 0.0409]
+        label: { en: "己 in 靡恃己長 · column 6, row 3", zh-Hans: “靡恃己長”里的“己” · 右起第6列第3字, zh-Hant: 「靡恃己長」裡的「己」 · 右起第6列第3字 }
+  - sign: han/长
+    marks:
+      - box: [0.40944, 0.39065, 0.04278, 0.05927]
+        label: { en: "長 in 靡恃己長 · column 6, row 4", zh-Hans: “靡恃己長”里的“長” · 右起第6列第4字, zh-Hant: 「靡恃己長」裡的「長」 · 右起第6列第4字 }
+  - sign: han/信
+    marks:
+      - box: [0.41389, 0.4783, 0.03833, 0.04674]
+        label: { en: "信 in 信使可覆 · column 6, row 5", zh-Hans: “信使可覆”里的“信” · 右起第6列第5字, zh-Hant: 「信使可覆」裡的「信」 · 右起第6列第5字 }
+  - sign: han/难
+    marks:
+      - box: [0.30111, 0.15776, 0.04111, 0.0601]
+        label: { en: "難 in 難量 · column 8, row 1", zh-Hans: “難量”里的“難” · 右起第8列第1字, zh-Hant: 「難量」裡的「難」 · 右起第8列第1字 }
+  - sign: han/丝
+    marks:
+      - box: [0.30778, 0.46077, 0.03556, 0.05509]
+        label: { en: "絲 in 墨悲絲染 · column 8, row 5", zh-Hans: “墨悲絲染”里的“絲” · 右起第8列第5字, zh-Hant: 「墨悲絲染」裡的「絲」 · 右起第8列第5字 }
+  - sign: han/羊
+    marks:
+      - box: [0.31611, 0.81469, 0.02389, 0.06678]
+        label: { en: "羊 in 詩讚羔羊 · column 8, row 10", zh-Hans: “詩讚羔羊”里的“羊” · 右起第8列第10字, zh-Hant: 「詩讚羔羊」裡的「羊」 · 右起第8列第10字 }
+  - sign: han/行
+    marks:
+      - box: [0.19111, 0.24624, 0.03722, 0.04925]
+        label: { en: "行 in 景行維賢 · column 10, row 2", zh-Hans: “景行維賢”里的“行” · 右起第10列第2字, zh-Hant: 「景行維賢」裡的「行」 · 右起第10列第2字 }
+  - sign: han/念
+    marks:
+      - box: [0.195, 0.54925, 0.04222, 0.05008]
+        label: { en: "念 in 克念作聖 · column 10, row 6", zh-Hans: “克念作聖”里的“念” · 右起第10列第6字, zh-Hant: 「克念作聖」裡的「念」 · 右起第10列第6字 }
+  - sign: han/作
+    marks:
+      - box: [0.19667, 0.62354, 0.03556, 0.04341]
+        label: { en: "作 in 克念作聖 · column 10, row 7", zh-Hans: “克念作聖”里的“作” · 右起第10列第7字, zh-Hant: 「克念作聖」裡的「作」 · 右起第10列第7字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=7
+  width: 1800
+  height: 1198

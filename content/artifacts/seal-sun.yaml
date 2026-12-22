@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-sun
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 日
+  zh-Hans: 《说文解字》卷七上 · 日
+  zh-Hant: 《說文解字》卷七上 · 日
+image:
+  file: seal-sun.jpg
+  commons: "File:說文解字卷七上~卷七下.pdf"
+occurrences:
+  - sign: han/日
+    text:
+      en: Look at the top of the rightmost column for the small seal form of 日 (“sun”). The smaller writing below it explains the character.
+      zh-Hans: 在最右一栏的上方找找小篆“日”。下面的小字是对这个字的解释。
+      zh-Hant: 在最右一欄的上方找找小篆「日」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.7821, 0.0658, 0.1119, 0.0958]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E4%B8%83%E4%B8%8A~%E5%8D%B7%E4%B8%83%E4%B8%8B.pdf?page=4
+  width: 858
+  height: 1200

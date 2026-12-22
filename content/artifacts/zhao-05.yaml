@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-05
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 5", zh-Hans: 赵孟頫《真草千字文》第5页, zh-Hant: 趙孟頫《真草千字文》第5頁 }
+image: { file: zhao-05.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/菜
+    marks:
+      - box: [0.66611, 0.16027, 0.03611, 0.06427]
+        label: { en: "菜 in 菜重芥薑 · column 2, row 1", zh-Hans: “菜重芥薑”里的“菜” · 右起第2列第1字, zh-Hant: 「菜重芥薑」裡的「菜」 · 右起第2列第1字 }
+  - sign: han/重
+    marks:
+      - box: [0.66167, 0.24374, 0.03444, 0.05342]
+        label: { en: "重 in 菜重芥薑 · column 2, row 2", zh-Hans: “菜重芥薑”里的“重” · 右起第2列第2字, zh-Hant: 「菜重芥薑」裡的「重」 · 右起第2列第2字 }
+  - sign: han/海
+    marks:
+      - box: [0.66667, 0.48247, 0.03667, 0.05175]
+        label: { en: "海 in 海鹹河淡 · column 2, row 5", zh-Hans: “海鹹河淡”里的“海” · 右起第2列第5字, zh-Hant: 「海鹹河淡」裡的「海」 · 右起第2列第5字 }
+  - sign: han/河
+    marks:
+      - box: [0.66556, 0.61018, 0.03778, 0.06845]
+        label: { en: "河 in 海鹹河淡 · column 2, row 7", zh-Hans: “海鹹河淡”里的“河” · 右起第2列第7字, zh-Hant: 「海鹹河淡」裡的「河」 · 右起第2列第7字 }
+  - sign: han/羽
+    marks:
+      - box: [0.55667, 0.16694, 0.03, 0.04674]
+        label: { en: "羽 in 羽翔 · column 4, row 1", zh-Hans: “羽翔”里的“羽” · 右起第4列第1字, zh-Hant: 「羽翔」裡的「羽」 · 右起第4列第1字 }
+  - sign: han/龙
+    marks:
+      - box: [0.55111, 0.30801, 0.04222, 0.05927]
+        label: { en: "龍 in 龍師火帝 · column 4, row 3", zh-Hans: “龍師火帝”里的“龍” · 右起第4列第3字, zh-Hant: 「龍師火帝」裡的「龍」 · 右起第4列第3字 }
+  - sign: han/师
+    marks:
+      - box: [0.56, 0.39649, 0.02889, 0.05927]
+        label: { en: "師 in 龍師火帝 · column 4, row 4", zh-Hans: “龍師火帝”里的“師” · 右起第4列第4字, zh-Hant: 「龍師火帝」裡的「師」 · 右起第4列第4字 }
+  - sign: han/火
+    marks:
+      - box: [0.55833, 0.47663, 0.035, 0.05092]
+        label: { en: "火 in 龍師火帝 · column 4, row 5", zh-Hans: “龍師火帝”里的“火” · 右起第4列第5字, zh-Hant: 「龍師火帝」裡的「火」 · 右起第4列第5字 }
+  - sign: han/鸟
+    marks:
+      - box: [0.55667, 0.63689, 0.03167, 0.06177]
+        label: { en: "鳥 in 鳥官人皇 · column 4, row 7", zh-Hans: “鳥官人皇”里的“鳥” · 右起第4列第7字, zh-Hant: 「鳥官人皇」裡的「鳥」 · 右起第4列第7字 }
+  - sign: han/人
+    marks:
+      - box: [0.55389, 0.79215, 0.04444, 0.03589]
+        label: { en: "人 in 鳥官人皇 · column 4, row 9", zh-Hans: “鳥官人皇”里的“人” · 右起第4列第9字, zh-Hant: 「鳥官人皇」裡的「人」 · 右起第4列第9字 }
+  - sign: han/文
+    marks:
+      - box: [0.41167, 0.29883, 0.03833, 0.04758]
+        label: { en: "文 in 始制文字 · column 6, row 3", zh-Hans: “始制文字”里的“文” · 右起第6列第3字, zh-Hant: 「始制文字」裡的「文」 · 右起第6列第3字 }
+  - sign: han/字
+    marks:
+      - box: [0.415, 0.37062, 0.03056, 0.05843]
+        label: { en: "字 in 始制文字 · column 6, row 4", zh-Hans: “始制文字”里的“字” · 右起第6列第4字, zh-Hant: 「始制文字」裡的「字」 · 右起第6列第4字 }
+  - sign: han/服
+    marks:
+      - box: [0.41056, 0.53255, 0.04389, 0.04841]
+        label: { en: "服 in 乃服衣裳 · column 6, row 6", zh-Hans: “乃服衣裳”里的“服” · 右起第6列第6字, zh-Hant: 「乃服衣裳」裡的「服」 · 右起第6列第6字 }
+  - sign: han/衣
+    marks:
+      - box: [0.40722, 0.61185, 0.04778, 0.05509]
+        label: { en: "衣 in 乃服衣裳 · column 6, row 7", zh-Hans: “乃服衣裳”里的“衣” · 右起第6列第7字, zh-Hant: 「乃服衣裳」裡的「衣」 · 右起第6列第7字 }
+  - sign: han/推
+    marks:
+      - box: [0.41, 0.77129, 0.04222, 0.05175]
+        label: { en: "推 in 推位 · column 6, row 9", zh-Hans: “推位”里的“推” · 右起第6列第9字, zh-Hant: 「推位」裡的「推」 · 右起第6列第9字 }
+  - sign: han/位
+    marks:
+      - box: [0.41556, 0.84975, 0.04222, 0.05008]
+        label: { en: "位 in 推位 · column 6, row 10", zh-Hans: “推位”里的“位” · 右起第6列第10字, zh-Hant: 「推位」裡的「位」 · 右起第6列第10字 }
+  - sign: han/国
+    marks:
+      - box: [0.30389, 0.24541, 0.03167, 0.05509]
+        label: { en: "國 in 讓國 · column 8, row 2", zh-Hans: “讓國”里的“國” · 右起第8列第2字, zh-Hant: 「讓國」裡的「國」 · 右起第8列第2字 }
+  - sign: han/有
+    marks:
+      - box: [0.29944, 0.3172, 0.035, 0.05509]
+        label: { en: "有 in 有虞陶唐 · column 8, row 3", zh-Hans: “有虞陶唐”里的“有” · 右起第8列第3字, zh-Hant: 「有虞陶唐」裡的「有」 · 右起第8列第3字 }
+  - sign: han/周
+    marks:
+      - box: [0.19222, 0.16277, 0.03056, 0.04841]
+        label: { en: "周 in 周發殷湯 · column 10, row 1", zh-Hans: “周發殷湯”里的“周” · 右起第10列第1字, zh-Hant: 「周發殷湯」裡的「周」 · 右起第10列第1字 }
+  - sign: han/发-發
+    marks:
+      - box: [0.18833, 0.22705, 0.04333, 0.0626]
+        label: { en: "發 in 周發殷湯 · column 10, row 2", zh-Hans: “周發殷湯”里的“發” · 右起第10列第2字, zh-Hant: 「周發殷湯」裡的「發」 · 右起第10列第2字 }
+  - sign: han/坐
+    marks:
+      - box: [0.19722, 0.46327, 0.02778, 0.04925]
+        label: { en: "坐 in 坐朝問道 · column 10, row 5", zh-Hans: “坐朝問道”里的“坐” · 右起第10列第5字, zh-Hant: 「坐朝問道」裡的「坐」 · 右起第10列第5字 }
+  - sign: han/朝
+    marks:
+      - box: [0.19333, 0.53339, 0.035, 0.05342]
+        label: { en: "朝 in 坐朝問道 · column 10, row 6", zh-Hans: “坐朝問道”里的“朝” · 右起第10列第6字, zh-Hant: 「坐朝問道」裡的「朝」 · 右起第10列第6字 }
+  - sign: han/问
+    marks:
+      - box: [0.19, 0.61185, 0.03944, 0.05843]
+        label: { en: "問 in 坐朝問道 · column 10, row 7", zh-Hans: “坐朝問道”里的“問” · 右起第10列第7字, zh-Hant: 「坐朝問道」裡的「問」 · 右起第10列第7字 }
+  - sign: han/道
+    marks:
+      - box: [0.19667, 0.68531, 0.03722, 0.06177]
+        label: { en: "道 in 坐朝問道 · column 10, row 8", zh-Hans: “坐朝問道”里的“道” · 右起第10列第8字, zh-Hant: 「坐朝問道」裡的「道」 · 右起第10列第8字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=5
+  width: 1800
+  height: 1198

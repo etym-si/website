@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: kangxi-elder
+kind: book
+stage: han.regular
+title:
+  en: Kangxi Dictionary · 叟
+  zh-Hans: 《康熙字典》子集下 · 叟
+  zh-Hant: 《康熙字典》子集下 · 叟
+image:
+  file: kangxi-elder.jpg
+  commons: "File:SSID-12830265 康熙字典 子集、丑集.pdf"
+occurrences:
+  - sign: han/叟
+    text:
+      en: Near the bottom of the page, 叟 (“old man”) is printed larger than the words that explain it. Look at the bottom of 叟 for 又, the radical the dictionary uses to group these characters.
+      zh-Hans: 在页面下方找找表示老人的“叟”字。它比旁边的注释大。看看“叟”的下半部，那里有个“又”，所以在《康熙字典》里要到又部去查。
+      zh-Hant: 在頁面下方找找表示老人的「叟」字。它比旁邊的註釋大。看看「叟」的下半部，那裡有個「又」，所以在《康熙字典》裡要到又部去查。
+    marks:
+      - box: [0.71626, 0.91, 0.04614, 0.03071]
+        label: { en: 叟 under the 又 radical, zh-Hans: 又部的“叟”字头, zh-Hant: 又部的「叟」字頭 }
+credit:
+  author: （清）张玉书等撰
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3ASSID-12830265_%E5%BA%B7%E7%86%99%E5%AD%97%E5%85%B8_%E5%AD%90%E9%9B%86%E3%80%81%E4%B8%91%E9%9B%86.pdf?page=128
+  width: 867
+  height: 1400

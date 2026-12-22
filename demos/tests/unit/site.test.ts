@@ -29,7 +29,9 @@ test('the full corpus compiles cleanly in strict mode into <=20 MiB multi-member
   }
   // Zero loose per-sign/story/collection .json or .mp3 files remain
   assert.equal(find(/^data\/(signs|stories|collections)\//).length, 0);
-  assert.equal(find(/^data\/photos\//).length, 13);
+  const photos = realContent().artifacts.size;
+  assert.ok(photos >= 60);
+  assert.equal(find(/^data\/photos\//).length, photos);
   for (const f of ['_headers', 'CREDITS.md', 'licenses/ARPHICPL.TXT']) assert.ok(site.files.has(f), f);
   const fonts = ['fredoka', 'nunito'];
   for (const font of fonts) {
@@ -37,7 +39,7 @@ test('the full corpus compiles cleanly in strict mode into <=20 MiB multi-member
     assert.ok(license, font);
     assert.match(new TextDecoder().decode(license), /SIL Open Font License, Version 1.1/);
   }
-  assert.equal(site.files.size, packs.length + 13 + 3 + fonts.length);
+  assert.equal(site.files.size, packs.length + photos + 3 + fonts.length);
 });
 
 test('a sign bundle is lazy-decoded from its .pack.gz byte range, and its audio sections gunzip to valid MP3 frames', () => {

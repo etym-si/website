@@ -9,7 +9,7 @@ The Kids cover, course trail and sticker sheet in `src/art/` are editable SVG dr
 | Screen | Route | What it shows |
 |---|---|---|
 | 🎭 Evolution Theater | `#/theater/<system>/<id>` (e.g. `#/theater/han/马`) | Any sign going **picture → oracle bone → bronze → seal → clerical → regular → simplified**, with the live animation script shown beside it — and a **real artifact** for each stage |
-| 🎬 Story Time | `#/story/<collection>/<story>` | Film-style scenes where glyphs act as characters (Units 1–2 = the film's opening) |
+| 🎬 Story Time | `#/story/<collection>/<story>` | Animated scenes in which the characters act out a story |
 | 🐢 Learn | `#/learn/<collection>`, `#/lesson/<collection>/<lesson>` | Course map, character lessons, reading checks and stories |
 | Review | `#/review`, `#/review/reading`, `#/review/pinyin` | Due flashcards, phrase practice, typed recall, matching, writing and weak spots |
 | 📒 Sticker Book | `#/book/<collection>` | Every learned sign becomes a sticker; tap to replay its evolution |
@@ -54,23 +54,22 @@ flowchart LR
 
 ## Real artifacts
 
-Each stage in the theater shows the object the writing lived on, labelled with an honesty level:
+The theater gives priority to documented occurrences. Open a detail to compare a marked character with its tracing and inspect the complete page. If the location is unknown, the thumbnail shows the character itself instead of a generic photo. Period examples are available as context, never as circled evidence.
 
 | Badge | Meaning | Example |
 |---|---|---|
 | ✔ Copied from this very object | our glyph was traced from the photographed object | 田 ← oracle bone *Heji* 6057 (National Museum of China); 雨 ← Da Yu ding; 门 ← Hu ding rubbing |
-| 📖 Found in this text | the character is in this text; photo shows the text | seal forms ← *Shuowen Jiezi*; 水 ← Shuihudi Qin slips “Eighteen Qin Statutes”; 20 chars in the *Thousand Character Classic* |
-| 🔍 This character is written on it | verified transcription / museum description | 月 (五月) on a Zheng scapula; 鹿 on the YH127 turtle shell; 舍 visible on Zhiyong’s page |
-| 📷 A real object from that time | same kind and era, clearly marked as an example | other oracle-bone / bronze glyphs |
+| 📖 Found in this text | documented in this work, but the pictured page need not contain the character | Qin bamboo slips |
+| 🔍 Visible here | verified occurrence, not necessarily the model for the tracing | 月 in 五月 on an ox scapula; 舍 on Zhiyong’s page |
+| 📷 Period example | same kind and era, not a match to the exact object | other oracle bones and bronze vessels |
 
-Provenance comes from each Commons glyph file's `{{ACClicense}}` source field (e.g. `鐵180.2 合5216`, `大盂鼎 … taken from 雩`, `睡.秦4`), captured by `npm run ingest:glyphs`. Photos are fetched by `npm run ingest:photos` (CC0 / public domain / CC BY / CC BY-SA only; credits in the generated `CREDITS.md`). *Thousand Character Classic* lines were matched against the full text on Wikisource. Which card a stage shows is decided at build time by `tools/compile/cards.ts` from the artifact, source and stage templates in `content/`.
+Stage cards and additional references are compiled by `tools/compile/cards.ts`. A form's catalogue number and drawing source are separate from the credit for each image. See the [content guide](../content/README.md) for recording page numbers and marking scans.
 
 ## Data & licensing
 
 - Historical glyphs: Wikimedia Commons *Ancient Chinese characters project* — **public domain** (see the generated `CREDITS.md`).
 - Regular-script strokes: `hanzi-writer-data` — Arphic Public License (shipped as `licenses/ARPHICPL.TXT`; credits in the generated `CREDITS.md`).
 - Narration: Microsoft Edge neural voices via `edge-tts`, recorded once per line into `media/clips/`.
-- Inspired by 《三十六个字》 (Shanghai Animation Film Studio, 1984); no frames or drawings from the film are used.
 
 ## Security / privacy notes
 

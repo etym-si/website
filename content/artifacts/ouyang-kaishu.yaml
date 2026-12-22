@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: ouyang-kaishu
+kind: rubbing
+stage: han.regular
+title: { en: Sweet Spring Inscription at Jiucheng Palace (九成宮醴泉銘), zh-Hans: 《九成宫醴泉铭》宋拓本, zh-Hant: 《九成宮醴泉銘》宋拓本 }
+image: { file: ouyang-kaishu.jpg, commons: File:KaishuOuyangxun.jpg }
+occurrences:
+  - sign: han/金
+    phrase:
+      en: "金 means “metal” here. It sits at the top right of the page, just above 無."
+      zh-Hans: 右上角的“金”指金属，就在“無”字上面。
+      zh-Hant: 右上角的「金」指金屬，就在「無」字上面。
+    marks:
+      - box: [ 0.7781, 0.0167, 0.2007, 0.1122 ]
+        label: { en: 金 at the top right, zh-Hans: 右上角的“金”, zh-Hant: 右上角的「金」 }
+  - sign: han/气
+    phrase:
+      en: "氣 means “air” here. The inscription says the air at the palace is not hot and steamy."
+      zh-Hans: “之氣”的“氣”指空气。碑文说宫里没有那种闷热的气息。
+      zh-Hant: 「之氣」的「氣」指空氣。碑文說宮裡沒有那種悶熱的氣息。
+    marks:
+      - box: [ 0.7977, 0.8544, 0.1876, 0.14 ]
+        label: { en: 氣 in “之氣”, zh-Hans: “之氣”里的“氣”, zh-Hant: 「之氣」裡的「氣」 }
+  - sign: han/风
+    phrase:
+      en: "微風 is a gentle breeze. 微 tells us how softly the wind blows."
+      zh-Hans: “微風”就是轻轻吹来的风。“微”说的是风很小。
+      zh-Hant: 「微風」就是輕輕吹來的風。「微」說的是風很小。
+    marks:
+      - box: [ 0.5465, 0.1911, 0.1746, 0.12 ]
+        label: { en: 風 in “微風”, zh-Hans: “微風”里的“風”, zh-Hant: 「微風」裡的「風」 }
+  - sign: han/动
+    phrase:
+      en: "The four characters 微風徐動 describe a breeze stirring slowly. 動 tells us it moves."
+      zh-Hans: “微風徐動”写的是微风缓缓吹来。“動”说的是风在动。
+      zh-Hant: 「微風徐動」寫的是微風緩緩吹來。「動」說的是風在動。
+    marks:
+      - box: [ 0.5498, 0.5311, 0.168, 0.1189 ]
+        label: { en: 動 in “微風徐動”, zh-Hans: “微風徐動”里的“動”, zh-Hant: 「微風徐動」裡的「動」 }
+  - sign: han/有
+    phrase:
+      en: "Right below 動, 有 introduces what the breeze brings: a feeling of coolness."
+      zh-Hans: “動”下面的“有”引出了微风带来的阵阵凉意。
+      zh-Hant: 「動」下面的「有」引出了微風帶來的陣陣涼意。
+    marks:
+      - box: [ 0.5644, 0.7011, 0.1093, 0.1256 ]
+        label: { en: 有 below 動, zh-Hans: “動”下面的“有”, zh-Hant: 「動」下面的「有」 }
+  - sign: han/清
+    phrase:
+      en: "清 sits above 之 and 涼. It helps describe how cool and fresh the air feels."
+      zh-Hans: “清”在“之”和“涼”上面，写出了风吹来时清爽的感觉。
+      zh-Hant: 「清」在「之」和「涼」上面，寫出了風吹來時清爽的感覺。
+    marks:
+      - box: [ 0.2985, 0.01, 0.1843, 0.1467 ]
+        label: { en: 清 in “清之涼”, zh-Hans: “清之涼”里的“清”, zh-Hant: 「清之涼」裡的「清」 }
+  - sign: han/凉
+    phrase:
+      en: "The three characters 清之涼 end with 涼, the coolness you feel as the breeze blows."
+      zh-Hans: “清之涼”最后的“涼”，就是微风吹到身上的那股凉意。
+      zh-Hant: 「清之涼」最後的「涼」，就是微風吹到身上的那股涼意。
+    marks:
+      - box: [ 0.3116, 0.3689, 0.1631, 0.1233 ]
+        label: { en: 涼 in “清之涼”, zh-Hans: “清之涼”里的“涼”, zh-Hant: 「清之涼」裡的「涼」 }
+  - sign: han/信
+    phrase:
+      en: "In 信安體之佳所, 信 means “indeed”: this really is a good place to rest."
+      zh-Hans: “信安體之佳所”的“信”是“确实”的意思，说这里确实是个休息的好地方。
+      zh-Hant: 「信安體之佳所」的「信」是「確實」的意思，說這裡確實是個休息的好地方。
+    marks:
+      - box: [ 0.3067, 0.5356, 0.1794, 0.12 ]
+        label: { en: 信 in “信安體之佳所”, zh-Hans: “信安體之佳所”里的“信”, zh-Hant: 「信安體之佳所」裡的「信」 }
+  - sign: han/安
+    phrase:
+      en: "安體 means to put the body at ease. 安 tells us how restful the palace is."
+      zh-Hans: “安體”就是让身体得到休息。这里的“安”有使人舒适的意思。
+      zh-Hant: 「安體」就是讓身體得到休息。這裡的「安」有使人舒適的意思。
+    marks:
+      - box: [ 0.3018, 0.7089, 0.1827, 0.1122 ]
+        label: { en: 安 in “安體”, zh-Hans: “安體”里的“安”, zh-Hant: 「安體」裡的「安」 }
+  - sign: han/体
+    phrase:
+      en: "體 means “body” in 安體, to let the body rest."
+      zh-Hans: “安體”里的“體”指身体。这两个字说的是让身体得到休息。
+      zh-Hant: 「安體」裡的「體」指身體。這兩個字說的是讓身體得到休息。
+    marks:
+      - box: [ 0.292, 0.8567, 0.2088, 0.1344 ]
+        label: { en: 體 in “安體”, zh-Hans: “安體”里的“體”, zh-Hant: 「安體」裡的「體」 }
+templates:
+  appears:
+    text:
+      en: The red circle shows {shown} on a Song dynasty rubbing of an inscription Ouyang Xun wrote in 632. {phrase}
+      zh-Hans: 红圈里是“{shown}”在这张宋代拓片上的写法。原碑由欧阳询于632年书写。{phrase}
+      zh-Hant: 紅圈裡是「{shown}」在這張宋代拓片上的寫法。原碑由歐陽詢於632年書寫。{phrase}
+credit:
+  author: Ouyang Xun
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AKaishuOuyangxun.jpg
+  width: 613
+  height: 900

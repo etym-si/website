@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-12
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 12", zh-Hans: 赵孟頫《真草千字文》第12页, zh-Hant: 趙孟頫《真草千字文》第12頁 }
+image: { file: zhao-12.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/夏
+    marks:
+      - box: [0.66556, 0.25042, 0.04333, 0.0626]
+        label: { en: "夏 in 華夏 · column 2, row 2", zh-Hans: “華夏”里的“夏” · 右起第2列第2字, zh-Hant: 「華夏」裡的「夏」 · 右起第2列第2字 }
+  - sign: han/东
+    marks:
+      - box: [0.66833, 0.32805, 0.035, 0.0601]
+        label: { en: "東 in 東西二京 · column 2, row 3", zh-Hans: “東西二京”里的“東” · 右起第2列第3字, zh-Hant: 「東西二京」裡的「東」 · 右起第2列第3字 }
+  - sign: han/西
+    marks:
+      - box: [0.67056, 0.41402, 0.03056, 0.03422]
+        label: { en: "西 in 東西二京 · column 2, row 4", zh-Hans: “東西二京”里的“西” · 右起第2列第4字, zh-Hant: 「東西二京」裡的「西」 · 右起第2列第4字 }
+  - sign: han/二
+    marks:
+      - box: [0.675, 0.47412, 0.02, 0.02087]
+        label: { en: "二 in 東西二京 · column 2, row 5", zh-Hans: “東西二京”里的“二” · 右起第2列第5字, zh-Hant: 「東西二京」裡的「二」 · 右起第2列第5字 }
+  - sign: han/京
+    marks:
+      - box: [0.665, 0.52671, 0.03667, 0.05676]
+        label: { en: "京 in 東西二京 · column 2, row 6", zh-Hans: “東西二京”里的“京” · 右起第2列第6字, zh-Hant: 「東西二京」裡的「京」 · 右起第2列第6字 }
+  - sign: han/面
+    marks:
+      - box: [0.66667, 0.77379, 0.03333, 0.03923]
+        label: { en: "面 in 背邙面洛 · column 2, row 9", zh-Hans: “背邙面洛”里的“面” · 右起第2列第9字, zh-Hant: 「背邙面洛」裡的「面」 · 右起第2列第9字 }
+  - sign: han/宫
+    marks:
+      - box: [0.56056, 0.45492, 0.03, 0.04841]
+        label: { en: "宮 in 宮殿盤鬱 · column 4, row 5", zh-Hans: “宮殿盤鬱”里的“宮” · 右起第4列第5字, zh-Hant: 「宮殿盤鬱」裡的「宮」 · 右起第4列第5字 }
+  - sign: han/楼
+    marks:
+      - box: [0.55222, 0.75292, 0.04, 0.05259]
+        label: { en: "樓 in 樓觀 · column 4, row 9", zh-Hans: “樓觀”里的“樓” · 右起第4列第9字, zh-Hant: 「樓觀」裡的「樓」 · 右起第4列第9字 }
+  - sign: han/飞
+    marks:
+      - box: [0.41889, 0.15526, 0.03556, 0.05342]
+        label: { en: "飛 in 飛驚 · column 6, row 1", zh-Hans: “飛驚”里的“飛” · 右起第6列第1字, zh-Hant: 「飛驚」裡的「飛」 · 右起第6列第1字 }
+  - sign: han/图
+    marks:
+      - box: [0.42167, 0.31803, 0.03056, 0.05342]
+        label: { en: "圖 in 圖寫禽獸 · column 6, row 3", zh-Hans: “圖寫禽獸”里的“圖” · 右起第6列第3字, zh-Hant: 「圖寫禽獸」裡的「圖」 · 右起第6列第3字 }
+  - sign: han/写
+    marks:
+      - box: [0.41889, 0.38982, 0.03333, 0.06427]
+        label: { en: "寫 in 圖寫禽獸 · column 6, row 4", zh-Hans: “圖寫禽獸”里的“寫” · 右起第6列第4字, zh-Hant: 「圖寫禽獸」裡的「寫」 · 右起第6列第4字 }
+  - sign: han/画
+    marks:
+      - box: [0.415, 0.61686, 0.03889, 0.05843]
+        label: { en: "畫 in 畫彩仙靈 · column 6, row 7", zh-Hans: “畫彩仙靈”里的“畫” · 右起第6列第7字, zh-Hant: 「畫彩仙靈」裡的「畫」 · 右起第6列第7字 }
+  - sign: han/对
+    marks:
+      - box: [0.30389, 0.58848, 0.04056, 0.06093]
+        label: { en: "對 in 甲帳對楹 · column 8, row 7", zh-Hans: “甲帳對楹”里的“對” · 右起第8列第7字, zh-Hant: 「甲帳對楹」裡的「對」 · 右起第8列第7字 }
+  - sign: han/吹
+    marks:
+      - box: [0.19889, 0.4616, 0.04, 0.04257]
+        label: { en: "吹 in 鼓瑟吹笙 · column 10, row 5", zh-Hans: “鼓瑟吹笙”里的“吹” · 右起第10列第5字, zh-Hant: 「鼓瑟吹笙」裡的「吹」 · 右起第10列第5字 }
+  - sign: han/升
+    marks:
+      - box: [0.2, 0.61018, 0.03444, 0.05092]
+        label: { en: "陞 (variant of 升) in 陞階納陛 · column 10, row 7", zh-Hans: “陞階納陛”里的“陞”（“升”的异体字） · 右起第10列第7字, zh-Hant: 「陞階納陛」裡的「陞」（「升」的異體字） · 右起第10列第7字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=12
+  width: 1800
+  height: 1198

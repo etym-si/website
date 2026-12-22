@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-net
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 网
+  zh-Hans: 《说文解字》卷七下 · 网
+  zh-Hant: 《說文解字》卷七下 · 网
+image:
+  file: seal-net.jpg
+  commons: "File:說文解字卷七上~卷七下.pdf"
+occurrences:
+  - sign: han/网
+    text:
+      en: Look near the upper left of the page for the small seal form of 网 (“net”). The smaller writing below it explains the character.
+      zh-Hans: 在页面左上方找找小篆“网”。下面的小字是对这个字的解释。
+      zh-Hant: 在頁面左上方找找小篆「网」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.232, 0.0567, 0.1331, 0.1167]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E4%B8%83%E4%B8%8A~%E5%8D%B7%E4%B8%83%E4%B8%8B.pdf?page=99
+  width: 849
+  height: 1200

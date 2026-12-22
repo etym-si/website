@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-mountain
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 山
+  zh-Hans: 《说文解字》卷九下 · 山
+  zh-Hant: 《說文解字》卷九下 · 山
+image:
+  file: seal-mountain.jpg
+  commons: "File:說文解字卷八上~卷九下.pdf"
+occurrences:
+  - sign: han/山
+    text:
+      en: Look near the top center of the page for the small seal form of 山 (“mountain”). The smaller writing below it explains the character.
+      zh-Hans: 在页面上方靠近中间的位置找找小篆“山”。下面的小字是对这个字的解释。
+      zh-Hant: 在頁面上方靠近中間的位置找找小篆「山」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.3669, 0.0558, 0.1219, 0.115]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%85%AB%E4%B8%8A~%E5%8D%B7%E4%B9%9D%E4%B8%8B.pdf?page=139
+  width: 845
+  height: 1200

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-tiger
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 虎
+  zh-Hans: 《说文解字》卷五上 · 虎
+  zh-Hant: 《說文解字》卷五上 · 虎
+image:
+  file: seal-tiger.jpg
+  commons: "File:說文解字卷五上~卷五下.pdf"
+occurrences:
+  - sign: han/虎
+    text:
+      en: Look near the upper left of the page for the small seal form of 虎 (“tiger”). The smaller writing below it explains the character.
+      zh-Hans: 在页面左上方找找小篆“虎”。下面的小字是对这个字的解释。
+      zh-Hant: 在頁面左上方找找小篆「虎」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.23, 0.0567, 0.1295, 0.1258]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E4%BA%94%E4%B8%8A~%E5%8D%B7%E4%BA%94%E4%B8%8B.pdf?page=46
+  width: 826
+  height: 1200

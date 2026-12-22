@@ -133,13 +133,6 @@ stages:
     name: { en: Regular script, zh-Hans: 楷书, zh-Hant: 楷書 }
     era: { en: "~1,800 years ago → today", zh-Hans: 约1800年前到今天, zh-Hant: 約1800年前到今天 }
     script: Hant
-    examples:
-      - artifact: zhiyong
-        title: { en: Thousand Character Classic (千字文), zh-Hans: 《千字文》, zh-Hant: 《千字文》 }
-        text:
-          en: "Regular script became the standard way to write. Photo: Zhiyong’s Thousand Character Classic, about 1,400 years old."
-          zh-Hans: 楷书成了写字的标准。照片是约1400年前智永写的《千字文》。
-          zh-Hant: 楷書成了寫字的標準。照片是約1400年前智永寫的《千字文》。
   - id: simplified
     kind: strokes
     icon: ✨

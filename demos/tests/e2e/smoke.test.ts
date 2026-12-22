@@ -4,7 +4,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Browser, Page } from 'playwright';
+import type { Browser, Locator, Page } from 'playwright';
 import { parse } from 'yaml';
 import { DEMOS, REPO } from '../../tools/paths.ts';
 import { launchChromium } from '../helpers/browser.ts';
@@ -186,4 +186,82 @@ test('门 swings both door leaves open in the theater, and the Pack Inspector di
     assert.ok((await p.locator('.pack-log-row').count()) >= 2, 'pack inspector logs the lazy-loaded protobuf and audio slices');
   });
   assert.ok(w.mp3.length >= 2 && w.mp3.every((r) => r.status === 206), 'all .pack.gz range requests returned 206 Partial Content');
+});
+
+test('home keeps the privacy note and inspector without promotional credits', async () => {
+  await visit('#/', async (p) => {
+    await p.locator('.site-footer .pack-pill').waitFor();
+    assert.equal(await p.locator('.site-footer p').count(), 1);
+    assert.doesNotMatch(await p.locator('.cards').innerText(), /inspired by|致敬/i);
+  });
+});
+
+test('the preview sun rises without spinning or bouncing and resolves into the historical glyph', async () => {
+  await visit('#/', async (p) => {
+    await p.locator('.preview-play').click();
+    const sun = p.locator('.teaser .pic-sun');
+    await sun.waitFor();
+    assert.equal(await sun.locator('.pic-rays').count(), 0);
+    assert.equal(await sun.locator('.pic-disc').count(), 1);
+    const motion = await sun.evaluate(el => el.getAnimations({ subtree: true }).map(animation => {
+      const effect = animation.effect as KeyframeEffect;
+      return { finite: Number.isFinite(effect.getTiming().iterations), frames: effect.getKeyframes().map(f => f.transform) };
+    }));
+    assert.ok(motion.some(m => m.frames.some(f => String(f).includes('translateY'))));
+    assert.ok(motion.every(m => m.finite && m.frames.every(f => !/scale|rotate/.test(String(f)))));
+    await p.locator('.teaser .a-glyph path').first().waitFor({ timeout: 6000 });
+    await sun.waitFor({ state: 'detached', timeout: 6000 });
+  });
+});
+
+async function checkScans(container: Locator) {
+  const decoded = await container.locator('image').evaluateAll(images => Promise.all(images.map(async img => {
+    const photo = new Image();
+    photo.src = (img as SVGImageElement).href.baseVal;
+    await photo.decode();
+    return photo.naturalWidth === Number(img.getAttribute('width')) && photo.naturalHeight === Number(img.getAttribute('height'));
+  })));
+  assert.ok(decoded.length && decoded.every(Boolean));
+}
+
+test('the gallery shows independent sun sources and circles only the verified ink', async () => {
+  await visit('#/theater/han/日', async (p) => {
+    await startTheater(p);
+    await p.locator('.evo-card[data-stage="picture"]').click();
+    await p.locator('.stage-box .pic-disc').waitFor();
+    assert.match(await p.locator('.caption').innerText(), /Picture/);
+    const rows = p.locator('.a-row');
+    await rows.first().waitFor();
+    await p.locator('.a-row-thumb.is-loaded').first().waitFor();
+    await checkScans(rows);
+    const marked = rows.locator('.a-row-thumb .a-mark-ring');
+    assert.ok(await marked.count() >= 5);
+    const seal = rows.filter({ hasText: 'Shuowen' }).first();
+    await seal.click();
+    const dialog = p.locator('dialog.a-dialog[open]');
+    await dialog.waitFor();
+    const image = dialog.locator('.a-full-svg image');
+    assert.match((await image.getAttribute('href'))!, /seal-sun/);
+    await checkScans(dialog);
+    await dialog.locator('.a-full-svg.is-loaded').waitFor();
+    await dialog.locator('.a-zoom-svg.is-loaded').waitFor();
+    const ring = dialog.locator('.a-full-svg .a-mark-ring');
+    const zoom = dialog.locator('.a-zoom-svg .a-mark-ring');
+    for (const attr of ['cx', 'cy', 'rx', 'ry']) assert.equal(await ring.getAttribute(attr), await zoom.getAttribute(attr));
+    assert.ok(Math.abs(Number(await ring.getAttribute('cx')) - 719) < 2);
+    assert.ok(Math.abs(Number(await ring.getAttribute('cy')) - 136) < 2);
+    await dialog.locator('.a-circle-toggle').click();
+    await p.waitForFunction(() => [...document.querySelectorAll('dialog .a-mark')].every(el => getComputedStyle(el).opacity === '0'));
+    await dialog.locator('.a-circle-toggle').click();
+    await p.waitForFunction(() => [...document.querySelectorAll('dialog .a-mark')].every(el => getComputedStyle(el).opacity === '1'));
+    assert.match(decodeURIComponent((await dialog.locator('.a-glyph-source').getAttribute('href'))!), /日-seal/);
+    await p.keyboard.press('Escape');
+    const bowl = rows.filter({ hasText: 'Shi Hu' }).first();
+    assert.equal(await bowl.locator('image, img').count(), 0);
+    await bowl.click();
+    await dialog.locator('.a-context summary').waitFor();
+    assert.equal(await dialog.locator('.a-mark').count(), 0);
+    await dialog.locator('.a-context summary').click();
+    await dialog.locator('.a-context img').waitFor();
+  });
 });

@@ -321,7 +321,13 @@
 .a-dialog-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; padding: 20px; }
 .a-dialog-photos { display: flex; flex-direction: column; gap: 10px; }
 .a-dialog-photos img, .a-dialog-photos .a-full-svg { width: 100%; height: auto; max-height: 68vh; object-fit: contain; border-radius: 12px; background: #f4efe6; display: block; }
-.a-full-svg.hide-marks .a-mark { opacity: 0; }
+.a-svg:not(.is-loaded) > .a-mark, .a-zoom-svg:not(.is-loaded) > .a-mark { visibility: hidden; }
+.a-dialog.hide-marks .a-mark { opacity: 0; }
+.a-tracing { background: var(--paper); fill: var(--stage-ink); font-family: var(--font-kai); }
+.a-source-glyph { width: 100%; max-height: 48vh; border-radius: 12px; }
+.a-context { margin-top: 12px; }
+.a-context summary, .a-glyph-source { font-weight: 800; cursor: pointer; padding-block: 6px; }
+.a-context img { display: block; width: 100%; height: auto; max-height: 45vh; object-fit: contain; }
 .a-mark { transition: opacity 0.2s ease; }
 .a-dialog-heading { margin: 8px 0; font-size: 22px; }
 .a-dialog-text p { line-height: 1.55; font-weight: 600; margin: 8px 0; }
@@ -331,12 +337,11 @@
 .a-circle-toggle { border: 2px solid var(--border); background: var(--surface); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 800; cursor: pointer; color: var(--cinnabar-text); }
 .a-zoom-list { display: flex; flex-direction: column; gap: 8px; }
 .a-zoom-item { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 8px; flex-wrap: wrap; }
-.a-zoom-pair { display: flex; align-items: center; gap: 8px; flex: none; }
-.a-zoom-svg { width: 76px; height: 76px; border-radius: 8px; border: 2px solid var(--cinnabar); background: #f4efe6; display: block; flex: none; }
+.a-zoom-pair { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+.a-zoom-svg { width: clamp(84px, 25vw, 140px); aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--cinnabar); background: #f4efe6; display: block; flex: none; }
 .a-zoom-arrow { font-weight: 900; color: var(--muted); font-size: 18px; }
-.a-zoom-glyph-box { width: 68px; height: 68px; border-radius: 8px; background: var(--paper); border: 1.5px solid #e2d6be; display: grid; place-items: center; flex: none; }
-.a-compare-glyph { width: 58px; height: 58px; display: block; }
-.a-compare-char { font-family: var(--font-kai); font-size: 46px; line-height: 1; color: var(--stage-ink); }
+.a-zoom-glyph-box { min-width: 0; width: 68px; height: 68px; border-radius: 8px; background: var(--paper); border: 1.5px solid #e2d6be; display: grid; place-items: center; flex: none; }
+.a-compare-glyph { width: min(58px, 100%); height: 58px; display: block; }
 .a-zoom-label { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.35; flex: 1 1 140px; }
 .a-source { font-family: var(--font-kai); color: var(--muted); }
 .a-credit { font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -348,7 +353,7 @@
 .a-row { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; border: 2px solid var(--border); background: var(--bg); border-radius: 12px; padding: 6px; cursor: pointer; }
 .a-row:hover { border-color: var(--sky); }
 .a-row-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; }
-.a-row-text { display: flex; flex-direction: column; gap: 3px; }
+.a-row-text { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 3px; }
 .a-row-title { font-weight: 800; font-size: 13px; line-height: 1.25; }
 
 /* ---------- mastery tier badges ---------- */

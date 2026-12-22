@@ -22,6 +22,9 @@ test('tampered bundles are rejected before they reach the DOM', () => {
   assert.throws(tamper((b) => (b.picture!.tree[0][2] as SvgNode[]).push(['script', {}, []])), /element <script> is not allowed/);
   assert.throws(tamper((b) => { b.forms[0].paths[0].d = 'M0 0 url(javascript:alert(1))'; }), /path data/);
   assert.throws(tamper((b) => { b.cards.oracle[0]!.img.file = '../../etc/passwd'; }), /file path/);
+  assert.throws(tamper((b) => { b.cards.bronze[0]!.marks![0].x = 1; }), /marks/);
+  assert.throws(tamper((b) => { b.cards.bronze[0]!.kind = 'example'; }), /marks/);
+  assert.throws(tamper((b) => { b.cards.bronze[0]!.glyphPage = 'about:blank'; }), /glyphPage/);
   assert.throws(tamper((b) => { b.audio!.mp3 = 'https://evil.example/x.mp3'; }), /file path/);
   assert.throws(tamper((b) => { (b as { v: number }).v = 2; }), /version/);
 });

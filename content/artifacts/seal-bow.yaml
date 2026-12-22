@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-bow
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 弓
+  zh-Hans: 《说文解字》卷十二下 · 弓
+  zh-Hant: 《說文解字》卷十二下 · 弓
+image:
+  file: seal-bow.jpg
+  commons: "File:說文解字卷十一上~卷十二下.pdf"
+occurrences:
+  - sign: han/弓
+    text:
+      en: Look near the top center of the page for the small seal form of 弓 (“bow”). The smaller writing below it explains the character.
+      zh-Hans: 在页面上方靠近中间的位置找找小篆“弓”。下面的小字是对这个字的解释。
+      zh-Hant: 在頁面上方靠近中間的位置找找小篆「弓」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.3657, 0.0567, 0.1239, 0.1217]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%8D%81%E4%B8%80%E4%B8%8A~%E5%8D%B7%E5%8D%81%E4%BA%8C%E4%B8%8B.pdf?page=203
+  width: 823
+  height: 1200

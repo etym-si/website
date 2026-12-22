@@ -4,6 +4,46 @@ kind: manuscript
 stage: han.clerical
 title: { en: Han silk manuscript (Mawangdui), zh-Hans: 马王堆帛书, zh-Hant: 馬王堆帛書 }
 image: { file: mawangdui.jpg, commons: File:Mawangdui LaoTsu Ms2.JPG }
+templates:
+  appears:
+    text:
+      en: "In this Han copy of the Laozi, the scribe wrote {phrase} in ink on silk. Follow the column down to find {shown}."
+      zh-Hans: 在这份马王堆出土的汉代《老子》帛书上，沿着“{phrase}”所在的一列往下读，看看“{shown}”是怎么写的。
+      zh-Hant: 在這份馬王堆出土的漢代《老子》帛書上，沿著「{phrase}」所在的一列往下讀，看看「{shown}」是怎麼寫的。
+occurrences:
+  - sign: han/门
+    phrase: { en: 玄牝之門, zh-Hans: 玄牝之門, zh-Hant: 玄牝之門 }
+    marks: [{ box: [ 0.6446, 0.1122, 0.0441, 0.0189 ] }]
+  - sign: han/上
+    phrase: { en: 上善, zh-Hans: 上善, zh-Hant: 上善 }
+    marks: [{ box: [ 0.5858, 0.0656, 0.049, 0.0156 ] }]
+  - sign: han/水
+    phrase: { en: 上善…水, zh-Hans: 上善…水, zh-Hant: 上善…水 }
+    marks: [{ box: [ 0.5931, 0.1422, 0.0417, 0.0211 ] }]
+  - sign: han/五
+    phrase: { en: 五色, zh-Hans: 五色, zh-Hant: 五色 }
+    marks: [{ box: [ 0.3922, 0.0733, 0.0515, 0.0167 ] }]
+  - sign: han/色
+    phrase: { en: 五色, zh-Hans: 五色, zh-Hant: 五色 }
+    marks: [{ box: [ 0.3971, 0.0956, 0.0539, 0.0233 ] }]
+  - sign: han/人
+    phrase: { en: 使人目盲, zh-Hans: 使人目盲, zh-Hant: 使人目盲 }
+    marks: [{ box: [ 0.3971, 0.1511, 0.0466, 0.0122 ] }]
+  - sign: han/目
+    phrase: { en: 使人目盲, zh-Hans: 使人目盲, zh-Hant: 使人目盲 }
+    marks: [{ box: [ 0.402, 0.1733, 0.0417, 0.0178 ] }]
+  - sign: han/田
+    phrase: { en: 田獵, zh-Hans: 田獵, zh-Hant: 田獵 }
+    marks: [{ box: [ 0.4118, 0.2811, 0.0417, 0.0144 ] }]
+  - sign: han/心
+    phrase: { en: 人心, zh-Hans: 人心, zh-Hant: 人心 }
+    marks: [{ box: [ 0.4167, 0.3844, 0.0417, 0.0167 ] }]
+  - sign: han/天
+    phrase: { en: 天下, zh-Hans: 天下, zh-Hant: 天下 }
+    marks: [{ box: [ 0.2843, 0.1767, 0.0515, 0.0189 ] }]
+  - sign: han/下
+    phrase: { en: 天下, zh-Hans: 天下, zh-Hant: 天下 }
+    marks: [{ box: [ 0.2868, 0.2044, 0.049, 0.0167 ] }]
 credit:
   author: Mawangdui Silk Manuscript Volume First, Wen Wu Publishing, Beijing, China, 1980-03
   license: Public domain

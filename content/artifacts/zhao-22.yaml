@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-22
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 22", zh-Hans: 赵孟頫《真草千字文》第22页, zh-Hant: 趙孟頫《真草千字文》第22頁 }
+image: { file: zhao-22.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/纸
+    marks:
+      - box: [0.555, 0.40067, 0.03833, 0.05259]
+        label: { en: "紙 in 恬筆倫紙 · column 4, row 4", zh-Hans: “恬筆倫紙”里的“紙” · 右起第4列第4字, zh-Hant: 「恬筆倫紙」裡的「紙」 · 右起第4列第4字 }
+  - sign: han/利
+    marks:
+      - box: [0.40722, 0.16528, 0.035, 0.06511]
+        label: { en: "利 in 利俗 · column 6, row 1", zh-Hans: “利俗”里的“利” · 右起第6列第1字, zh-Hant: 「利俗」裡的「利」 · 右起第6列第1字 }
+  - sign: han/毛
+    marks:
+      - box: [0.40889, 0.6202, 0.04389, 0.04674]
+        label: { en: "毛 in 毛施淑姿 · column 6, row 7", zh-Hans: “毛施淑姿”里的“毛” · 右起第6列第7字, zh-Hant: 「毛施淑姿」裡的「毛」 · 右起第6列第7字 }
+  - sign: han/工
+    marks:
+      - box: [0.305, 0.17112, 0.035, 0.02838]
+        label: { en: "工 in 工顰妍笑 · column 8, row 1", zh-Hans: “工顰妍笑”里的“工” · 右起第8列第1字, zh-Hant: 「工顰妍笑」裡的「工」 · 右起第8列第1字 }
+  - sign: han/笑
+    marks:
+      - box: [0.30222, 0.37396, 0.04444, 0.05259]
+        label: { en: "咲 (variant of 笑) in 工顰妍咲 · column 8, row 4", zh-Hans: “工顰妍咲”里的“咲”（“笑”的异体字） · 右起第8列第4字, zh-Hant: 「工顰妍咲」裡的「咲」（「笑」的異體字） · 右起第8列第4字 }
+  - sign: han/年
+    marks:
+      - box: [0.29722, 0.4399, 0.04056, 0.08013]
+        label: { en: "年 in 年矢每催 · column 8, row 5", zh-Hans: “年矢每催”里的“年” · 右起第8列第5字, zh-Hant: 「年矢每催」裡的「年」 · 右起第8列第5字 }
+  - sign: han/矢
+    marks:
+      - box: [0.30611, 0.53673, 0.035, 0.04758]
+        label: { en: "矢 in 年矢每催 · column 8, row 6", zh-Hans: “年矢每催”里的“矢” · 右起第8列第6字, zh-Hant: 「年矢每催」裡的「矢」 · 右起第8列第6字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=22
+  width: 1800
+  height: 1198

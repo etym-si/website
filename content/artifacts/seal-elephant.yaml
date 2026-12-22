@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-elephant
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 象
+  zh-Hans: 《说文解字》卷九下 · 象
+  zh-Hant: 《說文解字》卷九下 · 象
+image:
+  file: seal-elephant.jpg
+  commons: "File:說文解字卷八上~卷九下.pdf"
+occurrences:
+  - sign: han/象
+    text:
+      en: Look near the upper left of the page for the small seal form of 象 (“elephant”). The gloss below describes it as a large beast of the south with a long trunk and tusks.
+      zh-Hans: 在页面左上方找找小篆“象”。下面的释文写着“长鼻牙，南越大兽”，描绘大象长鼻、长牙和四足的形状。
+      zh-Hant: 在頁面左上方找找小篆「象」。下面的釋文寫著「長鼻牙，南越大獸」，描繪大象長鼻、長牙和四足的形狀。
+    marks:
+      - box: [0.2193, 0.055, 0.1061, 0.115]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%85%AB%E4%B8%8A~%E5%8D%B7%E4%B9%9D%E4%B8%8B.pdf?page=180
+  width: 848
+  height: 1200

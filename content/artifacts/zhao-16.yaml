@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-16
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 16", zh-Hans: 赵孟頫《真草千字文》第16页, zh-Hant: 趙孟頫《真草千字文》第16頁 }
+image: { file: zhao-16.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/百
+    marks:
+      - box: [0.66389, 0.30384, 0.03333, 0.0409]
+        label: { en: "百 in 百郡秦并 · column 2, row 3", zh-Hans: “百郡秦并”里的“百” · 右起第2列第3字, zh-Hant: 「百郡秦并」裡的「百」 · 右起第2列第3字 }
+  - sign: han/主
+    marks:
+      - box: [0.55556, 0.24207, 0.02944, 0.05426]
+        label: { en: "主 in 禪主雲亭 · column 4, row 2", zh-Hans: “禪主雲亭”里的“主” · 右起第4列第2字, zh-Hant: 「禪主雲亭」裡的「主」 · 右起第4列第2字 }
+  - sign: han/门
+    marks:
+      - box: [0.55222, 0.54925, 0.03222, 0.05175]
+        label: { en: "門 in 雁門紫塞 · column 4, row 6", zh-Hans: “雁門紫塞”里的“門” · 右起第4列第6字, zh-Hant: 「雁門紫塞」裡的「門」 · 右起第4列第6字 }
+  - sign: han/鸡
+    marks:
+      - box: [0.54667, 0.79633, 0.04222, 0.06093]
+        label: { en: "雞 in 雞田 · column 4, row 9", zh-Hans: “雞田”里的“雞” · 右起第4列第9字, zh-Hant: 「雞田」裡的「雞」 · 右起第4列第9字 }
+  - sign: han/田
+    marks:
+      - box: [0.55667, 0.87896, 0.02444, 0.02671]
+        label: { en: "田 in 雞田 · column 4, row 10", zh-Hans: “雞田”里的“田” · 右起第4列第10字, zh-Hant: 「雞田」裡的「田」 · 右起第4列第10字 }
+  - sign: han/赤
+    marks:
+      - box: [0.40944, 0.15526, 0.03833, 0.05259]
+        label: { en: "赤 in 赤城 · column 6, row 1", zh-Hans: “赤城”里的“赤” · 右起第6列第1字, zh-Hant: 「赤城」裡的「赤」 · 右起第6列第1字 }
+  - sign: han/石
+    marks:
+      - box: [0.41111, 0.54424, 0.03222, 0.04174]
+        label: { en: "石 in 昆池碣石 · column 6, row 6", zh-Hans: “昆池碣石”里的“石” · 右起第6列第6字, zh-Hant: 「昆池碣石」裡的「石」 · 右起第6列第6字 }
+  - sign: han/远
+    marks:
+      - box: [0.29944, 0.22955, 0.04167, 0.06177]
+        label: { en: "遠 in 曠遠綿邈 · column 8, row 2", zh-Hans: “曠遠綿邈”里的“遠” · 右起第8列第2字, zh-Hant: 「曠遠綿邈」裡的「遠」 · 右起第8列第2字 }
+  - sign: han/本
+    marks:
+      - box: [0.30778, 0.83639, 0.03889, 0.06678]
+        label: { en: "本 in 治本 · column 8, row 10", zh-Hans: “治本”里的“本” · 右起第8列第10字, zh-Hant: 「治本」裡的「本」 · 右起第8列第10字 }
+  - sign: han/南
+    marks:
+      - box: [0.19556, 0.7788, 0.03278, 0.05342]
+        label: { en: "南 in 俶載南畝 · column 10, row 9", zh-Hans: “俶載南畝”里的“南” · 右起第10列第9字, zh-Hant: 「俶載南畝」裡的「南」 · 右起第10列第9字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=16
+  width: 1800
+  height: 1198
