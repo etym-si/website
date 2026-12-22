@@ -1,7 +1,8 @@
 // Hash routes. Params come from the URL: segments are decoded defensively and pattern-checked here; screens
 // then validate them against the loaded catalog/collection. Legacy links (#/theater/马, #/story/3,
 // #/lesson/u1-l1) resolve against the default system and collection.
-export type ReviewMode = 'flashcards' | 'quiz' | 'match' | 'writing' | 'weak';
+export const reviewModes = ['flashcards', 'quiz', 'reading', 'pinyin', 'match', 'writing', 'weak'] as const;
+export type ReviewMode = typeof reviewModes[number];
 
 export type Route =
   | { name: 'home' }
@@ -14,7 +15,7 @@ export type Route =
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const SIGN_ID = /^[^/\s]{1,32}$/;
-const REVIEW_MODES = new Set<ReviewMode>(['flashcards', 'quiz', 'match', 'writing', 'weak']);
+const REVIEW_MODES = new Set<ReviewMode>(reviewModes);
 
 export function parseRoute(hash: string, defaults: { system: string; collection: string }): Route {
   const [pathPart = '', queryPart = ''] = hash.replace(/^#\/?/, '').split('?', 2);

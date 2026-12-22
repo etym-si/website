@@ -153,3 +153,11 @@ export function matchesSignQuery(
 
   return false;
 }
+
+/** Exact single-syllable recall, unlike forgiving search: lü and lu are distinct. */
+export function matchesReading(input: string, reading: string): boolean {
+  const value = input.trim().toLowerCase().normalize('NFC').replace('u:', 'ü').replace('v', 'ü');
+  const expected = reading.trim().toLowerCase().normalize('NFC');
+  const { base, tone } = parsePinyinTone(expected);
+  return !!expected && (value === expected || value === `${base}${tone}`);
+}

@@ -61,3 +61,20 @@ test('junk is ignored', () => {
   assert.deepEqual(parseProgress(JSON.stringify({ v: 99 }), null, d, NOW), freshProgress());
   assert.equal(parseProgress(JSON.stringify({ v: 3, xp: -5, streak: 1.5 }), null, d, NOW).xp, 0);
 });
+
+test('unfinished lessons restore only valid tasks from the same plan, never arbitrary input', async () => {
+  const { lessonSession } = await import('../../src/checkpoint.ts');
+  const lesson = 'film-36/u1-l1';
+  const exercises = [{ kind: 'meet' as const, chars: ['han/山'] }, { kind: 'reading' as const, chars: ['han/山'] }];
+  const session = lessonSession(lesson, exercises);
+  session.queue.shift();
+  session.misses['han/山'] = 1;
+  const checkpoint = session.checkpoint();
+  const restore = (raw: unknown) => parseProgress(JSON.stringify({ v: 3, checkpoint: raw }), null, d, NOW).checkpoint;
+  assert.deepEqual(lessonSession(lesson, exercises, restore(checkpoint)).queue, [exercises[1]]);
+  assert.deepEqual(lessonSession(lesson, exercises.slice(1), restore(checkpoint)).queue, [exercises[1]]);
+  for (const remaining of [[], [-1], [1, 1], [null], ['1']]) assert.equal(restore({ ...checkpoint, remaining }), undefined);
+  for (const invalid of [{ remaining: [99] }, { misses: { 'han/牛': 9 } }, { lesson: 'film-36/u2-l1' }]) {
+    assert.deepEqual(lessonSession(lesson, exercises, restore({ ...checkpoint, ...invalid })).queue, exercises);
+  }
+});

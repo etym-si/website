@@ -1,4 +1,4 @@
-// Spaced Review Studio (#/review): active-recall Practice Hub with 5 modes:
+// Spaced Review Studio (#/review): active-recall Practice Hub with reading and pinyin production,
 // Flashcards (SM-2 self-grading), Recall Quiz (meaning/pinyin/listening), Match Game, Writing Drill (blind recall),
 // and Weak Spots clinic. Works for any learned characters plus a zero-friction starter deck for brand-new learners.
 import { h } from '../dom';
@@ -6,7 +6,8 @@ import { signText, t, tx } from '../i18n';
 import { settings } from '../settings';
 import { button, confetti, header, mascot, mobileTabBar, setPageTitle, siteFooter, speakerButton } from '../ui/common';
 import { CATALOG, defaultCollectionId, loadCollection, loadSign, system } from '../content';
-import { chime, hasPronunciations, prepareSection, setSpeechSpeed, speakLine } from '../audio';
+import { chime, hasPronunciations } from '../audio';
+import { studyAudio } from '../study-audio';
 import { buildPinyinOptions } from '../pinyin';
 import { cardOf, progress, recordPractice, todayReviewedCount } from '../progress';
 import { isDue, isWeak, masterySummary, previewIntervalLabel, sortReviewQueue, type ReviewQuality } from '../srs';
@@ -14,7 +15,10 @@ import { buildCharLookup, componentBreakdown, originBadge, theaterHref } from '.
 import { createWritingPad, type WritingPadHandle } from '../ui/writing-pad';
 import { staticGlyph } from '../glyphs';
 import { firstGlyph } from '../play-source';
-import type { ReviewMode } from '../route';
+import { exampleLine, toneNote, transcript, dateLabel, loadingStudy, studyError } from '../ui/study';
+import { chooseByNumber, pinyinForm } from '../ui/recall';
+import { distinctChoices } from '../lesson-plan';
+import { reviewModes, type ReviewMode } from '../route';
 import type { CollectionBundle } from '../../shared/bundle-types.ts';
 
 type FlashPrompt = 'char' | 'meaning' | 'audio';
@@ -32,7 +36,7 @@ const shuffle = <T>(xs: T[]): T[] => {
 async function resolveReviewCollection(requestedId: string): Promise<CollectionBundle> {
   const hashPath = location.hash.replace(/^#\/?/, '').split('?', 1)[0];
   const segs = hashPath.split('/').filter(Boolean);
-  const explicitSlug = segs.length >= 2 && !['flashcards', 'quiz', 'match', 'writing', 'weak'].includes(segs[1]);
+  const explicitSlug = segs.length >= 2 && !reviewModes.includes(segs[1] as ReviewMode);
   if (explicitSlug || CATALOG.collections.length <= 1) {
     return loadCollection(requestedId).catch(() => loadCollection(defaultCollectionId()));
   }
@@ -57,6 +61,9 @@ async function resolveReviewCollection(requestedId: string): Promise<CollectionB
 
 export function renderReview(root: HTMLElement, collectionId: string, initialMode: ReviewMode): () => void {
   let alive = true;
+  let revision = 0;
+  let audio: ReturnType<typeof studyAudio> | undefined;
+  const loading = loadingStudy();
   let mode: ReviewMode = initialMode;
   let flashPrompt: FlashPrompt = 'char';
   let writePad: WritingPadHandle | null = null;
@@ -67,10 +74,12 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     h('div', {},
       h('h1', { class: 'page-title', style: { margin: '0' } }, `🧠 ${t('reviewHeading')}`),
       h('p', { class: 'review-sub' }, t('reviewSubtitle'))));
-  const main = h('main', { id: 'main-content', class: 'review-page', tabindex: '-1' }, headRow);
+  const main = h('main', { id: 'main-content', class: 'review-page', tabindex: '-1' }, headRow, loading);
   root.replaceChildren(header({ showStats: true, active: 'review' }), main, siteFooter(), mobileTabBar('review'));
 
   const clearInteractive = () => {
+    revision++;
+    audio?.stop();
     writePad?.destroy();
     writePad = null;
     keyCleanup?.();
@@ -81,17 +90,9 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     if (!alive) return;
     const sys = system(coll.system);
     const lookup = buildCharLookup(coll);
-    const section = await prepareSection(coll.audio);
-    if (!alive) return;
-
     const allKeys = coll.units.flatMap((u) => u.signs).filter((k) => !!coll.signs[k]);
-    const say = (key: string, slow = false) => {
-      if (slow) setSpeechSpeed(0.7);
-      const disp = signText(coll.signs[key]?.text ?? {});
-      return speakLine(section, coll.signs[key]?.clip, disp, 'zh').finally(() => {
-        if (slow) setSpeechSpeed(1);
-      });
-    };
+    audio = studyAudio((key) => loadSign(coll.signs[key]));
+    const { say } = audio;
 
     if (CATALOG.collections.length > 1) {
       headRow.appendChild(
@@ -110,6 +111,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     const modeHost = h('div', { class: 'review-modes', role: 'tablist' });
     const stageHost = h('section', { class: 'review-stage', 'aria-live': 'polite' });
 
+    loading.remove();
     main.append(kpiHost, goalHost, modeHost, stageHost);
 
     const renderHeaderStats = () => {
@@ -143,6 +145,10 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     const modeDefs: { id: ReviewMode; icon: string; label: string }[] = [
       { id: 'flashcards', icon: '🃏', label: t('modeFlashcards') },
       { id: 'quiz', icon: '⚡', label: t('modeQuiz') },
+      ...(coll.system === 'han' ? [
+        { id: 'reading' as const, icon: '文', label: t('practiceReading') },
+        { id: 'pinyin' as const, icon: 'ā', label: t('practiceTones') },
+      ] : []),
       { id: 'match', icon: '🎮', label: t('modeMatch') },
       { id: 'writing', icon: '✍️', label: t('modeWriting') },
       { id: 'weak', icon: '🎯', label: t('modeWeak') },
@@ -169,7 +175,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     const pickQueue = (forceAll: boolean): string[] => {
       const p = progress();
       const learned = allKeys.filter((k) => !!p.cards[k]);
-      const allowPractice = forceAll || mode === 'quiz' || mode === 'match' || mode === 'writing';
+      const allowPractice = forceAll || mode !== 'flashcards';
       if (mode === 'weak') {
         const weak = learned.filter((k) => isWeak(p.cards[k]));
         if (weak.length) return sortReviewQueue(p.cards, weak).slice(0, 12);
@@ -189,10 +195,12 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
       clearInteractive();
       const p = progress();
       const hasAny = allKeys.some((k) => !!p.cards[k]);
+      const due = Math.min(...allKeys.flatMap((k) => p.cards[k] ? [p.cards[k].dueAt] : []));
       stageHost.replaceChildren(
         h('div', { class: 'review-empty' },
           mascot(115, hasAny ? 'cheer' : 'idle'),
           h('h2', {}, hasAny ? t('allCaughtUp') : t('reviewEmpty')),
+          hasAny && due > Date.now() ? h('p', { class: 'study-note' }, t('reviewAt'), ': ', dateLabel(due)) : null,
           h('div', { class: 'hero-cta-row' },
             hasAny
               ? button(`▶ ${t('practiceAnyway')}`, () => startSession(true), 'primary')
@@ -229,8 +237,10 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
         if (idx >= queue.length) { showSessionComplete(reviewed); return; }
         const key = queue[idx];
         const sum = coll.signs[key];
-        const bundle = await loadSign(sum);
-        if (!alive) return;
+        const ticket = revision;
+        const bundle = await loadSign(sum).catch(() => null);
+        if (!alive || ticket !== revision) return;
+        if (!bundle) { stageHost.replaceChildren(studyError()); return; }
         const disp = signText(bundle.text);
         const cardState = cardOf(key);
         let revealed = false;
@@ -264,7 +274,8 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
               speakerButton(() => void say(key), true),
               h('button', { type: 'button', class: 'btn btn-secondary small', onclick: () => void say(key, true) }, `🐢 ${t('listenSlow')}`)),
           );
-          setTimeout(() => { if (alive) void say(key); }, 250);
+          front.append(transcript(bundle.reading));
+          setTimeout(() => { if (alive && ticket === revision && !revealed) void say(key); }, 250);
         }
 
         const back = h('div', { class: 'flashcard-back', hidden: true });
@@ -304,6 +315,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
             originBadge(bundle.origin?.type)),
           ...(g ? [h('div', { class: 'evo-glyph-box' }, staticGlyph(g, 56))] : []),
           ...(breakdown ? [breakdown] : []),
+          ...(bundle.example ? [exampleLine(bundle)!] : []),
           h('p', { class: 'info-fact' }, tx(bundle.fact)),
           rateRow,
           h('a', { href: theaterHref(key), class: 'btn btn-ghost small' }, `🎭 ${t('lookCloser')}`),
@@ -320,6 +332,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
         const onKey = (e: KeyboardEvent) => {
           if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+          if (e.target instanceof Element && e.target.closest('button,summary,a') && [' ', 'Enter'].includes(e.key)) return;
           if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
             e.preventDefault();
             doReveal();
@@ -355,25 +368,33 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
         if (idx >= queue.length) { showSessionComplete(answered); return; }
         const key = queue[idx];
         const sum = coll.signs[key];
-        const bundle = await loadSign(sum);
-        if (!alive) return;
+        const ticket = revision;
+        const bundle = await loadSign(sum).catch(() => null);
+        if (!alive || ticket !== revision) return;
+        if (!bundle) { stageHost.replaceChildren(studyError()); return; }
         const disp = signText(bundle.text);
-        const distractors = shuffle(allKeys.filter((k) => k !== key)).slice(0, 3);
+        const distractors = distinctChoices(key, shuffle(allKeys), (k) => {
+          const s = coll.signs[k];
+          return [signText(s.text), tx(s.meaning).trim().toLowerCase(), s.reading];
+        }).slice(1);
         const qTypes = ['meaningToChar', 'charToMeaning', 'charToPinyin', ...(canListen ? ['listen'] : [])] as const;
-        const qType = qTypes[idx % qTypes.length];
+        const qType = mode === 'reading' && bundle.example ? 'reading' : mode === 'pinyin' && bundle.example ? 'charToPinyin' : qTypes[idx % qTypes.length];
 
         const feedbackBox = h('div', { class: 'review-feedback', hidden: true });
         const nextBtn = button(t('continue'), () => { idx++; void showQuestion(); }, 'primary');
 
         const finish = (ok: boolean) => {
+          if (!feedbackBox.hidden || ticket !== revision) return;
           recordPractice(key, ok ? 'good' : 'again');
-          answered++;
+          if (ok) answered++;
           if (!ok) queue.push(key);
           chime(ok ? 'correct' : 'wrong');
           void say(key);
           feedbackBox.hidden = false;
           feedbackBox.replaceChildren(
             h('p', { class: 'info-fact' }, `${ok ? '✔ ' + t('correct') : '✖ ' + t('wrong')} ${disp} (${bundle.reading}) — ${tx(bundle.meaning)}. ${tx(bundle.fact)}`),
+            ...(bundle.example ? [exampleLine(bundle)!] : []),
+            ...(qType === 'charToPinyin' ? [h('p', { class: 'tone-note' }, toneNote(bundle.reading))] : []),
             nextBtn,
           );
           nextBtn.focus();
@@ -382,7 +403,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
         let promptNode: HTMLElement;
         let choicesNode: HTMLElement;
 
-        if (qType === 'meaningToChar' || qType === 'listen') {
+        if (qType === 'meaningToChar' || qType === 'listen' || qType === 'reading') {
           const opts = shuffle([key, ...distractors]);
           const btns: HTMLButtonElement[] = [];
           choicesNode = h('div', { class: 'choices', 'data-answer': disp });
@@ -406,7 +427,10 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
             promptNode = h('div', { class: 'listen-row' },
               speakerButton(() => void say(key), true),
               h('button', { type: 'button', class: 'btn btn-secondary small', onclick: () => void say(key, true) }, `🐢 ${t('listenSlow')}`));
-            setTimeout(() => { if (alive) void say(key); }, 250);
+            promptNode.append(transcript(bundle.reading));
+            setTimeout(() => { if (alive && ticket === revision && feedbackBox.hidden) void say(key); }, 250);
+          } else if (qType === 'reading') {
+            promptNode = exampleLine(bundle, true)!;
           } else {
             promptNode = h('div', { class: 'prompt-card' }, h('div', { class: 'prompt-big-text' }, tx(bundle.meaning)));
           }
@@ -456,7 +480,8 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
             h('div', { class: 'prompt-sub' }, tx(bundle.meaning)));
         }
 
-        const heading =
+        if (qType === 'charToPinyin' && bundle.example) choicesNode = pinyinForm(bundle.reading, choicesNode, finish);
+        const heading = qType === 'reading' ? t('readingQuestion') :
           qType === 'meaningToChar' ? t('qMeaningToChar')
           : qType === 'charToMeaning' ? t('qCharToMeaning')
           : qType === 'charToPinyin' ? t('qCharToPinyin')
@@ -464,10 +489,8 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
         const onKey = (e: KeyboardEvent) => {
           if (e.target instanceof HTMLInputElement) return;
-          if (e.key === 'Enter' && !feedbackBox.hidden) { nextBtn.click(); return; }
-          if (e.key >= '1' && e.key <= '4') {
-            (choicesNode.querySelector(`.choice[data-key="${e.key}"]:not([disabled])`) as HTMLButtonElement | null)?.click();
-          }
+          if (e.key === 'Enter' && !feedbackBox.hidden && e.target === document.body) { nextBtn.click(); return; }
+          chooseByNumber(choicesNode, e);
         };
         window.addEventListener('keydown', onKey);
         keyCleanup = () => window.removeEventListener('keydown', onKey);
@@ -494,8 +517,10 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
         if (idx >= queue.length) { showSessionComplete(doneCount); return; }
         const key = queue[idx];
         const sum = coll.signs[key];
-        const bundle = await loadSign(sum);
-        if (!alive) return;
+        const ticket = revision;
+        const bundle = await loadSign(sum).catch(() => null);
+        if (!alive || ticket !== revision) return;
+        if (!bundle) { stageHost.replaceChildren(studyError()); return; }
         const disp = signText(bundle.text);
         const strokes = bundle.strokes[disp] ?? Object.values(bundle.strokes)[0];
         if (!strokes) { idx++; void showNext(); return; }
@@ -511,7 +536,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
           initialRecall: false,
           allowSkip: true,
           onComplete: (mistakes) => {
-            recordPractice(key, mistakes === 0 ? 'good' : 'hard');
+            recordPractice(key, mistakes === 0 ? 'good' : 'again');
             doneCount++;
             void say(key);
             nextBtn.hidden = false;
@@ -533,6 +558,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     }
 
     function runMatchGame(queue: string[]) {
+      clearInteractive();
       const rounds: string[][] = [];
       const remaining = [...queue];
       while (remaining.length >= 2) {
@@ -562,6 +588,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
         clearInteractive();
         renderHeaderStats();
         if (roundIdx >= rounds.length) { showSessionComplete(totalMatched); return; }
+        const ticket = revision;
         const keys = rounds[roundIdx];
         const missedInRound = new Set<string>();
         let selL: HTMLButtonElement | null = null;
@@ -584,7 +611,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
             chime('pop');
             combo++;
             if (combo >= 2) { comboPill.hidden = false; comboPill.textContent = `🔥 ${combo}×`; }
-            recordPractice(key, missedInRound.has(key) ? 'hard' : 'good', { xp: 3 });
+            recordPractice(key, missedInRound.has(key) ? 'again' : 'good', { xp: 3 });
             renderHeaderStats();
             totalMatched++;
             matched++;
@@ -593,7 +620,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
             if (matched === keys.length) {
               void spoken.then(() => {
                 setTimeout(() => {
-                  if (!alive) return;
+                  if (!alive || ticket !== revision) return;
                   roundIdx++;
                   showRound();
                 }, 280);
@@ -669,7 +696,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     renderHeaderStats();
     renderModeTabs();
     startSession(false);
-  });
+  }).catch(() => { if (alive) loading.replaceWith(studyError()); });
 
   return () => {
     alive = false;

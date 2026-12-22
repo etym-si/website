@@ -1,12 +1,13 @@
-# etym.si — demos (throwaway prototypes)
+# etym.si — Chinese character lessons
 
-These demos exist to make the plan concrete before we write the real spec. **They are prototypes:** expect the real app to be rebuilt properly once we agree on the direction.
+Start with the 36-character course or choose a theme in the larger course. A lesson introduces each character, checks its meaning and pronunciation, then asks you to supply it in a short phrase. Each unit review begins with a different text to check comprehension. The app remembers the last unfinished lesson on this device. A wrong answer stays in the retry queue and schedules an earlier review even after a successful retry.
 
-| Demo | Route | What it shows |
+| Screen | Route | What it shows |
 |---|---|---|
 | 🎭 Evolution Theater | `#/theater/<system>/<id>` (e.g. `#/theater/han/马`) | Any sign going **picture → oracle bone → bronze → seal → clerical → regular → simplified**, with the live animation script shown beside it — and a **real artifact** for each stage |
 | 🎬 Story Time | `#/story/<collection>/<story>` | Film-style scenes where glyphs act as characters (Units 1–2 = the film's opening) |
-| 🐢 Learn | `#/learn/<collection>`, `#/lesson/<collection>/<lesson>` | Duolingo-style path: lessons, 6 mini-game types, XP / stars / streak, unit story nodes |
+| 🐢 Learn | `#/learn/<collection>`, `#/lesson/<collection>/<lesson>` | Course map, character lessons, reading checks and stories |
+| Review | `#/review`, `#/review/reading`, `#/review/pinyin` | Due flashcards, phrase practice, typed recall, matching, writing and weak spots |
 | 📒 Sticker Book | `#/book/<collection>` | Every learned sign becomes a sticker; tap to replay its evolution |
 
 Old links keep working: `#/theater/马`, `#/story/3`, `#/learn`, `#/lesson/u1-l1` and `#/book` resolve against the default system (`han`) and collection (`film-36`), and progress saved by earlier versions is migrated on first load.
@@ -35,7 +36,7 @@ flowchart LR
   Y["content/ YAML"] --> K["tools/: check + compile"]
   M["media/ clips (Git LFS)"] --> K
   H["hanzi-writer-data (strokes)"] --> K
-  K --> D["public/data: 1 JSON + 1 MP3 per sign, story, collection"]
+  K --> D["public/data: range-addressed packs for signs, stories, courses and audio"]
   K --> G["src/generated/catalog.json"]
   D --> R["Player (Web Animations API)"]
   G --> R

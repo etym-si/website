@@ -5,13 +5,15 @@ import { h, s } from '../dom';
 import { signText, t, tx } from '../i18n';
 import { settings } from '../settings';
 import { button, confetti, mascot, setPageTitle, speakerButton, timeline } from '../ui/common';
-import { completeLesson, isUnlocked, progress, todayReviewedCount, type Award } from '../progress';
+import { lessonSession } from '../checkpoint';
+import { saveCheckpoint, completeLesson, isUnlocked, progress, todayReviewedCount, type Award } from '../progress';
 import { staticGlyph } from '../glyphs';
 import { buildPicture } from '../picture';
 import { buildPinyinOptions } from '../pinyin';
 import { Stage } from '../engine/stage';
 import { Player } from '../engine/player';
-import { chime, hasPronunciations, prepareSection, setSpeechSpeed, speakLine, type Section } from '../audio';
+import { chime, hasPronunciations } from '../audio';
+import { studyAudio } from '../study-audio';
 import { storyPlayer } from './story';
 import { artifactCard, artifactList, cardItems } from '../ui/artifact';
 import { buildCharLookup, componentBreakdown, originBadge } from '../ui/etymology';
@@ -20,27 +22,15 @@ import { loadCollection, loadSign, loadStory, stageMeta, system } from '../conte
 import { firstGlyph, signGlyph, signSource } from '../play-source';
 import type { CollectionBundle, GlyphData, LessonB, SignBundle, SignSummary, SystemB, UnitB } from '../../shared/bundle-types.ts';
 
-type ExKind =
-  | 'meet'
-  | 'picture'
-  | 'ancient'
-  | 'parts'
-  | 'meaningToChar'
-  | 'charToMeaning'
-  | 'charToPinyin'
-  | 'listen'
-  | 'order'
-  | 'match'
-  | 'trace';
-
-interface Ex {
-  kind: ExKind;
-  chars: string[]; // sign keys; chars[0] is the target; `match` uses all
-}
+import { distinctChoices, lessonPlan, type Exercise as Ex } from '../lesson-plan';
+import { exampleLine, loadingStudy, readingCheck, recap, studyError, toneGuide, toneNote, transcript } from '../ui/study';
+import { nextStudy } from '../study-path';
+import { chooseByNumber, pinyinForm } from '../ui/recall';
 
 interface ExResult {
   correct: boolean;
   targetKey: string;
+  skipped?: boolean;
   pickedKey?: string;
   pickedLabel?: string;
 }
@@ -58,7 +48,7 @@ interface Ctx {
   lesson: LessonB;
   bundles: Map<string, SignBundle>;
   lookup: Map<string, SignSummary>;
-  section: Section | null;
+  audio: ReturnType<typeof studyAudio>;
 }
 
 const shuffle = <T>(xs: T[]): T[] => {
@@ -74,16 +64,6 @@ const disp = (ctx: Ctx, key: string) => signText(ctx.coll.signs[key]?.text ?? {}
 const reading = (ctx: Ctx, key: string) => ctx.coll.signs[key]?.reading ?? '';
 const meaning = (ctx: Ctx, key: string) => tx(ctx.coll.signs[key]?.meaning ?? {});
 const hasAncient = (ctx: Ctx, key: string) => (ctx.bundles.get(key)?.forms.length ?? 0) > 0;
-const hasParts = (ctx: Ctx, key: string) => (ctx.bundles.get(key)?.origin?.parts?.length ?? 0) >= 2;
-const hasPicture = (ctx: Ctx, key: string) => !!ctx.bundles.get(key)?.picture;
-
-const say = (ctx: Ctx, key: string, slow = false): Promise<void> => {
-  if (slow) setSpeechSpeed(0.7);
-  return speakLine(ctx.section, ctx.coll.signs[key]?.clip, disp(ctx, key), 'zh').finally(() => {
-    if (slow) setSpeechSpeed(1);
-  });
-};
-
 const ancientGlyphOf = (ctx: Ctx, key: string): GlyphData | undefined => {
   const b = ctx.bundles.get(key);
   return b && b.forms.length > 0 ? firstGlyph(b, ctx.sys) : undefined;
@@ -97,74 +77,13 @@ function orderStagesCount(ctx: Ctx, key: string): number {
   return stages.slice(0, 3).length + (modern && signGlyph(b, ctx.sys, { stage: modern.id }) ? 1 : 0);
 }
 
-/** Pick the strongest visual recognition exercise this specific sign genuinely supports. */
-function visualRecKind(ctx: Ctx, key: string): ExKind {
-  if (hasPicture(ctx, key)) return 'picture';
-  if (hasParts(ctx, key)) return 'parts';
-  if (hasAncient(ctx, key)) return 'ancient';
-  return 'meaningToChar';
-}
-
-function buildQueue(ctx: Ctx): Ex[] {
-  const canListen = settings().sound && hasPronunciations(ctx.coll.audio);
-  const { lesson, unit } = ctx;
-
-  if (lesson.kind === 'learn') {
-    const [a, b] = lesson.signs;
-    const extra = shuffle(unit.signs.filter((c) => c !== a && c !== b))[0];
-    if (!b) {
-      const q: Ex[] = [
-        { kind: 'meet', chars: [a] },
-        { kind: visualRecKind(ctx, a), chars: [a] },
-        { kind: 'charToMeaning', chars: [a] },
-        { kind: 'charToPinyin', chars: [a] },
-        { kind: canListen ? 'listen' : 'meaningToChar', chars: [a] },
-      ];
-      if (orderStagesCount(ctx, a) >= 3) q.push({ kind: 'order', chars: [a] });
-      if (extra) q.push({ kind: 'match', chars: shuffle([a, extra]) });
-      q.push({ kind: 'trace', chars: [a] });
-      return q;
-    }
-
-    const q: Ex[] = [
-      { kind: 'meet', chars: [a] },
-      { kind: visualRecKind(ctx, a), chars: [a] },
-      { kind: 'meet', chars: [b] },
-      { kind: visualRecKind(ctx, b), chars: [b] },
-      { kind: 'charToMeaning', chars: [a] },
-      { kind: 'charToPinyin', chars: [b] },
-      { kind: canListen ? 'listen' : 'meaningToChar', chars: [a] },
-      { kind: orderStagesCount(ctx, b) >= 3 ? 'order' : 'meaningToChar', chars: [b] },
-      { kind: 'match', chars: shuffle(extra ? [a, b, extra] : [a, b]) },
-      { kind: 'trace', chars: [a] },
-    ];
-    return q;
-  }
-
-  // Unit Review lesson: mixed active recall across every sign in the unit
-  const cs = shuffle(lesson.signs);
-  const singles: Ex[] = cs.map((c, i) => {
-    const mod = i % 5;
-    if (mod === 0) return { kind: 'meaningToChar', chars: [c] };
-    if (mod === 1) return { kind: 'charToMeaning', chars: [c] };
-    if (mod === 2) return { kind: 'charToPinyin', chars: [c] };
-    if (mod === 3) return { kind: canListen ? 'listen' : visualRecKind(ctx, c), chars: [c] };
-    return { kind: visualRecKind(ctx, c), chars: [c] };
-  });
-  const matches: Ex[] = [];
-  for (let i = 0; i + 1 < cs.length; i += 3) matches.push({ kind: 'match', chars: cs.slice(i, i + 3) });
-  return [...shuffle<Ex>([...singles, ...matches.slice(0, 1)]), ...matches.slice(1), { kind: 'trace', chars: [cs[0]] }];
-}
-
 function signPoolFor(ctx: Ctx, target: string, n = 4): string[] {
-  const sameUnit = ctx.unit.signs.filter((c) => c !== target && ctx.coll.signs[c]);
-  const learned = progress().stickers.filter((c) => c !== target && ctx.coll.signs[c] && !sameUnit.includes(c));
-  const fallbackAll = Object.keys(ctx.coll.signs).filter((c) => c !== target && !sameUnit.includes(c) && !learned.includes(c));
-  const distractors = [...shuffle(sameUnit), ...shuffle(learned), ...shuffle(fallbackAll)].slice(0, Math.max(1, n - 1));
-  return shuffle([target, ...distractors]);
+  const learned = progress().stickers.filter((k) => ctx.coll.signs[k]);
+  const pool = [...shuffle(ctx.lesson.signs), ...shuffle(learned), ...shuffle(ctx.unit.signs), ...Object.keys(ctx.coll.signs)];
+  return shuffle(distinctChoices(target, pool, (k) => [disp(ctx, k), meaning(ctx, k).trim().toLowerCase(), reading(ctx, k)], n));
 }
 
-const promptEl = (text: string) => h('h2', { class: 'prompt' }, text);
+const promptEl = (text: string) => h('h1', { class: 'prompt', tabindex: '-1' }, text);
 
 /** Multiple choice of characters (1-4 keyboard shortcuts supported via data-key). */
 function charChoices(ctx: Ctx, target: string, api: ExApi, count = 4): HTMLElement {
@@ -177,13 +96,13 @@ function charChoices(ctx: Ctx, target: string, api: ExApi, count = 4): HTMLEleme
       class: 'choice',
       'data-key': String(idx + 1),
       lang: 'zh',
-      'aria-label': `${disp(ctx, c)} ${reading(ctx, c)}`,
+      'aria-label': disp(ctx, c),
       onclick: () => {
         btns.forEach((x) => { x.disabled = true; });
         const ok = c === target;
         b.classList.add(ok ? 'right' : 'wrong');
         btns[opts.indexOf(target)].classList.add('right');
-        void say(ctx, target);
+        void ctx.audio.say(target);
         api.done({ correct: ok, targetKey: target, pickedKey: c });
       },
     }, h('span', { class: 'choice-char' }, disp(ctx, c)));
@@ -213,7 +132,7 @@ function textChoices(
         b.classList.add(item.isTarget ? 'right' : 'wrong');
         const rightIdx = items.findIndex((x) => x.isTarget);
         if (rightIdx >= 0) btns[rightIdx].classList.add('right');
-        void say(ctx, targetKey);
+        void ctx.audio.say(targetKey);
         api.done({ correct: item.isTarget, targetKey, pickedLabel: item.label });
       },
     }, h('span', { class: item.cls }, item.label));
@@ -261,6 +180,17 @@ function renderExercise(ex: Ex, host: HTMLElement, api: ExApi, ctx: Ctx): () => 
       );
       return () => {};
     }
+    case 'passage': {
+      host.append(promptEl(t('readingCheck')), readingCheck(ctx.unit.passage!), charChoices(ctx, key, api));
+      return () => {};
+    }
+    case 'reading': {
+      const b = ctx.bundles.get(key)!;
+      const line = exampleLine(b, true);
+      if (!line) return renderExercise({ ...ex, kind: 'meaningToChar' }, host, api, ctx);
+      host.append(promptEl(t('readingQuestion')), line, charChoices(ctx, key, api));
+      return () => {};
+    }
     case 'meaningToChar': {
       host.append(
         promptEl(t('qMeaningToChar')),
@@ -271,16 +201,9 @@ function renderExercise(ex: Ex, host: HTMLElement, api: ExApi, ctx: Ctx): () => 
     }
     case 'charToMeaning': {
       const poolKeys = signPoolFor(ctx, key, 4);
-      const seenLabels = new Set<string>();
-      const items: { label: string; isTarget: boolean; cls: string }[] = [];
-      for (const k of poolKeys) {
-        const m = meaning(ctx, k);
-        if (!m || seenLabels.has(m.toLowerCase())) continue;
-        seenLabels.add(m.toLowerCase());
-        items.push({ label: m, isTarget: k === key, cls: 'choice-text' });
-      }
+      const items = poolKeys.map((k) => ({ label: meaning(ctx, k), isTarget: k === key, cls: 'choice-text' }));
       if (items.length < 2) return renderExercise({ ...ex, kind: 'meaningToChar' }, host, api, ctx);
-      const play = () => void say(ctx, key);
+      const play = () => void ctx.audio.say(key);
       host.append(
         promptEl(t('qCharToMeaning')),
         h('div', { class: 'prompt-card' },
@@ -304,19 +227,22 @@ function renderExercise(ex: Ex, host: HTMLElement, api: ExApi, ctx: Ctx): () => 
         h('div', { class: 'prompt-card' },
           h('div', { class: 'prompt-big-char', lang: 'zh' }, disp(ctx, key)),
           h('div', { class: 'prompt-sub' }, meaning(ctx, key))),
-        textChoices(items, key, api, ctx),
+        pinyinForm(targetReading, textChoices(items, key, api, ctx), (correct, pickedLabel) => {
+          void ctx.audio.say(key);
+          api.done({ correct, targetKey: key, pickedLabel });
+        }),
       );
       return () => {};
     }
     case 'listen': {
-      const playNormal = () => void say(ctx, key, false);
-      const playSlow = () => void say(ctx, key, true);
+      const playNormal = () => void ctx.audio.say(key, false);
+      const playSlow = () => void ctx.audio.say(key, true);
       host.append(
         promptEl(t('qListen')),
         h('div', { class: 'q-art listen-row' },
           speakerButton(playNormal, true),
           h('button', { type: 'button', class: 'btn btn-secondary small', 'aria-label': t('listenSlow'), onclick: playSlow }, `🐢 ${t('listenSlow')}`)),
-        charChoices(ctx, key, api, 4),
+        transcript(reading(ctx, key)), charChoices(ctx, key, api, 4),
       );
       const timer = setTimeout(playNormal, 320);
       return () => clearTimeout(timer);
@@ -340,24 +266,27 @@ function meet(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void 
       h('div', { class: 'meet-title-col' },
         h('div', { class: 'meet-head' },
           h('span', { class: 'meet-pinyin' }, b.reading),
-          speakerButton(() => void say(ctx, key)),
+          speakerButton(() => void ctx.audio.say(key)),
           h('button', {
             type: 'button',
             class: 'btn btn-secondary small',
             'aria-label': t('listenSlow'),
-            onclick: () => void say(ctx, key, true),
+            onclick: () => void ctx.audio.say(key, true),
           }, `🐢 ${t('listenSlow')}`)),
         h('div', { class: 'meet-meaning-row' },
           h('span', { class: 'meet-meaning' }, tx(b.meaning)),
           originBadge(b.origin?.type)))),
     h('div', { class: 'meet-info' },
+      b.example ? h('p', { class: 'tone-note' }, toneNote(b.reading)) : null,
       breakdown,
-      h('p', { class: 'meet-fact' }, tx(b.fact))));
+      h('p', { class: 'meet-fact' }, tx(b.fact)),
+      exampleLine(b, false, true), b.example ? h('p', { class: 'study-note' }, t('readAloud')) : null));
 
   const grid = h('div', { class: 'meet-grid' },
     h('div', { class: 'meet-stage-col' }, stageBox, cap, tlHost),
     card);
-  host.append(promptEl(`✨ ${t('newChar')}`), grid);
+  host.append(promptEl(`${t('unit')} ${ctx.unit.n} · ${tx(ctx.unit.title)}`),
+    h('p', { class: 'study-note' }, t('recallGoal')), grid);
 
   const stage = new Stage(stageBox, { label: b.reading });
   let pausedByModal = false;
@@ -382,20 +311,17 @@ function meet(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void 
     },
   });
   const items = cardItems(b, (st) => stageMeta(b.system, st)?.icon ?? '');
-  if (items.length) card.appendChild(artifactList(items, b, onModal));
+  if (items.length) card.append(h('details', {}, h('summary', {}, t('realArtifacts')), artifactList(items, b, onModal)));
+  if (b.example) card.append(toneGuide());
   const cont = button(t('continue'), () => api.done({ correct: true, targetKey: key }));
-  cont.disabled = true;
   api.setFooter(cont);
-  const unlock = setTimeout(() => { cont.disabled = false; }, 2200);
-  void player.play(b.scripts.compact, signSource(b, ctx.sys)).then(() => {
-    card.classList.add('show');
-    cont.disabled = false;
-    cont.focus();
-  }, () => {
-    card.classList.add('show');
-    cont.disabled = false;
+  const play = () => void player.play(b.scripts.compact, signSource(b, ctx.sys)).then(() => card.classList.add('show'), () => {
+    cap.textContent = t('studyError');
+    cap.classList.add('show');
   });
-  return () => { clearTimeout(unlock); player.stop(); };
+  stageBox.append(button(t('replay'), () => { for (const k of Object.keys(seen)) delete seen[k]; play(); }, 'ghost', { class: 'stage-replay' }));
+  play();
+  return () => player.stop();
 }
 
 function order(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void {
@@ -410,7 +336,8 @@ function order(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void
     host.replaceChildren();
     return renderExercise({ kind: 'meaningToChar', chars: [key] }, host, api, ctx);
   }
-  const cards = forms.map((g, i) => h('button', { type: 'button', class: 'order-card', 'data-i': String(i) }, staticGlyph(g, 82)));
+  const labelsByStage = [...stages, modern?.id].map((id) => tx(stageMeta(b.system, id ?? '')?.name ?? {}));
+  const cards = forms.map((g, i) => h('button', { type: 'button', class: 'order-card', 'data-i': String(i), 'aria-label': labelsByStage[i] }, staticGlyph(g, 82)));
   let pool = shuffle(cards.map((_, i) => i));
   if (pool.every((v, i) => v === i)) pool = [...pool.slice(1), pool[0]];
   const slots: (number | null)[] = forms.map(() => null);
@@ -442,6 +369,7 @@ function order(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void
     draw();
     if (slots.every((x) => x !== null)) {
       locked = true;
+      wrap.append(h('p', { class: 'study-note' }, t('stageSequence'), ': ', labelsByStage.slice(0, forms.length).join(' → ')));
       const ok = slots.every((x, k) => x === k);
       [...slotRow.children].forEach((el, k) => el.classList.add(slots[k] === k ? 'right' : 'wrong'));
       if (!ok) {
@@ -465,6 +393,8 @@ function match(ctx: Ctx, keys: string[], host: HTMLElement, api: ExApi): () => v
   host.append(promptEl(allAncient ? t('qMatch') : t('qMatchMeaning')), h('div', { class: 'match' }, left, right));
   let selL: HTMLButtonElement | null = null;
   let selR: HTMLButtonElement | null = null;
+  const status = h('p', { role: 'status', class: 'study-note' });
+  host.append(status);
   let matched = 0;
   const tryPair = () => {
     if (!selL || !selR) return;
@@ -475,10 +405,12 @@ function match(ctx: Ctx, keys: string[], host: HTMLElement, api: ExApi): () => v
       [a, b].forEach((x) => { x.classList.remove('sel'); x.classList.add('right'); x.disabled = true; });
       chime('pop');
       const key = b.dataset.c ?? keys[0];
-      const spoken = say(ctx, key);
+      status.textContent = [disp(ctx, key), reading(ctx, key), meaning(ctx, key)].join(' · ');
+      const spoken = ctx.audio.say(key);
       if (++matched === keys.length) void spoken.then(() => { setTimeout(() => api.done({ correct: true, targetKey: keys[0] }), 220); });
     } else {
       [a, b].forEach((x) => { x.classList.remove('sel'); x.classList.add('shake'); setTimeout(() => x.classList.remove('shake'), 450); });
+      status.textContent = t('matchRetry');
       api.miss(a.dataset.c ?? keys[0]);
     }
   };
@@ -522,21 +454,22 @@ function trace(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void
     size: 260,
     allowRecallToggle: false,
     allowSkip: true,
-    onComplete: () => {
-      void say(ctx, key).then(() => { setTimeout(() => api.done({ correct: true, targetKey: key }), 200); });
+    onComplete: (mistakes) => {
+      if (mistakes) api.miss(key);
+      void ctx.audio.say(key).then(() => { setTimeout(() => api.done({ correct: true, targetKey: key }), 200); });
     },
-    onSkip: () => api.done({ correct: true, targetKey: key }),
+    onSkip: () => api.done({ correct: true, targetKey: key, skipped: true }),
   });
   host.appendChild(pad.el);
   return () => pad.destroy();
 }
 
-/** `#/lesson/<collection>/<lesson>` — loads collection, unit sign bundles, and pronunciations first. */
+/** `#/lesson/<collection>/<lesson>` — loads only the lesson signs; pronunciation is on demand. */
 export function renderLesson(root: HTMLElement, collectionId: string, lessonId: string): () => void {
   let alive = true;
   let inner: (() => void) | null = null;
   setPageTitle(t('navLearn'));
-  root.replaceChildren(h('main', { id: 'main-content', class: 'lesson' }, h('div', { class: 'lesson-body' })));
+  root.replaceChildren(h('main', { id: 'main-content', class: 'lesson' }, loadingStudy()));
   void (async () => {
     const coll = await loadCollection(collectionId).catch(() => null);
     const lesson = coll?.lessons.find((l) => l.id === `${collectionId}/${lessonId}`);
@@ -546,11 +479,11 @@ export function renderLesson(root: HTMLElement, collectionId: string, lessonId: 
       location.hash = `#/learn/${collectionId}`;
       return;
     }
-    const entries = await Promise.all(unit.signs.map(async (k) => [k, await loadSign(coll.signs[k])] as const));
-    const section = await prepareSection(coll.audio);
+    const entries = await Promise.all(lesson.signs.map(async (k) => [k, await loadSign(coll.signs[k])] as const));
+    const bundles = new Map(entries);
     if (!alive) return;
-    inner = runLesson(root, { coll, sys: system(coll.system), unit, lesson, bundles: new Map(entries), lookup: buildCharLookup(coll), section });
-  })();
+    inner = runLesson(root, { coll, sys: system(coll.system), unit, lesson, bundles, lookup: buildCharLookup(coll), audio: studyAudio((key) => bundles.get(key)!) });
+  })().catch(() => { if (alive) root.querySelector('main')?.replaceChildren(studyError()); });
   return () => {
     alive = false;
     inner?.();
@@ -570,7 +503,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
     h('main', { id: 'main-content', class: 'lesson', style: { '--u': unit.color } },
       h('div', { class: 'lesson-top' },
         h('a', { href: `#/learn/${coll.id}`, class: 'quit', 'aria-label': t('quit') }, '✕'),
-        h('div', { class: 'lesson-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, fill),
+        h('div', { class: 'lesson-progress', role: 'progressbar', 'aria-label': t('navLearn'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, fill),
         comboBadge,
         stepCounter),
       body,
@@ -582,41 +515,46 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
   let currentTargetKey = lesson.signs[0] ?? '';
 
   const onKey = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.repeat || document.querySelector('dialog[open]')) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     if (e.key === 'Enter') {
+      if (e.target instanceof Element && e.target.closest('button,a,summary')) return;
       const btn = footer.querySelector('.btn:not([disabled])') as HTMLButtonElement | null;
       if (btn) { e.preventDefault(); btn.click(); }
       return;
     }
     if (e.key === 'r' || e.key === 'R') {
-      if (currentTargetKey) void say(ctx, currentTargetKey);
+      if (currentTargetKey && body.querySelector('.listen-row, .meet-card')) void ctx.audio.say(currentTargetKey);
       return;
     }
-    if (e.key >= '1' && e.key <= '4') {
-      const btn = body.querySelector(`.choice[data-key="${e.key}"]:not([disabled])`) as HTMLButtonElement | null;
-      btn?.click();
-    }
+    chooseByNumber(body, e);
   };
   window.addEventListener('keydown', onKey);
-  const cleanupAll = () => { exCleanup?.(); window.removeEventListener('keydown', onKey); };
+  const cleanupAll = () => { ctx.audio.stop(); exCleanup?.(); window.removeEventListener('keydown', onKey); };
 
+  const plan = lessonPlan(lesson, ctx.bundles, settings().sound && hasPronunciations(coll.audio), (k) => orderStagesCount(ctx, k) >= 3, unit.passage?.answer);
+  const { queue, resume, misses: signMistakes, checkpoint } = lessonSession(lesson.id, plan, progress().checkpoint);
+  if (resume) stepCounter.before(button(t('restartLesson'), () => {
+    saveCheckpoint();
+    location.reload();
+  }, 'ghost', { class: 'btn btn-ghost small restart' }));
   function results(award: Award) {
     exCleanup?.();
     exCleanup = null;
     fill.style.width = '100%';
     progressBar.setAttribute('aria-valuenow', '100');
+    root.querySelector('.restart')?.remove();
     chime('complete');
     const goal = settings().dailyGoal;
     const todayDone = todayReviewedCount();
     const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
 
-    const curIdx = coll.lessons.findIndex((l) => l.id === lesson.id);
-    const nextLesson = curIdx >= 0 ? coll.lessons[curIdx + 1] : undefined;
+    const nextLesson = nextStudy(coll);
     const nextLessonHref = nextLesson ? `#/lesson/${coll.id}/${nextLesson.id.slice(coll.id.length + 1)}` : null;
 
     body.replaceChildren(h('div', { class: 'results' },
-      mascot(140, 'cheer'),
-      h('h2', {}, lesson.kind === 'story' ? t('storyDone') : t('lessonDone')),
+      h('h1', { tabindex: '-1' }, lesson.kind === 'story' ? t('storyDone') : t('lessonDone')),
+      lesson.kind !== 'story' ? recap(lesson.signs, ctx.bundles, signMistakes) : null,
       h('div', { class: 'stars', 'aria-label': `${award.stars} / 3` },
         ...[1, 2, 3].map((i) => h('span', { class: `star ${i <= award.stars ? 'on' : ''}`, style: { '--i': String(i) } }, '★'))),
       h('div', { class: 'award-row' },
@@ -627,12 +565,9 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
           h('span', { class: 'today-title' }, t('dailyGoal')),
           h('span', { class: 'num' }, `${todayDone} / ${goal}`)),
         h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${goalPct}%` } }))),
-      award.newStickers.length
-        ? h('div', { class: 'new-stickers' },
-          h('div', { class: 'label' }, t('newStickers')),
-          h('div', { class: 'sticker-row' }, ...award.newStickers.map((c) => h('span', { class: 'sticker got pop', lang: 'zh' }, disp(ctx, c)))))
-        : null));
-
+      award.newStickers.length ? h('p', { class: 'new-stickers' }, t('newStickers'), ': ',
+        h('span', { lang: 'zh' }, award.newStickers.map((k) => disp(ctx, k)).join(' · '))) : null));
+    body.querySelector('h1')?.focus();
     footer.className = 'lesson-footer good';
     footer.replaceChildren(
       h('a', { href: `#/learn/${coll.id}`, class: 'btn btn-secondary' }, t('navLearn')),
@@ -658,12 +593,10 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
     return cleanupAll;
   }
 
-  const queue = buildQueue(ctx);
-  const total = queue.length;
-  let correctCount = 0;
-  let mistakes = 0;
+  const total = plan.length;
+  let correctCount = total - queue.length;
+  let mistakes = Object.values(signMistakes).reduce((a, b) => a + b, 0);
   let combo = 0;
-  const signMistakes: Record<string, number> = {};
 
   function updateProgress() {
     const pct = Math.min(100, Math.round((correctCount / Math.max(1, total)) * 100));
@@ -679,6 +612,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
   }
 
   function next() {
+    ctx.audio.stop();
     exCleanup?.();
     exCleanup = null;
     footer.className = 'lesson-footer';
@@ -692,18 +626,18 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
     let answered = false;
     const api: ExApi = {
       done(res) {
-        if (answered) return;
+        if (answered || !body.isConnected) return;
         answered = true;
         if (ex.kind === 'meet') {
           correctCount++;
+          saveCheckpoint(checkpoint());
           updateProgress();
           next();
           return;
         }
         if (res.correct) {
           correctCount++;
-          combo++;
-          chime('correct');
+          if (!res.skipped) { combo++; chime('correct'); }
         } else {
           mistakes++;
           combo = 0;
@@ -711,18 +645,19 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
           chime('wrong');
           queue.push(ex);
         }
+        if (queue.length) saveCheckpoint(checkpoint());
         updateProgress();
 
         const targetChar = disp(ctx, res.targetKey);
         const targetReading = reading(ctx, res.targetKey);
         const targetMeaning = meaning(ctx, res.targetKey);
         const targetBundle = ctx.bundles.get(res.targetKey);
-        const factSnippet = targetBundle ? tx(targetBundle.fact) : '';
-        const compareLine = !res.correct && res.pickedKey && res.pickedKey !== res.targetKey
+        const factSnippet = ex.kind === 'charToPinyin' && targetBundle?.example ? toneNote(targetReading) : targetBundle ? tx(targetBundle.fact) : '';
+        const compareLine = !res.correct && res.pickedLabel ? `${t('youPicked')} ${res.pickedLabel}` : !res.correct && res.pickedKey && res.pickedKey !== res.targetKey
           ? `${t('youPicked')} ${disp(ctx, res.pickedKey)} (${reading(ctx, res.pickedKey)} · ${meaning(ctx, res.pickedKey)})`
           : '';
 
-        const headlineText = res.correct
+        const headlineText = res.skipped ? t('writingSkipped') : res.correct
           ? (combo >= 3 ? `🔥 ${combo} ${t('comboGreat')}` : t('correct'))
           : t('wrong');
 
@@ -730,18 +665,22 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
         footer.replaceChildren(
           h('div', { class: 'fb-wrap' },
             mascot(46, res.correct ? 'cheer' : 'idle'),
-            h('div', { class: 'fb-copy' },
+            h('div', { class: 'fb-copy', id: 'lesson-feedback' },
               h('div', { class: 'fb-headline' },
                 h('strong', {}, headlineText),
                 h('span', { lang: 'zh' }, targetChar),
                 h('span', {}, `${targetReading} · ${targetMeaning}`)),
+              ex.kind === 'passage' ? h('p', { lang: 'en', class: 'fb-detail' }, unit.passage!.en) :
+              ex.kind === 'reading' && targetBundle ? exampleLine(targetBundle) :
               factSnippet ? h('div', { class: 'fb-detail' }, factSnippet) : null,
               compareLine
                 ? h('div', { class: 'fb-compare' }, compareLine)
                 : !res.correct ? h('div', { class: 'fb-compare' }, t('tryAgainGentle')) : null)),
           button(t('continue'), next, res.correct ? 'primary' : 'danger'),
         );
-        (footer.querySelector('.btn') as HTMLButtonElement | null)?.focus();
+        const action = footer.querySelector('button')!;
+        action.setAttribute('aria-describedby', 'lesson-feedback');
+        action.focus();
       },
       miss(k) {
         mistakes++;
@@ -753,8 +692,10 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
       setFooter(el) { footer.replaceChildren(...(el ? [el] : [])); },
     };
     exCleanup = renderExercise(ex, body, api, ctx);
-    if (ex.kind !== 'meet' && ex.kind !== 'trace') {
-      body.appendChild(h('p', { class: 'kbd-hint' }, t('keyboardHint')));
+    window.scrollTo(0, 0);
+    body.querySelector('h1')?.focus({ preventScroll: true });
+    if (body.querySelector('.choices') && !body.querySelector('.recall-form')) {
+      body.appendChild(h('p', { class: 'kbd-hint' }, t('chooseHint')));
     }
   }
   next();

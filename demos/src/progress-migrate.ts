@@ -1,6 +1,7 @@
 // Learner progress lives only in localStorage (no accounts, no personal data). Stored data is untrusted, so every
 // field is validated. v1 (`u1-l1`, bare chars) and v2 (no SRS cards) are migrated losslessly to v3 (with SRS mastery
-// cards and daily study goal counter). Only imports pure srs.ts so Node tests can load directly.
+// cards and daily study goal counter). Only imports pure modules so Node tests can load directly.
+import { parseCheckpoint, type Checkpoint } from './checkpoint.ts';
 import { freshCard, type CardProgress } from './srs.ts';
 
 export interface DailyProgress {
@@ -11,6 +12,8 @@ export interface DailyProgress {
 
 export interface ProgressV3 {
   v: 3;
+  lastLesson?: string;
+  checkpoint?: Checkpoint;
   xp: number;
   streak: number;
   lastDay: string | null; // YYYY-MM-DD (local)
@@ -85,6 +88,9 @@ export function parseProgress(
   if (!src || (src.v !== 1 && src.v !== 2 && src.v !== 3)) return freshProgress();
   const legacy = src.v === 1;
   const p = freshProgress();
+  if (typeof src.lastLesson === 'string' && LESSON_ID.test(src.lastLesson)) p.lastLesson = src.lastLesson;
+  const checkpoint = parseCheckpoint(src.checkpoint, LESSON_ID, SIGN_KEY);
+  if (checkpoint) p.checkpoint = checkpoint;
   p.xp = count(src.xp, 1e7);
   p.streak = count(src.streak, 1e5);
   p.lastDay = typeof src.lastDay === 'string' && DAY.test(src.lastDay) ? src.lastDay : null;

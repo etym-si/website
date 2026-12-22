@@ -200,6 +200,7 @@ message SignBundle {
   repeated StepProto compact_script = 21;
   string clip = 22;
   AudioIndexProto audio = 23;
+  map<string, string> example = 24; // Hans, Hant, pinyin, en
 }
 
 message GlyphDataProto {
@@ -249,6 +250,7 @@ message UnitProto {
   bool playable = 4;
   repeated string signs = 5;
   string story = 6;
+  map<string, string> passage = 7; // example plus localized questions and target sign key
 }
 
 message LessonProto {

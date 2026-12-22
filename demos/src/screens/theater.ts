@@ -1,3 +1,4 @@
+import { exampleLine } from '../ui/study';
 // Character Explorer & Evolution Theater: search all 502 characters, inspect every historical stage
 // side-by-side or animated, practice writing strokes, explore component breakdowns and character families.
 import { h, s } from '../dom';
@@ -498,6 +499,7 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
           originBadge(b.origin?.type)),
         h('div', { class: 'info-actions' }, deckBtn, lessonBtn),
         h('p', { class: 'info-fact' }, tx(b.fact)),
+        exampleLine(b),
         breakdown
           ? h('div', { class: 'parts-box' }, h('h3', {}, `🧩 ${t('componentsTitle')}`), breakdown)
           : null),

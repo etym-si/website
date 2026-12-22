@@ -74,6 +74,10 @@ export function checkSignBundle(v: unknown): SignBundle {
   str(o.key, 'key'); obj(o.text, 'text'); str(o.reading, 'reading');
   arr(o.forms, 'forms').forEach((f, i) => checkForm(f, `forms[${i}]`));
   for (const [k, s] of Object.entries(obj(o.strokes, 'strokes'))) checkStrokes(s, `strokes.${k}`);
+  if (o.example !== undefined) {
+    const example = obj(o.example, 'example');
+    for (const k of ['Hans', 'Hant', 'pinyin', 'en']) str(example[k], 'example.' + k);
+  }
   if (o.picture !== undefined) checkPicture(o.picture);
   for (const [k, list] of Object.entries(obj(o.cards, 'cards'))) arr(list, `cards.${k}`).forEach((c, i) => { if (c !== null) checkCard(c, `cards.${k}[${i}]`); });
   const sc = obj(o.scripts, 'scripts');
@@ -103,7 +107,14 @@ export function checkStoryBundle(v: unknown): StoryBundle {
 export function checkCollectionBundle(v: unknown): CollectionBundle {
   const o = obj(v, 'collection');
   if (o.v !== 1) fail('version');
-  arr(o.units, 'units'); arr(o.lessons, 'lessons');
+  for (const raw of arr(o.units, 'units')) {
+    const u = obj(raw, 'unit');
+    if (u.passage === undefined) continue;
+    const p = obj(u.passage, 'passage');
+    for (const k of ['Hans', 'Hant', 'pinyin', 'en', 'ask', 'askHans', 'askHant', 'answer']) str(p[k], 'passage.' + k);
+    if (!arr(u.signs, 'signs').includes(p.answer)) fail('passage.answer');
+  }
+  arr(o.lessons, 'lessons');
   for (const [k, s] of Object.entries(obj(o.signs, 'signs'))) {
     const sg = obj(s, `signs.${k}`);
     file(sg.file, `signs.${k}`);

@@ -2,7 +2,7 @@
 import type { LessonB } from '../shared/bundle-types.ts';
 import { defaultCollectionId, defaultSystemId } from './content';
 import { freshProgress, parseProgress, type ProgressV3 } from './progress-migrate';
-import { freshCard, isDue, scheduleReview, type CardProgress, type ReviewQuality } from './srs';
+import { freshCard, isDue, scheduleLessonReview, scheduleReview, type CardProgress, type ReviewQuality } from './srs';
 
 export type Progress = ProgressV3;
 
@@ -120,11 +120,19 @@ export function removeFromDeck(signKey: string): boolean {
   return true;
 }
 
+export function saveCheckpoint(checkpoint?: Progress['checkpoint']): void {
+  if (checkpoint) state.checkpoint = checkpoint;
+  else delete state.checkpoint;
+  save();
+}
+
 export function completeLesson(lesson: LessonB, mistakes: number, signMistakes: Record<string, number> = {}): Award {
   const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
   const xp = lesson.kind === 'story' ? 15 : 12 + (stars === 3 ? 6 : 0);
   const now = Date.now();
   state.xp += xp;
+  if (state.checkpoint?.lesson === lesson.id) delete state.checkpoint;
+  state.lastLesson = lesson.id;
   state.done[lesson.id] = Math.max(state.done[lesson.id] ?? 0, stars);
   const newStickers: string[] = [];
 
@@ -135,9 +143,7 @@ export function completeLesson(lesson: LessonB, mistakes: number, signMistakes: 
         state.stickers.push(k);
         newStickers.push(k);
       }
-      const misses = signMistakes[k] ?? 0;
-      const quality: ReviewQuality = misses === 0 ? 'good' : misses === 1 ? 'hard' : 'again';
-      state.cards[k] = scheduleReview(state.cards[k], quality, now);
+      state.cards[k] = scheduleLessonReview(state.cards[k], signMistakes[k] ?? 0, now);
     }
   }
 

@@ -2,6 +2,8 @@
 // problems become diagnostics (file:line:col) instead of exceptions, so one bad file never hides the others.
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import type { ReadingExample, Passage } from '../../shared/bundle-types.ts';
+import { loadExamples, loadPassages } from './reading.ts';
 import type { z } from 'zod';
 import { rel } from '../paths.ts';
 import { type Diags, reportZod } from './diagnostics.ts';
@@ -9,11 +11,11 @@ import { readYaml, type YamlFile } from './yaml.ts';
 import { ConfigSchema, makeSchemas, type Artifact, type Collection, type Config, type Sign, type Source, type Story, type System, type Ui } from './schema.ts';
 
 export interface Doc<T> { y: YamlFile; data: T }
-export interface SignDoc extends Doc<Sign> { system: string; key: string; ext?: Record<string, string | number | boolean> }
+export interface SignDoc extends Doc<Sign> { example?: ReadingExample; system: string; key: string; ext?: Record<string, string | number | boolean> }
 export interface SystemDoc extends Doc<System> { signs: Map<string, SignDoc> }
 export interface ArtifactDoc extends Doc<Artifact> { photoAbs: string }
 export interface StoryDoc extends Doc<Story> { order: number }
-export interface CollectionDoc extends Doc<Collection> { stories: Map<string, StoryDoc> }
+export interface CollectionDoc extends Doc<Collection> { passages?: Map<number, Passage>; stories: Map<string, StoryDoc> }
 export interface ContentSet {
   root: string;
   locales: string[];
@@ -103,5 +105,10 @@ export function loadContent(root: string, diags: Diags): ContentSet | null {
       doc.stories.set(s.data.id, { ...s, order: Number(m[1]) });
     }
   }
+  const han = content.systems.get('han');
+  const dir = path.join(root, 'reading');
+  if (han) loadExamples(yamlFiles(dir).map((f) => path.join(dir, f)), han, diags);
+  const passages = path.join(root, 'passages');
+  if (han) loadPassages(yamlFiles(passages).map((f) => path.join(passages, f)), content, han, diags);
   return content;
 }

@@ -73,6 +73,25 @@ test('every say step in every bundle has a clip for every locale', () => {
   assert.equal(seenSigns.size, 502);
 });
 
+test('both courses carry aligned reading examples through the real pack codec', () => {
+  for (const ref of site.catalog.collections) {
+    const course = readCollectionSlice(site.files, ref);
+    for (const summary of Object.values(course.signs)) {
+      const b = readSignSlice(site.files, summary);
+      const example = b.example;
+      assert.ok(example, b.key);
+      assert.ok(example.en.trim(), b.key);
+      for (const script of ['Hans', 'Hant'] as const) {
+        const chars: string[] = [...example[script]];
+        const target = chars.indexOf(b.text[script]);
+        assert.ok(target >= 0 && chars.lastIndexOf(b.text[script]) === target, b.key);
+        assert.equal(chars.length, example.pinyin.split(' ').length, b.key);
+        assert.equal(example.pinyin.split(' ')[target], b.reading, b.key);
+      }
+    }
+  }
+});
+
 test('the collection bundle has lessons by the default rule, all units playable, and enriched summaries', () => {
   const coll = readCollectionSlice(site.files, site.catalog.collections[0]);
   assert.deepEqual(coll.lessons.slice(0, 5).map((l) => l.id), ['film-36/u1-l1', 'film-36/u1-l2', 'film-36/u1-l3', 'film-36/u1-review', 'film-36/u1-story']);
@@ -105,4 +124,45 @@ test('the Egyptian fixture compiles into a .pack.gz shard too (no audio yet: war
   const g17 = readSignSlice(s.files, coll.signs['egyptian/G17']);
   assert.deepEqual(g17.stages, ['hieroglyph', 'hieratic', 'demotic']);
   assert.equal(g17.audio, null);
+});
+
+test('every learning sequence teaches, then checks meaning, reading and real use for each target', async () => {
+  const { lessonPlan, distinctChoices } = await import('../../src/lesson-plan.ts');
+  for (const ref of site.catalog.collections) {
+    const course = readCollectionSlice(site.files, ref);
+    const keys = Object.keys(course.signs);
+    const bundles = new Map(keys.map((key) => [key, readSignSlice(site.files, course.signs[key])] as const));
+    for (const lesson of course.lessons.filter((l) => l.kind !== 'story')) {
+      const passage = course.units.find((u) => u.n === lesson.unit)?.passage;
+      assert.ok(passage, lesson.id);
+      const plan = lessonPlan(lesson, bundles, false, () => false, passage.answer);
+      if (lesson.kind === 'review') {
+        assert.equal(plan[0].kind, 'passage');
+        assert.equal(plan[0].chars[0], passage.answer);
+        assert.ok(passage.Hans.includes(course.signs[passage.answer].text.Hans));
+        assert.ok(passage.Hant.includes(course.signs[passage.answer].text.Hant));
+      }
+      assert.ok(plan.every((q) => q.kind !== 'listen' && q.chars.every((k) => lesson.signs.includes(k))), lesson.id);
+      for (const k of lesson.signs) {
+        const skills = plan.filter((q) => q.chars.includes(k)).map((q) => q.kind);
+        if (lesson.kind === 'learn') {
+          assert.equal(skills[0], 'meet', k);
+          assert.ok(skills.includes('charToMeaning'), k);
+        }
+        assert.ok(skills.includes('charToPinyin') && skills.includes('reading'), k);
+      }
+    }
+    for (const lang of ['en', 'zh-Hans', 'zh-Hant']) {
+      const labels = (k: string) => {
+        const b = course.signs[k];
+        return [b.text.Hans, b.meaning[lang].toLowerCase(), b.reading];
+      };
+      for (const key of keys) {
+        const opts = distinctChoices(key, keys, labels);
+        assert.equal(opts[0], key);
+        assert.equal(opts.length, 4);
+        for (let i = 0; i < 3; i++) assert.equal(new Set(opts.map((k) => labels(k)[i])).size, 4, key);
+      }
+    }
+  }
 });

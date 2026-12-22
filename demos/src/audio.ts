@@ -456,12 +456,12 @@ export function cancelSpeech(): void {
 }
 
 /** Device speech (Web Speech API): the fallback when a line has no compiled clip. */
-function speakDevice(text: string, lang: 'zh' | 'en'): Promise<void> {
+function speakDevice(text: string, lang: 'zh' | 'en', voice?: SpeechSynthesisVoice): Promise<void> {
   if (!settings().sound || !text || !synth) return Promise.resolve();
   cancelSpeech();
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice(lang);
+    const v = voice ?? pickVoice(lang);
     if (v) u.voice = v;
     u.lang = v?.lang ?? (lang === 'zh' ? 'zh-CN' : 'en-US');
     u.rate = (lang === 'zh' ? 0.72 : 0.95) * speechSpeed;
@@ -474,4 +474,16 @@ function speakDevice(text: string, lang: 'zh' | 'en'): Promise<void> {
     setTimeout(finish, Math.max(3000, text.length * 250));
     synth.speak(u);
   });
+}
+
+/** Example sentences aren't recorded. Only offer a device-local Mandarin voice,
+ * never a network request, a non-Mandarin default, or stitched character clips. */
+export function localMandarin(): SpeechSynthesisVoice | undefined {
+  if (!settings().sound) return undefined;
+  return voices.find((v) => v.localService && /^(cmn|zh(?:[-_](?:CN|TW|SG|Hans|Hant))?)(?:$|[-_](?:CN|TW|SG)$)/i.test(v.lang));
+}
+
+export function speakPhrase(text: string): void {
+  const voice = localMandarin();
+  if (voice) void speakDevice(text, 'zh', voice);
 }

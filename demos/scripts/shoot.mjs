@@ -80,7 +80,7 @@ async function lesson() {
   const cont = async () => { await page.locator('.lesson-footer button:not([disabled])').click({ timeout: 30000 }); await sleep(400); };
   const clickChoice = async (ch) => { await page.locator('.choice', { hasText: ch }).click(); await sleep(500); };
   const prompt = async () => (await page.locator('.prompt').first().textContent()) ?? '';
-  for (let step = 0; step < 14; step++) {
+  for (let step = 0; step < 20; step++) {
     await sleep(700);
     if (await page.locator('.results').count()) { await sleep(1500); await shot(page, 'lesson-results'); break; }
     const p = await prompt();
@@ -89,6 +89,10 @@ async function lesson() {
       await sleep(5500); await shot(page, `lesson-${step}-meet-mid`);
       await page.locator('.meet-card.show').waitFor({ timeout: 40000 });
       await shot(page, `lesson-${step}-meet-end`);
+      await cont();
+    } else if (await page.locator('.recall-form').count()) {
+      await page.locator('.recall-form details:not(.tone-guide) summary').click();
+      await clickChoice(await page.locator('.choices').getAttribute('data-answer'));
       await cont();
     } else if (await page.locator('.order').count()) {
       await page.locator('.order-card').first().waitFor();
