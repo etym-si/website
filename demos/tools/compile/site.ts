@@ -16,6 +16,7 @@ import type {
   StrokesB,
   UnitB,
 } from '../../shared/bundle-types.ts';
+import { DEMOS } from '../paths.ts';
 import { headersFile } from '../../shared/csp.ts';
 import { ClipResolver, type MissingClip } from '../audio/clips.ts';
 import { readMediaManifest } from '../audio/media.ts';
@@ -190,6 +191,9 @@ export function compileSite(content: ContentSet, opts: { mediaDir: string; stric
   const usesHanziWriter = [...content.systems.values()].some((s) => s.data.ingest.strokes === 'hanzi-writer-data');
   files.set('_headers', enc.encode(headersFile()));
   files.set('CREDITS.md', enc.encode(creditsMarkdown(content, [...reachable.values()], usesHanziWriter)));
+  for (const family of ['fredoka', 'nunito']) {
+    files.set('licenses/' + family + '.txt', readFileSync(path.join(DEMOS, 'node_modules', '@fontsource-variable', family, 'LICENSE')));
+  }
   if (usesHanziWriter) files.set('licenses/ARPHICPL.TXT', readFileSync(path.join(HANZI_WRITER_DATA, 'ARPHICPL.TXT')));
   stats.bytes = [...files.values()].reduce((n, b) => n + b.length, 0);
   return { files, catalog, stats, missing: clips.missing };

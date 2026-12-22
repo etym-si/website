@@ -246,7 +246,7 @@ test('Unit Mini-Reader Parent/Teacher Read-Aloud toolbar supports Child-Reads-Fi
     await toolbar.getByRole('button', { name: /Pause/ }).click();
     assert.equal(await toolbar.getByRole('button', { name: /Read aloud/ }).getAttribute('aria-pressed'), 'false');
 
-    // Award shared reading completion and verify XP persisted
+    // Award shared reading completion and verify XP + header + Daily Quests update LIVE without reload
     await p.locator('.reader-finish-btn').click();
     assert.match(await p.locator('.reader-finish-btn').innerText(), /Shared reading complete/);
     const xpAfter = await p.evaluate(() => JSON.parse(localStorage.getItem('etymsi.progress.v3') || '{}').xp ?? 0);
@@ -254,6 +254,10 @@ test('Unit Mini-Reader Parent/Teacher Read-Aloud toolbar supports Child-Reads-Fi
 
     await p.locator('dialog.reader-dialog .icon-close').click();
     await p.locator('dialog.reader-dialog[open]').waitFor({ state: 'detached', timeout: 3000 });
+    assert.equal(await p.locator('header .stat.xp').innerText(), '⭐ ' + xpAfter);
+    assert.equal(await p.locator('.path-side .today-top strong').innerText(), '1 / 10');
+    assert.match(await p.locator('header .stat.streak').innerText(), /🔥 [1-9]/, 'header streak updates live without reload');
+    assert.ok((await p.locator('.quests-card .quest-item.is-done').count()) >= 1, 'Daily Quests card updates live without reload');
   });
 });
 
@@ -269,42 +273,206 @@ test('Semantic-Radical Family Quests complete all 3 stages (Discover -> Spot -> 
     await p.locator('.radical-filters button', { hasText: 'All' }).click();
 
     await p.locator('.radical-card[data-family="water"] button').click();
-    // Stage 1: Discover the Family
-    await p.locator('.radical-member-grid .radical-member-btn').first().waitFor({ timeout: 5000 });
-    assert.ok((await p.locator('.radical-member-btn').count()) >= 6, 'water family shows member characters');
-    await p.locator('.radical-stage-foot button.btn-primary').click();
-
-    // Stage 2: Spot the Building Block (Component Detective)
-    await p.locator('dialog.radical-dialog .component-grid').waitFor({ timeout: 5000 });
-    const targets = (await p.locator('dialog.radical-dialog .component-grid').getAttribute('data-targets'))?.split(',').filter(Boolean) ?? [];
-    assert.ok(targets.length >= 2);
-    for (const key of targets) {
-      await p.locator(`dialog.radical-dialog .comp-tile[data-sign="${key}"]`).click();
-    }
-    await p.locator('dialog.radical-dialog .phrase-actions button.btn-primary:not([disabled])').click();
-    await p.locator('dialog.radical-dialog .review-feedback button.btn-primary').click();
-
-    // Stage 3: Infer meanings from radical clues (3 questions)
-    for (let i = 0; i < 3; i++) {
-      await p.locator('dialog.radical-dialog .radical-infer-card').waitFor({ timeout: 5000 });
-      assert.ok((await p.locator('dialog.radical-dialog .radical-part-chip.is-focus').count()) >= 1, 'highlights family radical chip');
-      await p.locator('dialog.radical-dialog .choices .choice').first().click();
-      await p.locator('dialog.radical-dialog .review-feedback button.btn-primary').click();
-    }
-
-    // Quest complete screen + localStorage persistence
-    await p.locator('dialog.radical-dialog .radical-complete').waitFor({ timeout: 5000 });
-    const savedQuests = await p.evaluate(() => JSON.parse(localStorage.getItem('etymsi.progress.v3') || '{}').habit?.radicalQuests ?? []);
-    assert.ok(savedQuests.includes('water'), `expected water in radicalQuests, got ${JSON.stringify(savedQuests)}`);
-
-    // Return to gallery and verify Done pill on Water card
+    await finishWaterQuest(p);
+    const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('etymsi.progress.v3')!));
+    assert.ok(saved.habit.radicalQuests.includes('water'));
     await p.locator('dialog.radical-dialog button', { hasText: 'All families' }).click();
     await p.locator('.radical-card[data-family="water"].is-done .radical-done-pill').waitFor({ timeout: 5000 });
     await p.locator('dialog.radical-dialog .icon-close').click();
-
-    // Also verify the Radical Family strip inside Review Studio -> Radical Detective
-    await p.goto(`${server.url}#/review/first-500?mode=components`);
+    assert.equal(await p.locator('header .stat.xp').innerText(), '⭐ ' + saved.xp);
+    assert.ok((await p.locator('.quests-card .quest-item.is-done').count()) >= 1);
+    assert.equal(await p.locator('.path-overview .path-progress-meta strong').first().innerText(), saved.stickers.length + ' / 502');
+    await p.reload();
+    await p.locator('.path-overview').waitFor();
+    assert.equal(await p.locator('header .stat.xp').innerText(), '⭐ ' + saved.xp);
+    await p.goto(server.url + '#/review/first-500?mode=components');
     await p.locator('.radical-strip .radical-pill[data-family="water"].is-done').waitFor({ timeout: 10000 });
   });
 });
 
+async function finishWaterQuest(p: Page) {
+  // Stage 1: Discover the Family
+  await p.locator('.radical-member-grid .radical-member-btn').first().waitFor({ timeout: 5000 });
+  assert.ok((await p.locator('.radical-member-btn').count()) >= 6, 'water family shows member characters');
+  await p.locator('.radical-stage-foot button.btn-primary').click();
+
+  // Stage 2: Spot the Building Block (Component Detective)
+  await p.locator('dialog.radical-dialog .component-grid').waitFor({ timeout: 5000 });
+  const targets = (await p.locator('dialog.radical-dialog .component-grid').getAttribute('data-targets'))?.split(',').filter(Boolean) ?? [];
+  assert.ok(targets.length >= 2);
+  assert.ok(!targets.includes('han/凉'), 'Simplified water spot round excludes visually ice-radical 凉');
+  for (const key of targets) {
+    await p.locator(`dialog.radical-dialog .comp-tile[data-sign="${key}"]`).click();
+  }
+  await p.locator('dialog.radical-dialog .phrase-actions button.btn-primary:not([disabled])').click();
+  await p.locator('dialog.radical-dialog .review-feedback button.btn-primary').click();
+
+  // Stage 3: Infer meanings from radical clues (3 questions)
+  for (let i = 0; i < 3; i++) {
+    await p.locator('dialog.radical-dialog .radical-infer-card').waitFor({ timeout: 5000 });
+    assert.ok((await p.locator('dialog.radical-dialog .radical-part-chip.is-focus').count()) >= 1, 'highlights family radical chip');
+    await p.locator('dialog.radical-dialog .choices .choice').first().focus();
+    await p.keyboard.press('1');
+    assert.ok(await p.locator('dialog.radical-dialog .choices .choice').first().isDisabled(), 'number key selects a visible answer inside the dialog');
+    await p.locator('dialog.radical-dialog .review-feedback button.btn-primary').click();
+  }
+
+  // Quest complete screen + localStorage persistence
+  await p.locator('dialog.radical-dialog .radical-complete').waitFor({ timeout: 5000 });
+}
+
+test('Home shows the first family award without a reload', async () => {
+  await visit('#/', async (p) => {
+    assert.equal(await p.locator('header .stat-group').isVisible(), false);
+    await p.getByRole('button', { name: /Radical Families/ }).click();
+    await p.locator('.radical-card[data-family="water"] button').click();
+    await finishWaterQuest(p);
+    await p.keyboard.press('Escape');
+    assert.ok(await p.locator('header .stat-group').isVisible());
+    assert.ok(await p.locator('.home .today-card').isVisible());
+    assert.ok(await p.locator('.home .quest-item.is-done').count() >= 1);
+  });
+});
+
+test('Review updates the family badge and totals without losing the active board or focus', async () => {
+  await visit('#/review/first-500?mode=components', async (p) => {
+    const pill = p.locator('.radical-strip [data-family="water"]');
+    const board = p.locator('.review-stage .component-grid');
+    const before = await board.getAttribute('data-targets');
+    await pill.click();
+    await finishWaterQuest(p);
+    await p.keyboard.press('Escape');
+    await p.locator('dialog.radical-dialog').waitFor({ state: 'detached' });
+    assert.equal(await board.getAttribute('data-targets'), before);
+    assert.equal(await board.locator('[aria-pressed="true"]').count(), 0);
+    assert.ok(await pill.evaluate(el => el === document.activeElement && el.classList.contains('is-done')));
+    const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('etymsi.progress.v3')!));
+    assert.equal(await p.locator('.review-kpi-num').nth(2).innerText(), saved.stickers.length + '/502');
+    assert.equal(await p.locator('.today-card .today-top strong').innerText(), saved.daily.reviewed + ' / 10');
+  });
+});
+
+test('The starter course offers a working path into component practice', async () => {
+  await visit('#/review/film-36?mode=components', async p => {
+    await p.locator('.review-stage').waitFor();
+    const start = p.locator('.review-stage a[href="#/review/first-500?mode=components"]');
+    assert.ok(await start.isVisible(), 'offer the course with component data instead of retrying an empty deck');
+    await start.click();
+    await p.locator('.component-grid').waitFor({ timeout: 10000 });
+    assert.equal(await p.locator('.comp-tile').count(), 6);
+  });
+});
+
+test('The daily picture hunt allows retries and preserves a single award through track changes', async () => {
+  await visit('#/', async p => {
+    await p.locator('.sky-word', { hasText: '日' }).click();
+    assert.match(await p.locator('.word-caption').innerText(), /rì.*sun/);
+    const play = async () => {
+      await p.getByRole('button', { name: /Daily treasure/ }).click();
+      for (let round = 0; round < 3; round++) {
+        const choices = p.locator('.hunt-options button');
+        await choices.first().waitFor();
+        assert.equal(await choices.count(), 3);
+        for (const tile of await choices.all()) {
+          await tile.click();
+          if (await p.locator('.hunt-options .right').count()) break;
+          assert.ok(await tile.isDisabled());
+          assert.match(await p.locator('.hunt-feedback').innerText(), /another try/);
+        }
+        await p.locator('.hunt-board .btn-primary').click();
+      }
+      await p.locator('.is-new .collectible').waitFor();
+      await p.locator('.hunt-board .btn-primary').click();
+      await p.locator('.album button').click();
+      await p.keyboard.press('Escape');
+      await p.locator('.hunt').waitFor({ state: 'detached' });
+    };
+    await play();
+    const xp = await p.locator('.stat.xp').textContent();
+    assert.equal(xp, '⭐ 6');
+    assert.equal(await p.locator('.album-count').innerText(), '1/12');
+    await p.getByRole('button', { name: 'Adults' }).click();
+    await p.reload();
+    await p.locator('.journal .history-strip .glyph-svg').first().waitFor();
+    assert.equal(await p.locator('.arcade').count(), 0);
+    const original = await p.locator('.journal-word').innerText();
+    await p.locator('.journal-next').click();
+    await p.locator('.journal-next:enabled').waitFor();
+    assert.notEqual(await p.locator('.journal-word').innerText(), original);
+    assert.ok((await p.locator('.journal-body p').innerText()).length > 40);
+    await p.getByRole('button', { name: /Kid-friendly/ }).click();
+    await p.reload();
+    assert.equal(await p.locator('.album-count').innerText(), '1/12');
+    await play();
+    assert.equal(await p.locator('.stat.xp').textContent(), xp);
+  }, { width: 390, height: 844 });
+});
+
+test('Adults see a cultural reading in the lesson, while Kids see the illustrated game', async () => {
+  await visit('#/', async p => {
+    await p.getByRole('button', { name: 'Adults' }).click();
+    await p.locator('.hero a[href="#/lesson/film-36/u1-l1"]').click();
+    await p.locator('.culture-note summary').click();
+    assert.match(await p.locator('.culture-note p').innerText(), /日中/);
+    await p.locator('.quit').click();
+    await p.getByRole('button', { name: /Kid-friendly/ }).click();
+    await p.locator('.node.current').first().click();
+    await p.locator('.meet-card').waitFor();
+    assert.equal(await p.locator('.culture-note').count(), 0);
+  });
+});
+
+test('Both illustrated covers fit compact phones and desktop with separated touch targets', async () => {
+  await visit('#/', async p => {
+    for (const track of ['kid', 'standard']) {
+      await p.locator(`.topbar [data-track="${track}"]`).click();
+      await p.locator(track === 'kid' ? '.sky-word' : '.journal-word').first().waitFor();
+      for (const width of [320, 390, 680, 720, 820, 1024, 1101, 1280, 1366, 1536]) {
+        await p.setViewportSize({ width, height: 860 });
+        const issues = await p.evaluate(async () => {
+          const art = document.querySelector<HTMLImageElement>('.hero img')!;
+          await art.decode();
+          await document.fonts.ready;
+          const results: string[] = [];
+          if (document.documentElement.scrollWidth > innerWidth + 1) results.push('horizontal overflow');
+          const buttons = [...document.querySelectorAll('header button, header a:not(.skip-link), .hero a, .hero button')]
+            .filter(b => !!b.getClientRects().length).map(b => ({ box: b.getBoundingClientRect(), name: b.textContent }));
+          for (const [i, { box, name }] of buttons.entries()) {
+            for (const {box: other, name: otherName} of buttons.slice(i + 1)) {
+              if (Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1 &&
+                  Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 1) results.push(`${name}/${otherName}`);
+            }
+          }
+          return results;
+        });
+        assert.deepEqual(issues, [], `${track} at ${width}: ${issues.join(', ')}`);
+      }
+    }
+  });
+});
+
+test('Switching tracks preserves a separate unfinished lesson for each age group', async () => {
+  await visit('#/', async p => {
+    const advance = async () => {
+      await p.locator('.lesson-footer button:not([disabled])').click();
+      await p.locator('.choices').waitFor();
+      await p.locator('.quit').click();
+      await p.locator('.path-overview').waitFor();
+    };
+    await p.locator('.hero a[href="#/lesson/film-36/u1-l1"]').click();
+    await advance();
+    await p.getByRole('button', { name: 'Adults' }).click();
+    await p.locator('.brand').click();
+    assert.equal(await p.getByRole('link', {name: /Resume lesson/}).count(), 0);
+    await p.goto(server.url + '#/lesson/first-500/u1-l1');
+    await advance();
+    for (const [track, course] of [['kid', 'film-36'], ['standard', 'first-500']]) {
+      await p.locator(`header [data-track="${track}"]`).click();
+      await p.locator('.brand').click();
+      await p.reload();
+      await p.locator(`.hero a[href="#/lesson/${course}/u1-l1"]`, {hasText: 'Resume lesson'}).click({ timeout: 5000 });
+      await p.locator('.choices').waitFor({ timeout: 5000 });
+      await p.locator('.quit').click();
+    }
+  });
+});

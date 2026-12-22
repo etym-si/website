@@ -4,14 +4,17 @@ import { exampleLine } from '../ui/study';
 import { currentCourse, nextStudy } from '../study-path';
 import { h, s, prefersReducedMotion } from '../dom';
 import { signText, t, tx } from '../i18n';
-import { header, mascot, mobileTabBar, setPageTitle, siteFooter } from '../ui/common';
+import { header, mobileTabBar, setPageTitle, siteFooter } from '../ui/common';
 import { Stage } from '../engine/stage';
 import { Player } from '../engine/player';
 import { CATALOG, defaultCollectionId, loadCollection, loadSign, system } from '../content';
 import { glyphFromData, showInstant } from '../glyphs';
 import { firstGlyph, signSource } from '../play-source';
-import { dueTotalCount, progress, todayReviewedCount } from '../progress';
-import { settings, updateSettings, type LearnerMode } from '../settings';
+import { activeCheckpoint, dueTotalCount, onProgressChange, progress, todayReviewedCount } from '../progress';
+import { settings } from '../settings';
+import { adventureHero, gameShelf } from '../ui/adventure';
+import { cultureJournal } from '../ui/culture';
+import { symbol } from '../ui/tracks';
 import { matchesSignQuery } from '../pinyin';
 import { theaterHref } from '../ui/etymology';
 import { dailyQuestsCard } from '../ui/daily-quests';
@@ -37,63 +40,63 @@ export function renderHome(root: HTMLElement): () => void {
   const first500 = CATALOG.collections.find((c) => c.id === 'first-500');
   const mainCollId = first500 ? first500.id : defaultCollectionId();
   const p = progress();
-  const st = settings();
+  const kid = settings().learnerMode === 'kid';
+  const shelf = kid && film36 ? gameShelf() : null;
+  const journal = !kid && film36 ? cultureJournal() : null;
   const due = dueTotalCount();
-  const goal = st.dailyGoal;
-  const todayDone = todayReviewedCount();
-  const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
   const hasStarted = p.stickers.length > 0 || Object.keys(p.done).length > 0;
 
-  const todayCard = hasStarted
-    ? h('div', { class: 'today-card' },
-      h('div', { class: 'today-top' },
-        h('span', { class: 'today-title' }, `🎯 ${t('todayStudy')}`),
-        h('div', { class: 'today-stats num' },
-          h('span', {}, `${t('charactersLearned')}: `, h('strong', {}, String(p.stickers.length))),
-          h('span', {}, `${t('dueForReview')}: `, h('strong', {}, String(due))),
-          h('span', {}, `${t('dailyGoal')}: `, h('strong', {}, `${todayDone}/${goal}`)))),
-      h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${goalPct}%` } })))
-    : null;
+  const todaySlot = h('div', {});
+  const questsSlot = h('div', {});
+  const renderLiveProgress = () => {
+    shelf?.refresh();
+    const cur = progress();
+    const curDue = dueTotalCount();
+    const curGoal = settings().dailyGoal;
+    const curToday = todayReviewedCount();
+    const curPct = Math.min(100, Math.round((curToday / Math.max(1, curGoal)) * 100));
+    const started = cur.stickers.length > 0 || Object.keys(cur.done).length > 0 || cur.xp > 0;
+    todaySlot.hidden = !started;
+    questsSlot.hidden = !started;
+    if (started) {
+      todaySlot.replaceChildren(
+        h('div', { class: 'today-card' },
+          h('div', { class: 'today-top' },
+            h('span', { class: 'today-title' }, `🎯 ${t('todayStudy')}`),
+            h('div', { class: 'today-stats num' },
+              h('span', {}, `${t('charactersLearned')}: `, h('strong', {}, String(cur.stickers.length))),
+              h('span', {}, `${t('dueForReview')}: `, h('strong', {}, String(curDue))),
+              h('span', {}, `${t('dailyGoal')}: `, h('strong', {}, `${curToday}/${curGoal}`)))),
+          h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${curPct}%` } }))),
+      );
+      questsSlot.replaceChildren(dailyQuestsCard(true));
+    } else {
+      todaySlot.replaceChildren();
+      questsSlot.replaceChildren();
+    }
+  };
+  renderLiveProgress();
 
-  const lessonLink = h('a', { href: `#/learn/${course}`, class: `btn ${due ? 'btn-secondary' : 'btn-primary'}` },
-    p.checkpoint ? t('resumeLesson') : hasStarted ? t('continueLearning') : t('firstLesson'));
-  const actions = due
-    ? [h('a', { href: '#/review', class: 'btn btn-primary' }, `${t('reviewNow')} (${due})`), lessonLink]
-    : [lessonLink, h('a', { href: `#/learn/${course}`, class: 'btn btn-secondary' }, t('courseMap'))];
+  const lessonLink = h('a', { href: `#/learn/${course}`, class: 'btn btn-primary' },
+    kid ? symbol('play') : null,
+    activeCheckpoint() ? t('resumeLesson') : hasStarted ? t('continueLearning') : kid ? t('questPlay') : t('firstLesson'));
+  const alternate = due
+    ? h('a', { href: '#/review', class: 'btn btn-secondary' }, t('reviewNow'), ' (' + due + ')')
+    : h('a', { href: '#/learn/' + course, class: 'btn btn-secondary' }, kid ? symbol('learn') : null, t('courseMap'));
   void loadCollection(course).then((coll) => {
     const next = nextStudy(coll);
-    if (next) {
-      lessonLink.href = `#/lesson/${next.id}`;
-      lessonLink.append(' · ', h('span', { lang: 'zh' }, next.kind === 'learn'
-        ? next.signs.map((k) => signText(coll.signs[k].text)).join(' ') : tx(coll.units.find((u) => u.n === next.unit)!.title)));
-    } else {
-      lessonLink.textContent = t('courseMap');
-      if (!due) actions[1].replaceWith(h('a', { href: '#/review', class: 'btn btn-secondary' }, t('navReview')));
+    if (next) lessonLink.href = '#/lesson/' + next.id;
+    else {
+      lessonLink.href = '#/review/' + course;
+      lessonLink.textContent = t('navReview');
+      alternate.href = '#/learn/' + course;
+      alternate.textContent = t('courseMap');
     }
   }).catch(() => { lessonLink.textContent = t('courseMap'); });
-
-  const modeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': t('learnerModeLabel') },
-    ...(['standard', 'kid'] as LearnerMode[]).map((mode) =>
-      h('button', {
-        type: 'button',
-        class: `chip ${st.learnerMode === mode ? 'on' : ''}`,
-        'aria-pressed': String(st.learnerMode === mode),
-        onclick: () => updateSettings({ learnerMode: mode }),
-      }, mode === 'kid' ? `🧒 ${t('modeKid')}` : t('modeStandard'))),
-  );
+  const hero = adventureHero(kid, [lessonLink, alternate]);
   const modeBar = h('div', { class: 'learner-mode-bar' },
-    modeSeg,
-    h('button', {
-      type: 'button',
-      class: 'btn btn-ghost small',
-      onclick: () => openPlacementDialog(),
-    }, `🧭 ${t('quickCheck')}`),
-    h('button', {
-      type: 'button',
-      class: 'btn btn-ghost small',
-      onclick: () => openRadicalQuestsDialog(),
-    }, `🌳 ${t('radicalFamiliesTitle')}`),
-  );
+    h('button', { type: 'button', class: 'btn btn-ghost small', onclick: () => openPlacementDialog() }, t('quickCheck')),
+    !kid ? h('button', { type: 'button', class: 'btn btn-ghost small', onclick: () => openRadicalQuestsDialog() }, t('radicalFamiliesTitle')) : null);
 
   // Quick search across all characters
   const searchInput = h('input', {
@@ -126,20 +129,15 @@ export function renderHome(root: HTMLElement): () => void {
   root.replaceChildren(
     header({ showStats: hasStarted, active: 'home' }),
     h('main', { id: 'main-content', class: 'home', tabindex: '-1' },
-      h('section', { class: 'hero' },
-        h('div', { class: 'hero-left' },
-          h('h1', {}, t('tagline')),
-          h('p', { class: 'hero-sub' }, t('heroSubtitle')),
-          todayCard,
-          h('div', { class: 'hero-cta-row' }, ...actions),
-          modeBar,
-          st.learnerMode === 'kid' ? h('p', { class: 'learner-mode-hint' }, t('kidModeHint')) : null,
-          hasStarted ? dailyQuestsCard(true) : null),
-        h('div', { class: 'sample' }, stageBox, sampleLine)),
-      searchWrap,
-      h('h2', { class: 'study-title' }, t('studyTools')),
-      h('nav', { class: 'cards', 'aria-label': t('studyTools') }, ...modeCards),
-      h('div', { class: 'hero-mascot' }, mascot(88), h('p', { class: 'bubble' }, t('mascotHello')))),
+      hero.el,
+      h('div', { class: 'home-content' },
+        shelf?.el, journal?.el,
+        h('div', { class: 'home-today' }, todaySlot, questsSlot),
+        h('div', { class: 'shelf-head library' }, h('h2', {}, t('studyTools')), modeBar),
+        searchWrap,
+        h('nav', { class: 'cards', 'aria-label': t('studyTools') }, ...modeCards),
+        h('section', { class: 'worked-example' }, h('h2', {}, t('exampleTitle')),
+          h('div', { class: 'sample' }, stageBox, sampleLine)))),
     siteFooter(),
     mobileTabBar('home'),
   );
@@ -225,5 +223,6 @@ export function renderHome(root: HTMLElement): () => void {
       }
     }
   })().catch(() => { sampleLine.replaceChildren(t('studyError')); });
-  return () => { alive = false; player.stop(); };
+  const unsubProgress = onProgressChange(() => { if (alive) renderLiveProgress(); });
+  return () => { alive = false; unsubProgress(); hero.cleanup(); journal?.cleanup(); player.stop(); };
 }

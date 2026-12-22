@@ -5,8 +5,12 @@ import './pictures.css';
 import './study.css';
 import './pedagogy.css';
 import './followups.css';
+import './tracks.css';
+import './adventure.css';
 import { cancelSpeech } from './audio';
 import { defaultCollectionId, defaultSystemId } from './content';
+import { onProgressChange } from './progress';
+import { refreshNavigation } from './ui/common';
 import { parseRoute } from './route';
 import { onSettingsChange, settings, updateSettings } from './settings';
 import { renderHome } from './screens/home';
@@ -58,6 +62,7 @@ onSettingsChange((s) => {
   if (relayout) route();
 });
 
+onProgressChange(() => refreshNavigation(root));
 window.addEventListener('hashchange', route);
 updateSettings({}); // sets <html lang> and data-theme
 route();

@@ -118,7 +118,7 @@ export function renderComponentSpotter(opts: ComponentSpotterOpts): { el: HTMLEl
   const headerCard = h('div', { class: 'prompt-card comp-banner' },
     h('span', { class: 'comp-kicker' }, t('buildingBlock')),
     h('div', { class: 'comp-hero-row' },
-      h('span', { class: 'comp-hero-glyph', lang: 'zh' }, round.part),
+      h('span', { class: 'comp-hero-glyph', lang: 'zh' }, round.variants?.join(' / ') ?? round.part),
       partSpeak),
     round.partReading || round.partMeaning
       ? h('div', { class: 'prompt-sub' },
