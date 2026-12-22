@@ -3,6 +3,7 @@ import './explorer.css';
 import './learning.css';
 import './pictures.css';
 import './study.css';
+import './pedagogy.css';
 import { cancelSpeech } from './audio';
 import { defaultCollectionId, defaultSystemId } from './content';
 import { parseRoute } from './route';
@@ -49,7 +50,8 @@ onSettingsChange((s) => {
     s.voiceZh !== last.voiceZh ||
     s.liveTts !== last.liveTts ||
     s.ttsMode !== last.ttsMode ||
-    s.dailyGoal !== last.dailyGoal;
+    s.dailyGoal !== last.dailyGoal ||
+    s.learnerMode !== last.learnerMode;
   last = { ...s };
   if (!s.sound) cancelSpeech();
   if (relayout) route();

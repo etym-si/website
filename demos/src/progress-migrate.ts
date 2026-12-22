@@ -2,6 +2,7 @@
 // field is validated. v1 (`u1-l1`, bare chars) and v2 (no SRS cards) are migrated losslessly to v3 (with SRS mastery
 // cards and daily study goal counter). Only imports pure modules so Node tests can load directly.
 import { parseCheckpoint, type Checkpoint } from './checkpoint.ts';
+import { MAX_STREAK_FREEZES, type HabitState } from './quests.ts';
 import { freshCard, type CardProgress } from './srs.ts';
 
 export interface DailyProgress {
@@ -21,6 +22,7 @@ export interface ProgressV3 {
   stickers: string[]; // learned / review-deck sign keys
   cards: Record<string, CardProgress>; // sign key → SRS schedule & mastery
   daily: DailyProgress;
+  habit?: HabitState;
 }
 
 export type ProgressV2 = ProgressV3;
@@ -137,6 +139,22 @@ export function parseProgress(
       date: typeof d.date === 'string' && DAY.test(d.date) ? d.date : '',
       reviewed: count(d.reviewed, 1e5),
       learned: count(d.learned, 1e5),
+    };
+  }
+
+  if (src.habit && typeof src.habit === 'object' && !Array.isArray(src.habit)) {
+    const hb = src.habit as Record<string, unknown>;
+    const freezeUsedOn = typeof hb.freezeUsedOn === 'string' && DAY.test(hb.freezeUsedOn) ? hb.freezeUsedOn : undefined;
+    p.habit = {
+      freezes: Number.isInteger(hb.freezes) && (hb.freezes as number) >= 0
+        ? Math.min(hb.freezes as number, MAX_STREAK_FREEZES)
+        : 1,
+      ...(freezeUsedOn ? { freezeUsedOn } : {}),
+      questDate: typeof hb.questDate === 'string' && DAY.test(hb.questDate) ? hb.questDate : '',
+      lessonsToday: count(hb.lessonsToday, 1e4),
+      tracedToday: count(hb.tracedToday, 1e4),
+      bestComboToday: count(hb.bestComboToday, 1e4),
+      questBonusClaimed: hb.questBonusClaimed === true,
     };
   }
 

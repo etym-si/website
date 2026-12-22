@@ -277,3 +277,61 @@ strings:
   studyWithPinyin: { en: How do I read pinyin?, zh-Hans: 怎么看拼音？, zh-Hant: 怎麼看拼音？ }
   resumeLesson: { en: Resume lesson, zh-Hans: 继续上次课程, zh-Hant: 繼續上次課程 }
   restartLesson: { en: Start over, zh-Hans: 重新开始, zh-Hant: 重新開始 }
+  learnerModeLabel: { en: Study mode, zh-Hans: 学习模式, zh-Hant: 學習模式 }
+  modeStandard: { en: Standard, zh-Hans: 进阶模式, zh-Hant: 進階模式 }
+  modeKid: { en: Kid-friendly, zh-Hans: 启蒙模式, zh-Hant: 啟蒙模式 }
+  kidModeHint:
+    en: Visual tone buttons, guided tracing for every character, and tap-to-build phrases.
+    zh-Hans: 直观声调曲线按钮、每字笔顺描红、点选字卡组词。
+    zh-Hant: 直觀聲調曲線按鈕、每字筆順描紅、點選字卡組詞。
+  qTonePick: { en: "Listen and pick the matching tone:", zh-Hans: 听读音，选出正确的声调：, zh-Hant: 聽讀音，選出正確的聲調： }
+  modeTones: { en: Tone Trainer, zh-Hans: 声调听辨, zh-Hant: 聲調聽辨 }
+  toneContour: { en: Pitch contour, zh-Hans: 声调曲线, zh-Hant: 聲調曲線 }
+  qBuildPhrase: { en: "Tap the characters in order to build this phrase:", zh-Hans: 按顺序点选字卡，拼出这个短语：, zh-Hant: 按順序點選字卡，拼出這個短語： }
+  modePhrases: { en: Phrase Builder, zh-Hans: 组词造句, zh-Hant: 組詞造句 }
+  clearTiles: { en: Clear, zh-Hans: 清空, zh-Hant: 清空 }
+  tapTileHint:
+    en: Tap tiles below to build the phrase, or tap a placed tile to return it.
+    zh-Hans: 点击下方字卡拼出短语，点击已放字卡可退回。
+    zh-Hant: 點擊下方字卡拼出短語，點擊已放字卡可退回。
+  qSpotComponent: { en: "Tap all characters that contain this building block:", zh-Hans: 找出所有包含这个部件的汉字：, zh-Hant: 找出所有包含這個部件的漢字： }
+  modeComponents: { en: Radical Detective, zh-Hans: 部件侦探, zh-Hant: 部件偵探 }
+  selectedCount: { en: selected, zh-Hans: 已选, zh-Hant: 已選 }
+  buildingBlock: { en: Building block, zh-Hans: 构字部件, zh-Hant: 構字部件 }
+  dailyQuests: { en: Daily quests, zh-Hans: 每日任务, zh-Hant: 每日任務 }
+  questLesson: { en: Finish 1 lesson or review, zh-Hans: 完成 1 节课程或复习, zh-Hant: 完成 1 節課程或複習 }
+  questPractice: { en: Practice characters, zh-Hans: 练习汉字, zh-Hant: 練習漢字 }
+  questMastery: { en: Trace a character or hit 3× combo, zh-Hans: 描摹 1 个字或达成 3 连对, zh-Hant: 描摹 1 個字或達成 3 連對 }
+  questAllDone: { en: All daily quests done!, zh-Hans: 今日任务全部完成！, zh-Hant: 今日任務全部完成！ }
+  streakFreeze: { en: Streak Freeze, zh-Hans: 连胜保护, zh-Hant: 連勝保護 }
+  streakFreezeSaved: { en: Streak Freeze protected your streak!, zh-Hans: 连胜保护已为你守住连续记录！, zh-Hant: 連勝保護已為你守住連續記錄！ }
+  streakFreezeEarned: { en: Earned +1 Streak Freeze!, zh-Hans: 获得 +1 次连胜保护！, zh-Hant: 獲得 +1 次連勝保護！ }
+  levelLabel: { en: Level, zh-Hans: 等级, zh-Hant: 等級 }
+  xpToNext: { en: XP to next level, zh-Hans: 距下一级, zh-Hant: 距下一級 }
+  rankApprentice: { en: Ink Apprentice, zh-Hans: 执笔学徒, zh-Hant: 執筆學徒 }
+  rankExplorer: { en: Glyph Explorer, zh-Hans: 寻字行者, zh-Hant: 尋字行者 }
+  rankKeeper: { en: Scroll Keeper, zh-Hans: 典籍守望, zh-Hant: 典籍守望 }
+  rankScribe: { en: Master Scribe, zh-Hans: 丹青大匠, zh-Hant: 丹青大匠 }
+  needsReview: { en: Needs review, zh-Hans: 待巩固, zh-Hant: 待鞏固 }
+  unitReader: { en: Read story, zh-Hans: 单元短文, zh-Hant: 單元短文 }
+  unitReaderTitle: { en: Read Together, zh-Hans: 学完即读, zh-Hant: 學完即讀 }
+  unitReaderHint:
+    en: Tap any highlighted character to hear it and see its meaning.
+    zh-Hans: 点击任意高亮汉字听读音、看字义。
+    zh-Hant: 點擊任意高亮漢字聽讀音、看字義。
+  showTranslation: { en: Show English meaning, zh-Hans: 显示英文翻译, zh-Hant: 顯示英文翻譯 }
+  quickCheck: { en: Quick level check, zh-Hans: 30秒水平小测, zh-Hant: 30秒程度小測 }
+  placementTitle: { en: Find your starting unit, zh-Hans: 找到适合你的起点, zh-Hant: 找到適合你的起點 }
+  placementSubtitle:
+    en: Answer 5 quick character questions and we will recommend the best place to start.
+    zh-Hans: 回答 5 道识字小题，为你推荐最合适的起点单元。
+    zh-Hant: 回答 5 道識字小題，為你推薦最適合的起點單元。
+  placementSkip: { en: I don’t know this one yet, zh-Hans: 这个字还不认识, zh-Hant: 這個字還不認識 }
+  placementResult: { en: Recommended starting point, zh-Hans: 为你推荐的起点, zh-Hant: 為你推薦的起點 }
+  placementGo: { en: Jump to this unit, zh-Hans: 立即前往该单元, zh-Hant: 立即前往該單元 }
+  placementTryStarter:
+    en: Start with 36 animated picture stories — fun and gentle for beginners!
+    zh-Hans: 从36字动画象形故事起步，轻松又有趣！
+    zh-Hant: 從36字動畫象形故事起步，輕鬆又有趣！
+  placementScore: { en: Score, zh-Hans: 答对, zh-Hant: 答對 }
+

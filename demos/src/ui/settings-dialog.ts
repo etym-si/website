@@ -3,7 +3,7 @@
 import { h } from '../dom';
 import { CATALOG } from '../content';
 import { t } from '../i18n';
-import { settings, updateSettings, type Theme, type TtsMode } from '../settings';
+import { settings, updateSettings, type LearnerMode, type Theme, type TtsMode } from '../settings';
 import { chime, warmupKokoro } from '../audio';
 import { exportProgressJson, importProgressJson, resetProgress } from '../progress';
 import { attachLightDismiss, openPackInspector } from './pack-inspector';
@@ -70,6 +70,24 @@ export function openSettingsDialog(): void {
         updateSettings({ theme: mode });
         themeBtns.forEach((b, idx) => {
           const on = (['system', 'light', 'dark'] as Theme[])[idx] === mode;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+      },
+    }, label);
+  });
+
+  const learnerBtns = (['standard', 'kid'] as LearnerMode[]).map((mode) => {
+    const label = mode === 'kid' ? `🧒 ${t('modeKid')}` : t('modeStandard');
+    return h('button', {
+      type: 'button',
+      class: `chip ${st.learnerMode === mode ? 'on' : ''}`,
+      'aria-pressed': String(st.learnerMode === mode),
+      onclick: () => {
+        chime('tap');
+        updateSettings({ learnerMode: mode });
+        learnerBtns.forEach((b, idx) => {
+          const on = (['standard', 'kid'] as LearnerMode[])[idx] === mode;
           b.classList.toggle('on', on);
           b.setAttribute('aria-pressed', String(on));
         });
@@ -167,6 +185,9 @@ export function openSettingsDialog(): void {
         h('div', { class: 'setting-row' },
           h('span', { class: 'setting-label' }, t('themeLabel')),
           h('div', { class: 'seg', role: 'group', 'aria-label': t('themeLabel') }, ...themeBtns)),
+        h('div', { class: 'setting-row' },
+          h('span', { class: 'setting-label' }, t('learnerModeLabel')),
+          h('div', { class: 'seg', role: 'group', 'aria-label': t('learnerModeLabel') }, ...learnerBtns)),
         h('div', { class: 'setting-row' },
           h('span', { class: 'setting-label' }, t('dailyGoalLabel')),
           h('div', { class: 'seg', role: 'group', 'aria-label': t('dailyGoalLabel') }, ...goalBtns)),
