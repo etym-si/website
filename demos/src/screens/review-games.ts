@@ -2,7 +2,7 @@
 // Keeps review.ts compact while sharing real SRS scheduling, audio, and daily quest signals.
 import { chime } from '../audio';
 import { buildComponentRounds } from '../components-game';
-import { loadSign } from '../content';
+import { CATALOG, loadSign } from '../content';
 import { h } from '../dom';
 import { signText, t, textScript, tx } from '../i18n';
 import { buildPhrasePuzzle } from '../phrase-builder';
@@ -26,9 +26,7 @@ export interface ReviewGameDeps {
   isCurrent: (ticket: number) => boolean;
   setCleanup: (fn: (() => void) | null) => void;
   say: (key: string, slow?: boolean) => Promise<void>;
-  renderHeaderStats: () => void;
   showSessionComplete: (count: number) => void;
-  showEmptyState: () => void;
 }
 
 /** Run Tone Trainer session with visual pitch-contour curves + normal/slow Mandarin audio. */
@@ -39,7 +37,6 @@ export async function runToneSession(queue: string[], deps: ReviewGameDeps): Pro
 
   const show = async () => {
     const ticket = deps.nextTicket();
-    deps.renderHeaderStats();
     if (idx >= queue.length) {
       deps.showSessionComplete(answered);
       return;
@@ -63,7 +60,6 @@ export async function runToneSession(queue: string[], deps: ReviewGameDeps): Pro
         if (!feedback.hidden || !deps.isCurrent(ticket)) return;
         combo = ok ? combo + 1 : 0;
         recordPractice(key, ok ? 'good' : 'again', { combo });
-        deps.renderHeaderStats();
         if (ok) answered++;
         else queue.push(key);
         chime(ok ? 'correct' : 'wrong');
@@ -110,7 +106,6 @@ export async function runPhraseSession(queue: string[], deps: ReviewGameDeps): P
 
   const show = async () => {
     const ticket = deps.nextTicket();
-    deps.renderHeaderStats();
     if (idx >= queue.length) {
       deps.showSessionComplete(answered);
       return;
@@ -134,7 +129,6 @@ export async function runPhraseSession(queue: string[], deps: ReviewGameDeps): P
         if (!feedback.hidden || !deps.isCurrent(ticket)) return;
         combo = ok ? combo + 1 : 0;
         recordPractice(key, ok ? 'good' : 'again', { xp: ok ? 4 : 1, combo });
-        deps.renderHeaderStats();
         if (ok) answered++;
         else queue.push(key);
         chime(ok ? 'correct' : 'wrong');
@@ -163,15 +157,24 @@ export async function runPhraseSession(queue: string[], deps: ReviewGameDeps): P
 
 /** Run Radical / Component Detective session across shared building blocks in the course. */
 export function runComponentSession(preferredKeys: string[], deps: ReviewGameDeps): void {
-  const rounds = buildComponentRounds(deps.coll, { preferredKeys, maxRounds: 5, boardSize: 6 });
-  if (rounds.length === 0) { deps.showEmptyState(); return; }
+  const rounds = buildComponentRounds(deps.coll, { preferredKeys, script: textScript(), maxRounds: 5, boardSize: 6 });
+  if (rounds.length === 0) {
+    // The starter stories have no decompositions. Retrying the same deck cannot generate a board.
+    deps.nextTicket();
+    const course = CATALOG.collections.find(c => c.id === 'first-500' && c.system === deps.coll.system && c.id !== deps.coll.id);
+    deps.stageHost.replaceChildren(h('div', { class: 'review-empty' },
+      h('h2', {}, t('modeComponents')),
+      h('p', { class: 'study-note' }, t('noComponentRounds')),
+      course ? h('a', { class: 'btn btn-primary', href: '#/review/' + course.id + '?mode=components' }, tx(course.title) + ' →')
+        : h('a', { class: 'btn btn-secondary', href: '#/learn/' + deps.coll.id }, t('navLearn'))));
+    return;
+  }
   let idx = 0;
   let solved = 0;
   let combo = 0;
 
   const show = () => {
     const ticket = deps.nextTicket();
-    deps.renderHeaderStats();
     if (idx >= rounds.length) {
       deps.showSessionComplete(solved);
       return;
@@ -190,24 +193,22 @@ export function runComponentSession(preferredKeys: string[], deps: ReviewGameDep
         for (const k of targetKeys) {
           recordPractice(k, exact ? 'good' : 'again', { xp: exact ? 3 : 1, combo });
         }
-        deps.renderHeaderStats();
         if (exact) solved++;
         chime(exact ? 'correct' : 'wrong');
         const listText = targetKeys.map((k) => signText(deps.coll.signs[k].text)).join(' · ');
         feedback.hidden = false;
         feedback.replaceChildren(
           h('p', { class: 'info-fact' },
-            `${exact ? '✔ ' + t('correct') : '✖ ' + t('wrong')} ${round.part} → ${listText}`),
+            `${exact ? '✔ ' + t('correct') : '✖ ' + t('wrong')} ${round.variants?.join(' / ') ?? round.part} → ${listText}`),
           nextBtn,
         );
         nextBtn.focus();
       },
     });
-    deps.setCleanup(widget.cleanup);
-
     const strip = renderRadicalFamilyStrip(deps.coll, (id) => openRadicalQuestsDialog(id));
+    deps.setCleanup(() => { widget.cleanup(); strip?.cleanup(); });
     deps.stageHost.replaceChildren(
-      ...(strip ? [strip] : []),
+      ...(strip ? [strip.el] : []),
       h('div', { class: 'today-top', style: { width: '100%' } },
         h('h2', { class: 'prompt', style: { margin: '0' } }, t('qSpotComponent')),
         h('span', { class: 'lesson-step-count num' }, `${idx + 1} / ${rounds.length}`)),

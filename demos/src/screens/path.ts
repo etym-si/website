@@ -11,7 +11,7 @@ import { openUnitMiniReader } from '../ui/mini-reader';
 import { openPlacementDialog } from '../ui/placement-dialog';
 import { openRadicalQuestsDialog } from '../ui/radical-quests';
 import { CATALOG, defaultCollectionId, loadCollection } from '../content';
-import { isUnlocked, progress, todayReviewedCount } from '../progress';
+import { isUnlocked, onProgressChange, progress, todayReviewedCount } from '../progress';
 import { isDue, masterySummary } from '../srs';
 import { settings, updateSettings, type LearnerMode } from '../settings';
 import { matchesSignQuery } from '../pinyin';
@@ -42,6 +42,7 @@ export function collectionTabs(current: string, href: (id: string) => string): H
 
 export function renderPath(root: HTMLElement, collectionId: string): () => void {
   let alive = true;
+  let unsubProgress: (() => void) | null = null;
   setPageTitle(t('learnTitle'));
   const col = h('div', { class: 'path-col' }, loadingStudy());
   const side = h('aside', { class: 'path-side' });
@@ -55,33 +56,51 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
   void loadCollection(collectionId).catch(() => loadCollection(defaultCollectionId())).then((coll) => {
     if (!alive) return;
     setPageTitle(`${tx(coll.title)} · ${t('navLearn')}`);
-    const p = progress();
     const st = settings();
     const allSignKeys = coll.units.flatMap((u) => u.signs).filter((k) => !!coll.signs[k]);
-    const stats = masterySummary(p.cards, allSignKeys);
-    const due = stats.due;
-    const goal = st.dailyGoal;
-    const todayDone = todayReviewedCount();
-    const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
 
     const firstOpen = nextStudy(coll);
     const continueHref = firstOpen ? `#/lesson/${coll.id}/${firstOpen.id.slice(coll.id.length + 1)}` : `#/review/${coll.id}`;
 
-    // Sidebar with Daily Goal, Daily Quests + Streak Freeze, and Gugu
-    side.replaceChildren(
-      h('div', { class: 'path-side-card' },
-        h('h2', {}, `🎯 ${t('dailyGoal')}`),
-        h('div', { class: 'today-top' },
-          h('span', { class: 'path-progress-meta' }, t('todayStudy')),
-          h('strong', { class: 'num' }, `${todayDone} / ${goal}`)),
-        h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${goalPct}%` } })),
-        due > 0
-          ? h('a', { href: `#/review/${coll.id}`, class: 'btn btn-primary small' }, `🧠 ${t('reviewNow')} (${due})`)
-          : h('a', { href: `#/review/${coll.id}`, class: 'btn btn-secondary small' }, `🧠 ${t('navReview')}`)),
-      dailyQuestsCard(),
-      mascot(96),
-      h('p', { class: 'bubble' }, t('mascotHello')),
-    );
+    const overviewMeta = h('div', { class: 'path-progress-meta num' });
+    const overviewFill = h('div', { class: 'goal-fill' });
+
+    const continueLink = h('a', { href: continueHref, class: 'btn btn-primary small' });
+    const refreshDynamic = () => {
+      const p = progress();
+      const stats = masterySummary(p.cards, allSignKeys);
+      const due = stats.due;
+      const goal = settings().dailyGoal;
+      const todayDone = todayReviewedCount();
+      const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
+      const pctLearned = Math.round((stats.learned / Math.max(1, stats.total)) * 100);
+
+      overviewMeta.replaceChildren(
+        `${t('courseProgress')}: `,
+        h('strong', {}, `${stats.learned} / ${stats.total}`),
+        ` ${t('collected')} · `,
+        h('strong', {}, String(stats.mastered)),
+        ` ${t('masteredCount')}`,
+      );
+      continueLink.textContent = '▶ ' + (firstOpen && p.checkpoint?.lesson === firstOpen.id
+        ? t('resumeLesson') : stats.learned > 0 ? t('continueLearning') : t('startLearning'));
+      overviewFill.style.width = `${pctLearned}%`;
+
+      side.replaceChildren(
+        h('div', { class: 'path-side-card' },
+          h('h2', {}, `🎯 ${t('dailyGoal')}`),
+          h('div', { class: 'today-top' },
+            h('span', { class: 'path-progress-meta' }, t('todayStudy')),
+            h('strong', { class: 'num' }, `${todayDone} / ${goal}`)),
+          h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${goalPct}%` } })),
+          due > 0
+            ? h('a', { href: `#/review/${coll.id}`, class: 'btn btn-primary small' }, `🧠 ${t('reviewNow')} (${due})`)
+            : h('a', { href: `#/review/${coll.id}`, class: 'btn btn-secondary small' }, `🧠 ${t('navReview')}`)),
+        dailyQuestsCard(),
+        mascot(96),
+        h('p', { class: 'bubble' }, t('mascotHello')),
+      );
+    };
 
     const filterInput = h('input', {
       type: 'search',
@@ -93,6 +112,7 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
     const unitsHost = h('div', { class: 'units-host' });
 
     const renderUnits = (query: string) => {
+      const p = progress();
       const q = query.trim().toLowerCase();
       const filteredUnits = coll.units.filter((u) => {
         if (!q) return true;
@@ -161,7 +181,6 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
 
     filterInput.addEventListener('input', () => renderUnits(filterInput.value));
 
-    const pctLearned = Math.round((stats.learned / Math.max(1, stats.total)) * 100);
     const modeRow = h('div', { class: 'learner-mode-bar', style: { marginTop: '0' } },
       h('div', { class: 'seg', role: 'group', 'aria-label': t('learnerModeLabel') },
         ...(['standard', 'kid'] as LearnerMode[]).map((mode) =>
@@ -192,14 +211,9 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
       h('div', { class: 'path-overview-row' },
         h('div', {},
           h('h1', { class: 'page-title', style: { margin: '0 0 4px' } }, tx(coll.title)),
-          h('div', { class: 'path-progress-meta num' },
-            `${t('courseProgress')}: `,
-            h('strong', {}, `${stats.learned} / ${stats.total}`),
-            ` ${t('collected')} · `,
-            h('strong', {}, String(stats.mastered)),
-            ` ${t('masteredCount')}`)),
-        h('a', { href: continueHref, class: 'btn btn-primary small' }, `▶ ${firstOpen && p.checkpoint?.lesson === firstOpen.id ? t('resumeLesson') : stats.learned > 0 ? t('continueLearning') : t('startLearning')}`)),
-      h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${pctLearned}%` } })),
+          overviewMeta),
+        continueLink),
+      h('div', { class: 'goal-bar' }, overviewFill),
       modeRow,
       firstOpen?.kind === 'learn' ? h('p', { class: 'study-note' }, h('strong', { lang: 'zh' }, glyphs(coll, firstOpen.signs, ' · ')), ' — ', t('recallGoal')) : null,
       coll.units.length > 6 ? filterInput : null,
@@ -207,10 +221,12 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
 
     const tabs = collectionTabs(coll.id, (id) => `#/learn/${id}`);
     col.replaceChildren(...(tabs ? [tabs] : []), overview, unitsHost);
+    refreshDynamic();
     renderUnits('');
-    const hasProgressInColl = Object.keys(p.done).some((id) => id.startsWith(`${coll.id}/`));
+    unsubProgress = onProgressChange(() => { if (alive) refreshDynamic(); });
+    const hasProgressInColl = Object.keys(progress().done).some((id) => id.startsWith(`${coll.id}/`));
     if (hasProgressInColl) root.querySelector('.node.current')?.scrollIntoView({ block: 'center' });
   }).catch(() => { if (alive) col.replaceChildren(studyError()); });
 
-  return () => { alive = false; };
+  return () => { alive = false; unsubProgress?.(); };
 }

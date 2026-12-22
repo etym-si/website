@@ -10,7 +10,7 @@ import { Player } from '../engine/player';
 import { CATALOG, defaultCollectionId, loadCollection, loadSign, system } from '../content';
 import { glyphFromData, showInstant } from '../glyphs';
 import { firstGlyph, signSource } from '../play-source';
-import { dueTotalCount, progress, todayReviewedCount } from '../progress';
+import { dueTotalCount, onProgressChange, progress, todayReviewedCount } from '../progress';
 import { settings, updateSettings, type LearnerMode } from '../settings';
 import { matchesSignQuery } from '../pinyin';
 import { theaterHref } from '../ui/etymology';
@@ -39,21 +39,37 @@ export function renderHome(root: HTMLElement): () => void {
   const p = progress();
   const st = settings();
   const due = dueTotalCount();
-  const goal = st.dailyGoal;
-  const todayDone = todayReviewedCount();
-  const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
   const hasStarted = p.stickers.length > 0 || Object.keys(p.done).length > 0;
 
-  const todayCard = hasStarted
-    ? h('div', { class: 'today-card' },
-      h('div', { class: 'today-top' },
-        h('span', { class: 'today-title' }, `🎯 ${t('todayStudy')}`),
-        h('div', { class: 'today-stats num' },
-          h('span', {}, `${t('charactersLearned')}: `, h('strong', {}, String(p.stickers.length))),
-          h('span', {}, `${t('dueForReview')}: `, h('strong', {}, String(due))),
-          h('span', {}, `${t('dailyGoal')}: `, h('strong', {}, `${todayDone}/${goal}`)))),
-      h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${goalPct}%` } })))
-    : null;
+  const todaySlot = h('div', {});
+  const questsSlot = h('div', {});
+  const renderLiveProgress = () => {
+    const cur = progress();
+    const curDue = dueTotalCount();
+    const curGoal = settings().dailyGoal;
+    const curToday = todayReviewedCount();
+    const curPct = Math.min(100, Math.round((curToday / Math.max(1, curGoal)) * 100));
+    const started = cur.stickers.length > 0 || Object.keys(cur.done).length > 0 || cur.xp > 0;
+    todaySlot.hidden = !started;
+    questsSlot.hidden = !started;
+    if (started) {
+      todaySlot.replaceChildren(
+        h('div', { class: 'today-card' },
+          h('div', { class: 'today-top' },
+            h('span', { class: 'today-title' }, `🎯 ${t('todayStudy')}`),
+            h('div', { class: 'today-stats num' },
+              h('span', {}, `${t('charactersLearned')}: `, h('strong', {}, String(cur.stickers.length))),
+              h('span', {}, `${t('dueForReview')}: `, h('strong', {}, String(curDue))),
+              h('span', {}, `${t('dailyGoal')}: `, h('strong', {}, `${curToday}/${curGoal}`)))),
+          h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${curPct}%` } }))),
+      );
+      questsSlot.replaceChildren(dailyQuestsCard(true));
+    } else {
+      todaySlot.replaceChildren();
+      questsSlot.replaceChildren();
+    }
+  };
+  renderLiveProgress();
 
   const lessonLink = h('a', { href: `#/learn/${course}`, class: `btn ${due ? 'btn-secondary' : 'btn-primary'}` },
     p.checkpoint ? t('resumeLesson') : hasStarted ? t('continueLearning') : t('firstLesson'));
@@ -130,11 +146,11 @@ export function renderHome(root: HTMLElement): () => void {
         h('div', { class: 'hero-left' },
           h('h1', {}, t('tagline')),
           h('p', { class: 'hero-sub' }, t('heroSubtitle')),
-          todayCard,
+          todaySlot,
           h('div', { class: 'hero-cta-row' }, ...actions),
           modeBar,
           st.learnerMode === 'kid' ? h('p', { class: 'learner-mode-hint' }, t('kidModeHint')) : null,
-          hasStarted ? dailyQuestsCard(true) : null),
+          questsSlot),
         h('div', { class: 'sample' }, stageBox, sampleLine)),
       searchWrap,
       h('h2', { class: 'study-title' }, t('studyTools')),
@@ -225,5 +241,6 @@ export function renderHome(root: HTMLElement): () => void {
       }
     }
   })().catch(() => { sampleLine.replaceChildren(t('studyError')); });
-  return () => { alive = false; player.stop(); };
+  const unsubProgress = onProgressChange(() => { if (alive) renderLiveProgress(); });
+  return () => { alive = false; unsubProgress(); player.stop(); };
 }

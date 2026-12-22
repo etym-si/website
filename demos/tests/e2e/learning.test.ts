@@ -151,6 +151,11 @@ test('adding a first-500-only character to deck makes #/review automatically sel
     await startTheater(p);
     await p.locator('.info-actions button', { hasText: 'Add to review deck' }).click({ timeout: 15000 });
     await p.locator('.info-actions button', { hasText: 'In review deck' }).waitFor({ timeout: 5000 });
+    assert.equal(await p.locator('.nav-list .nav-badge').textContent({ timeout: 2000 }), '1');
+    assert.equal(await p.locator('.mobile-tab-badge').textContent({ timeout: 2000 }), '1');
+    await p.locator('.info-actions button', { hasText: 'In review deck' }).click();
+    assert.equal(await p.locator('.nav-badge, .mobile-tab-badge').count(), 0);
+    await p.locator('.info-actions button', { hasText: 'Add to review deck' }).click();
     await p.goto(`${server.url}#/review`);
     await p.locator('.tabs .tab.on', { hasText: '500' }).waitFor({ timeout: 10000 });
   });

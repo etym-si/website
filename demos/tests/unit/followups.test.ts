@@ -12,6 +12,7 @@ import {
   buildFamilyQuestRound,
   buildRadicalFamilies,
 } from '../../src/radical-families.ts';
+import { buildComponentRounds } from '../../src/components-game.ts';
 import { parseProgress } from '../../src/progress-migrate.ts';
 import { readCollectionSlice } from '../../tools/compile/pack-shards.ts';
 import { compileSite } from '../../tools/compile/site.ts';
@@ -83,19 +84,27 @@ test('Semantic-Radical & Phonetic Families merge real variant forms cleanly acro
   assert.ok(qing && qing.kind === 'phonetic' && qing.members.length >= 4, 'phonetic 青 family exists');
 
   // Targeted Stage 2 Component Detective round excludes ALL radical variants from distractors
+  // and keeps visual targets transparent for the active script (e.g. excludes 凉/爱/电 in Hans)
   for (const fam of families) {
-    const round = buildFamilyQuestRound(first500, fam, () => 0.35);
-    assert.ok(round, `round missing for ${fam.id}`);
-    assert.equal(round.options.length, 6, fam.id);
-    assert.equal(new Set(round.options).size, 6, fam.id);
-    const targetSet = new Set(round.targets);
-    const varSet = new Set(fam.variants);
-    for (const tk of round.targets) {
-      assert.ok(fam.members.includes(tk));
-    }
-    for (const dk of round.options.filter((k) => !targetSet.has(k))) {
-      assert.ok(!fam.members.includes(dk), `${dk} must not belong to ${fam.id}`);
-      assert.ok(!first500.signs[dk].parts?.some((p) => varSet.has(p)), `distractor ${dk} leaks variant of ${fam.id}`);
+    for (const script of ['Hans', 'Hant'] as const) {
+      const round = buildFamilyQuestRound(first500, fam, () => 0.35, script);
+      assert.ok(round, `round missing for ${fam.id} (${script})`);
+      assert.equal(round.options.length, 6, fam.id);
+      assert.equal(new Set(round.options).size, 6, fam.id);
+      const targetSet = new Set(round.targets);
+      const varSet = new Set(fam.variants);
+      const excluded = new Set([
+        ...(fam.spotExclude ?? []),
+        ...((script === 'Hans' ? fam.spotExcludeHans : fam.spotExcludeHant) ?? []),
+      ]);
+      for (const tk of round.targets) {
+        assert.ok(fam.members.includes(tk));
+        assert.ok(!excluded.has(tk), `${tk} should be excluded from ${fam.id} visual spotting in ${script}`);
+      }
+      for (const dk of round.options.filter((k) => !targetSet.has(k))) {
+        assert.ok(!fam.members.includes(dk), `${dk} must not belong to ${fam.id}`);
+        assert.ok(!first500.signs[dk].parts?.some((p) => varSet.has(p)), `distractor ${dk} leaks variant of ${fam.id}`);
+      }
     }
 
     // Stage 3 Radical Inference questions pull 3 distinct out-of-family distractors
@@ -133,4 +142,24 @@ test('parseProgress validates and deduplicates habit.radicalQuests while preserv
   });
   const parsed = parseProgress(raw, null, { system: 'han', collection: 'first-500' });
   assert.deepEqual(parsed.habit?.radicalQuests, ['water', 'wood']);
+});
+
+
+test('Visual spotting uses the displayed script in both family quests and standalone review', () => {
+  const families = buildRadicalFamilies(first500);
+  for (const [id, glyph, hidden, script] of [
+    ['rain', '雨', '电', 'Hans'], ['heart', '心', '爱', 'Hans'], ['water', '氵', '凉', 'Hans'],
+    ['eye', '目', '见', 'Hans'], ['mouth', '口', '听', 'Hant'], ['sun', '日', '习', 'Hant'],
+  ] as const) {
+    const family = families.find(f => f.id === id)!;
+    const key = 'han/' + hidden;
+    assert.ok(family.members.includes(key));
+    const familyRound = buildFamilyQuestRound(first500, family, () => 0, script)!;
+    assert.ok(!familyRound.options.includes(key), key + ' in family spotting');
+    const review = buildComponentRounds(first500, {script, preferredKeys: [key], maxRounds: 100});
+    const round = review.find(r => r.part === glyph)!;
+    assert.ok(round && !round.options.includes(key), key + ' in standalone spotting');
+  }
+  const rain = families.find(f => f.id === 'rain')!;
+  assert.ok(buildFamilyQuestRound(first500, rain, () => 0.99, 'Hant')!.targets.includes('han/电'));
 });

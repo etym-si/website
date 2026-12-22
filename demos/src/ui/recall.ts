@@ -31,7 +31,9 @@ export function pinyinForm(reading: string, choices: HTMLElement, answer: (corre
 
 /** Use only visible options, not those behind a closed hint or another dialog. */
 export function chooseByNumber(host: HTMLElement, e: KeyboardEvent): void {
-  if (!/^[1-4]$/.test(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.repeat || document.querySelector('dialog[open]')) return;
+  if (!/^[1-4]$/.test(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.repeat) return;
+  const dialog = document.querySelector('dialog[open]');
+  if (dialog && !dialog.contains(host)) return;
   const choice = host.querySelector<HTMLButtonElement>(`.choice[data-key="${e.key}"]:not([disabled])`);
   if (choice?.getClientRects().length) choice.click();
 }

@@ -6,8 +6,8 @@
 import { cancelSpeech, chime, prepareSection, speakLine, type Section } from '../audio';
 import { loadCollection } from '../content';
 import { h } from '../dom';
-import { signText, t, tx } from '../i18n';
-import { completeRadicalQuest, habitState, progress } from '../progress';
+import { signText, t, textScript, tx } from '../i18n';
+import { completeRadicalQuest, habitState, onProgressChange, progress } from '../progress';
 import {
   buildFamilyInferenceQuestions,
   buildFamilyQuestRound,
@@ -29,12 +29,12 @@ let activeRadicalDialog: HTMLDialogElement | null = null;
 export function renderRadicalFamilyStrip(
   coll: CollectionBundle,
   onPick: (familyId: string) => void,
-): HTMLElement | null {
+): { el: HTMLElement; cleanup: () => void } | null {
   const doneIds = habitState().radicalQuests ?? [];
   const families = buildRadicalFamilies(coll, progress().cards, doneIds);
   if (families.length === 0) return null;
 
-  return h('div', { class: 'radical-strip-wrap' },
+  const el = h('div', { class: 'radical-strip-wrap' },
     h('div', { class: 'radical-strip-head' },
       h('span', { class: 'radical-strip-label' }, `🌳 ${t('radicalFamiliesTitle')}`),
       h('button', {
@@ -53,7 +53,19 @@ export function renderRadicalFamilyStrip(
         },
           h('span', { class: 'radical-pill-glyph', lang: 'zh' }, f.variants.length > 1 ? f.variants.join('·') : f.glyph),
           h('span', { class: 'radical-pill-meta' },
-            `${tx(f.title)} (${f.members.length})${f.questDone ? ' ✓' : ''}`)))));
+            `${tx(f.title)} (${f.members.length})`),
+          h('span', { class: 'radical-pill-check', hidden: !f.questDone, 'aria-label': t('radicalQuestDone') }, '✓')))));
+
+  // Keep the launch button mounted so the dialog can restore focus to it.
+  const cleanup = onProgressChange(() => {
+    const done = new Set(habitState().radicalQuests);
+    for (const pill of el.querySelectorAll<HTMLElement>('.radical-pill')) {
+      const complete = done.has(pill.dataset.family!);
+      pill.classList.toggle('is-done', complete);
+      pill.querySelector<HTMLElement>('.radical-pill-check')!.hidden = !complete;
+    }
+  });
+  return { el, cleanup };
 }
 
 /** Open the Semantic-Radical Family Quests gallery or jump directly into a specific family quest. */
@@ -253,7 +265,7 @@ export function openRadicalQuestsDialog(initialFamilyId?: string): void {
       // ---- Stage 2: Spot the Building Block ----
       const showSpot = () => {
         clearStage();
-        const round = buildFamilyQuestRound(coll, family);
+        const round = buildFamilyQuestRound(coll, family, Math.random, textScript());
         if (!round) { showInfer(); return; }
 
         const feedback = h('div', { class: 'review-feedback', hidden: true });

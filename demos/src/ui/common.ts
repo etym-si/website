@@ -94,6 +94,16 @@ export function header(opts: { showStats?: boolean; active?: NavSection } = {}):
     menuBtn.addEventListener('click', () => { mobileMenu.hidden = !mobileMenu.hidden; });
   }
 
+  const streakEl = h('span', { class: 'stat streak num', title: t('streak') }, `🔥 ${p.streak}`);
+  const xpEl = h('span', { class: 'stat xp num' }, `⭐ ${p.xp}`);
+  const statLink = h('a', {
+    href: '#/review',
+    class: 'stat-group',
+    'data-always-visible': !!opts.showStats,
+    'aria-label': `${p.streak} ${t('streak')}, ${p.xp} XP`,
+    hidden: !(opts.showStats || p.xp > 0),
+  }, streakEl, xpEl);
+
   return h('header', { class: 'topbar' },
     h('a', { href: '#main-content', onclick: (e: Event) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }, class: 'skip-link visually-hidden' }, t('skipToContent')),
     h('div', { class: 'topbar-left' },
@@ -105,11 +115,7 @@ export function header(opts: { showStats?: boolean; active?: NavSection } = {}):
         menuBtn,
         mobileMenu)),
     h('div', { class: 'topbar-right' },
-      opts.showStats || p.xp > 0
-        ? h('a', { href: '#/review', class: 'stat-group', 'aria-label': `${p.streak} ${t('streak')}, ${p.xp} XP` },
-          h('span', { class: 'stat streak num', title: t('streak') }, `🔥 ${p.streak}`),
-          h('span', { class: 'stat xp num' }, `⭐ ${p.xp}`))
-        : null,
+      statLink,
       h('div', { class: 'seg seg-lang', role: 'group', 'aria-label': t('langToggle') },
         toggle('EN', 'English', st.lang === 'en', () => updateSettings({ lang: 'en' })),
         toggle('中文', '中文', st.lang === 'zh', () => updateSettings({ lang: 'zh' }))),
@@ -126,6 +132,28 @@ export function header(opts: { showStats?: boolean; active?: NavSection } = {}):
       }, '⚙️'),
     ),
   );
+}
+
+/** Refresh the current route's navigation without retaining detached headers. */
+export function refreshNavigation(root: HTMLElement): void {
+  const link = root.querySelector<HTMLElement>('.topbar .stat-group');
+  if (link) {
+    const { streak, xp } = progress();
+    link.querySelector('.streak')!.textContent = '🔥 ' + streak;
+    link.querySelector('.xp')!.textContent = '⭐ ' + xp;
+    link.setAttribute('aria-label', streak + ' ' + t('streak') + ', ' + xp + ' XP');
+    link.hidden = !link.hasAttribute('data-always-visible') && !xp;
+  }
+  const due = dueTotalCount();
+  for (const anchor of root.querySelectorAll('.nav-link[href="#/review"], .mobile-tab[href="#/review"]')) {
+    const icon = anchor.querySelector('.mobile-tab-ico');
+    const badge = anchor.querySelector('.nav-badge, .mobile-tab-badge');
+    if (!due) { badge?.remove(); continue; }
+    const count = badge ?? h('span', { class: icon ? 'mobile-tab-badge num' : 'nav-badge num' });
+    count.textContent = icon && due > 99 ? '99+' : String(due);
+    count.setAttribute('aria-label', due + ' ' + t('dueForReview'));
+    if (!badge) (icon ?? anchor).append(count);
+  }
 }
 
 /** Fixed bottom navigation bar on mobile and tablet screens (<= 820px). */

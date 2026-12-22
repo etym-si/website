@@ -9,7 +9,7 @@ import { CATALOG, defaultCollectionId, loadCollection, loadSign, system } from '
 import { chime, hasPronunciations } from '../audio';
 import { studyAudio } from '../study-audio';
 import { buildPinyinOptions } from '../pinyin';
-import { cardOf, progress, recordPractice, recordQuestMilestone, todayReviewedCount } from '../progress';
+import { cardOf, onProgressChange, progress, recordPractice, recordQuestMilestone, todayReviewedCount } from '../progress';
 import { isDue, isWeak, masterySummary, previewIntervalLabel, sortReviewQueue, type ReviewQuality } from '../srs';
 import { buildCharLookup, componentBreakdown, originBadge, theaterHref } from '../ui/etymology';
 import { createWritingPad, type WritingPadHandle } from '../ui/writing-pad';
@@ -69,6 +69,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
   let flashPrompt: FlashPrompt = 'char';
   let writePad: WritingPadHandle | null = null;
   let keyCleanup: (() => void) | null = null;
+  let unsubProgress: (() => void) | null = null;
 
   setPageTitle(t('reviewHeading'));
   const headRow = h('div', { class: 'review-head-row' },
@@ -216,7 +217,6 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     const showSessionComplete = (count: number) => {
       clearInteractive();
       recordQuestMilestone({ lesson: 1 });
-      renderHeaderStats();
       chime('complete');
       stageHost.replaceChildren(
         h('div', { class: 'results' },
@@ -238,7 +238,6 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
       const showCard = async () => {
         clearInteractive();
-        renderHeaderStats();
         if (idx >= queue.length) { showSessionComplete(reviewed); return; }
         const key = queue[idx];
         const sum = coll.signs[key];
@@ -369,7 +368,6 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
       const showQuestion = async () => {
         clearInteractive();
-        renderHeaderStats();
         if (idx >= queue.length) { showSessionComplete(answered); return; }
         const key = queue[idx];
         const sum = coll.signs[key];
@@ -518,7 +516,6 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
       const showNext = async () => {
         clearInteractive();
-        renderHeaderStats();
         if (idx >= queue.length) { showSessionComplete(doneCount); return; }
         const key = queue[idx];
         const sum = coll.signs[key];
@@ -591,7 +588,6 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
       const showRound = () => {
         clearInteractive();
-        renderHeaderStats();
         if (roundIdx >= rounds.length) { showSessionComplete(totalMatched); return; }
         const ticket = revision;
         const keys = rounds[roundIdx];
@@ -617,7 +613,6 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
             combo++;
             if (combo >= 2) { comboPill.hidden = false; comboPill.textContent = `🔥 ${combo}×`; }
             recordPractice(key, missedInRound.has(key) ? 'again' : 'good', { xp: 3, combo });
-            renderHeaderStats();
             totalMatched++;
             matched++;
             countLabel.textContent = `${matched} / ${keys.length} ${t('matchPairsLeft')}`;
@@ -697,13 +692,10 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
       isCurrent: (ticket) => ticket === revision,
       setCleanup: (fn) => { keyCleanup = fn; },
       say,
-      renderHeaderStats,
       showSessionComplete,
-      showEmptyState,
     };
 
     const startSession = (forceAll: boolean) => {
-      renderHeaderStats();
       const q = pickQueue(forceAll);
       if (q.length === 0) { showEmptyState(); return; }
       if (mode === 'flashcards') void runFlashcards(q);
@@ -718,10 +710,12 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     renderHeaderStats();
     renderModeTabs();
     startSession(false);
+    unsubProgress = onProgressChange(() => { if (alive) renderHeaderStats(); });
   }).catch(() => { if (alive) loading.replaceWith(studyError()); });
 
   return () => {
     alive = false;
+    unsubProgress?.();
     clearInteractive();
   };
 }

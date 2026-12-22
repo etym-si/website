@@ -15,6 +15,11 @@ export interface RadicalFamilyDef {
   color: string;
   title: L10n;
   clue: L10n;
+  /** Sign keys whose modern glyph no longer visibly displays the radical (excluded from Stage 2 visual spotting, never used as distractors). */
+  spotExclude?: readonly string[];
+  /** Sign keys whose Simplified (Hans) form dropped or altered the visible radical (e.g. 凉 uses 冫, 爱 drops 心, 电 drops 雨). */
+  spotExcludeHans?: readonly string[];
+  spotExcludeHant?: readonly string[];
 }
 
 export interface RadicalFamily extends RadicalFamilyDef {
@@ -36,31 +41,39 @@ export interface RadicalInferenceQuestion {
 export const RADICAL_FAMILY_DEFS: readonly RadicalFamilyDef[] = [
   {
     id: 'water', glyph: '水', variants: ['水', '氵'], kind: 'semantic', color: '#0284c7',
+    spotExcludeHans: ['han/凉'],
     title: { en: 'Water & Rivers', 'zh-Hans': '水与河流', 'zh-Hant': '水與河流' },
     clue: { en: 'Three drops (氵) or 水 signal liquids, washing, oceans, and flow.', 'zh-Hans': '三点水（氵）或「水」常表示液体、清洗、江海和流动。', 'zh-Hant': '三點水（氵）或「水」常表示液體、清洗、江海與流動。' },
   },
   {
     id: 'wood', glyph: '木', variants: ['木'], kind: 'semantic', color: '#15803d',
+    spotExcludeHans: ['han/乐'],
     title: { en: 'Trees & Wood', 'zh-Hans': '树木与器物', 'zh-Hant': '樹木與器物' },
     clue: { en: '木 points to trees, forests, and wooden furniture like tables and chairs.', 'zh-Hans': '「木」与树木、森林以及桌椅杯床等木制品有关。', 'zh-Hant': '「木」與樹木、森林以及桌椅杯床等木製品有關。' },
   },
   {
     id: 'fire', glyph: '火', variants: ['火', '灬'], kind: 'semantic', color: '#dc2626',
+    spotExclude: ['han/光', 'han/赤'],
     title: { en: 'Fire & Light', 'zh-Hans': '火焰与光明', 'zh-Hant': '火焰與光明' },
     clue: { en: '火 and four sparks (灬) connect to heat, lamps, flames, and brightness.', 'zh-Hans': '「火」与四点底（灬）常表示热、灯火、光亮与燃烧。', 'zh-Hant': '「火」與四點底（灬）常表示熱、燈火、光亮與燃燒。' },
   },
   {
     id: 'heart', glyph: '心', variants: ['心', '忄'], kind: 'semantic', color: '#db2777',
+    spotExcludeHans: ['han/爱'],
     title: { en: 'Heart & Feelings', 'zh-Hans': '心灵与情感', 'zh-Hant': '心靈與情感' },
     clue: { en: '心 and standing heart (忄) mark thoughts, memories, fear, and love.', 'zh-Hans': '「心」与竖心旁（忄）常与思考、想念、情绪和爱有关。', 'zh-Hant': '「心」與豎心旁（忄）常與思考、想念、情緒和愛有關。' },
   },
   {
     id: 'mouth', glyph: '口', variants: ['口'], kind: 'semantic', color: '#d97706',
+    spotExclude: ['han/去', 'han/共'],
+    spotExcludeHant: ['han/听'],
     title: { en: 'Mouth & Voice', 'zh-Hans': '口与声音', 'zh-Hant': '口與聲音' },
     clue: { en: '口 appears in eating, calling, blowing, listening, and spoken particles.', 'zh-Hans': '「口」常出现在吃喝、呼叫、吹奏、声音和语气词中。', 'zh-Hant': '「口」常出現在吃喝、呼叫、吹奏、聲音與語氣詞中。' },
   },
   {
     id: 'person', glyph: '人', variants: ['人', '亻'], kind: 'semantic', color: '#4f46e5',
+    spotExclude: ['han/老', 'han/北', 'han/千', 'han/寒', 'han/年', 'han/重'],
+    spotExcludeHans: ['han/备'],
     title: { en: 'People & Actions', 'zh-Hans': '人与行为', 'zh-Hant': '人與行為' },
     clue: { en: '人 and standing person (亻) link to people, pronouns, resting, and work.', 'zh-Hans': '「人」与单人旁（亻）常表示人称、居住、休息与动作。', 'zh-Hant': '「人」與單人旁（亻）常表示人稱、居住、休息與動作。' },
   },
@@ -71,11 +84,14 @@ export const RADICAL_FAMILY_DEFS: readonly RadicalFamilyDef[] = [
   },
   {
     id: 'sun', glyph: '日', variants: ['日'], kind: 'semantic', color: '#ea580c',
+    spotExclude: ['han/期', 'han/习'],
     title: { en: 'Sun & Time', 'zh-Hans': '太阳与时间', 'zh-Hant': '太陽與時間' },
     clue: { en: '日 signals sunlight, bright skies, seasons, mornings, and evenings.', 'zh-Hans': '「日」多与阳光、晴朗、季节、早晚和时间有关。', 'zh-Hant': '「日」多與陽光、晴朗、季節、早晚與時間有關。' },
   },
   {
     id: 'roof', glyph: '宀', variants: ['宀'], kind: 'semantic', color: '#7c3aed',
+    spotExclude: ['han/向', 'han/最'],
+    spotExcludeHans: ['han/写'],
     title: { en: 'Roof & Home', 'zh-Hans': '屋顶与家园', 'zh-Hant': '屋頂與家園' },
     clue: { en: '宀 pictures a roof over a home — family, peace, guests, and treasures inside.', 'zh-Hans': '宝盖头（宀）像屋顶，常与家、安全、客人、宝物有关。', 'zh-Hant': '寶蓋頭（宀）像屋頂，常與家、安全、客人、寶物有關。' },
   },
@@ -86,11 +102,13 @@ export const RADICAL_FAMILY_DEFS: readonly RadicalFamilyDef[] = [
   },
   {
     id: 'hand', glyph: '手', variants: ['手', '扌'], kind: 'semantic', color: '#2563eb',
+    spotExclude: ['han/看'],
     title: { en: 'Hands & Doing', 'zh-Hans': '手与动作', 'zh-Hant': '手與動作' },
     clue: { en: '手 and side hand (扌) indicate actions done by hand: push, catch, hold, find.', 'zh-Hans': '「手」与提手旁（扌）表示拍打、寻找、接住、推开等手上动作。', 'zh-Hant': '「手」與提手旁（扌）表示拍打、尋找、接住、推開等手上動作。' },
   },
   {
     id: 'eye', glyph: '目', variants: ['目'], kind: 'semantic', color: '#0891b2',
+    spotExcludeHans: ['han/见'],
     title: { en: 'Eyes & Seeing', 'zh-Hans': '眼睛与观察', 'zh-Hant': '眼睛與觀察' },
     clue: { en: '目 pictures an eye — looking, sleeping, straight sight, and eyeballs.', 'zh-Hans': '「目」像一只眼睛，常与看、睡眠、直视和眼睛有关。', 'zh-Hant': '「目」像一隻眼睛，常與看、睡眠、直視和眼睛有關。' },
   },
@@ -101,16 +119,19 @@ export const RADICAL_FAMILY_DEFS: readonly RadicalFamilyDef[] = [
   },
   {
     id: 'earth', glyph: '土', variants: ['土'], kind: 'semantic', color: '#b45309',
+    spotExclude: ['han/对'],
     title: { en: 'Earth & Ground', 'zh-Hans': '土地与大地', 'zh-Hant': '土地與大地' },
     clue: { en: '土 links to ground, sitting on the earth, chunks of soil, and places.', 'zh-Hans': '「土」常表示大地、坐落、土块与地面相关的事物。', 'zh-Hant': '「土」常表示大地、坐落、土塊與地面相關的事物。' },
   },
   {
     id: 'rain', glyph: '雨', variants: ['雨'], kind: 'semantic', color: '#0369a1',
+    spotExcludeHans: ['han/电'],
     title: { en: 'Rain & Weather', 'zh-Hans': '雨水与天气', 'zh-Hant': '雨水與天氣' },
     clue: { en: '雨 sits at the top of sky and weather words like snow, thunder, and lightning.', 'zh-Hans': '雨字头（雨）常在字上方，表示雪、雷、电等天气现象。', 'zh-Hant': '雨字頭（雨）常在字上方，表示雪、雷、電等天氣現象。' },
   },
   {
     id: 'grass', glyph: '艹', variants: ['艹', '艸'], kind: 'semantic', color: '#16a34a',
+    spotExclude: ['han/春'],
     title: { en: 'Grass & Plants', 'zh-Hans': '草木与植物', 'zh-Hant': '草木與植物' },
     clue: { en: '艹 pictures two sprouts — flowers, grass, tea, and leafy plants.', 'zh-Hans': '草字头（艹）像两株嫩芽，常与花草、植物有关。', 'zh-Hant': '草字頭（艹）像兩株嫩芽，常與花草、植物有關。' },
   },
@@ -125,6 +146,12 @@ export const RADICAL_FAMILY_DEFS: readonly RadicalFamilyDef[] = [
     clue: { en: 'Pair 也 with 亻 (he), 女 (she), or 土 (earth) to unlock 3 everyday words at once!', 'zh-Hans': '用「也」搭配 亻（他）、女（她）、土（地），一次记住三个高频字！', 'zh-Hant': '用「也」搭配 亻（他）、女（她）、土（地），一次記住三個高頻字！' },
   },
 ];
+
+/** Some historic components cannot be spotted in the learner's modern glyph. */
+export function visibleMembers(family: RadicalFamilyDef, keys: readonly string[], script: 'Hans' | 'Hant'): string[] {
+  const omitted = script === 'Hans' ? family.spotExcludeHans : family.spotExcludeHant;
+  return keys.filter(key => !family.spotExclude?.includes(key) && !omitted?.includes(key));
+}
 
 function shuffleWith<T>(items: readonly T[], rng: () => number): T[] {
   const a = [...items];
@@ -179,12 +206,14 @@ export function buildRadicalFamilies(
 
 /**
  * Build a targeted 6-tile Component Detective round for one specific RadicalFamily.
- * Guarantees distractors do not contain ANY variant of this radical or equal the radical itself.
+ * Picks visually transparent targets for the active script (`Hans` or `Hant`) and guarantees
+ * distractors never contain ANY variant or etymological member of this radical family.
  */
 export function buildFamilyQuestRound(
   coll: CollectionBundle,
   family: RadicalFamily,
   rng: () => number = Math.random,
+  script: 'Hans' | 'Hant' = 'Hans',
 ): ComponentRound | null {
   const allKeys = coll.units.flatMap((u) => u.signs).filter((k) => !!coll.signs[k]);
   const memberSet = new Set(family.members);
@@ -194,7 +223,7 @@ export function buildFamilyQuestRound(
     for (const ch of Object.values(linked.text)) varSet.add(ch);
   }
 
-  const targets = shuffleWith(family.members, rng).slice(0, Math.min(3, family.members.length));
+  const targets = shuffleWith(visibleMembers(family, family.members, script), rng).slice(0, 3);
   if (targets.length < 2) return null;
 
   const distractors = shuffleWith(

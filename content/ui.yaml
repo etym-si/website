@@ -295,6 +295,10 @@ strings:
     zh-Hans: 点击下方字卡拼出短语，点击已放字卡可退回。
     zh-Hant: 點擊下方字卡拼出短語，點擊已放字卡可退回。
   qSpotComponent: { en: "Tap all characters that contain this building block:", zh-Hans: 找出所有包含这个部件的汉字：, zh-Hant: 找出所有包含這個部件的漢字： }
+  noComponentRounds:
+    en: This course doesn’t have character breakdowns for this activity.
+    zh-Hans: 本课程暂无可用于这项练习的汉字拆解。
+    zh-Hant: 本課程暫無可用於這項練習的漢字拆解。
   modeComponents: { en: Radical Detective, zh-Hans: 部件侦探, zh-Hant: 部件偵探 }
   selectedCount: { en: selected, zh-Hans: 已选, zh-Hant: 已選 }
   buildingBlock: { en: Building block, zh-Hans: 构字部件, zh-Hant: 構字部件 }
@@ -307,7 +311,7 @@ strings:
   streakFreezeSaved: { en: Streak Freeze protected your streak!, zh-Hans: 连胜保护已为你守住连续记录！, zh-Hant: 連勝保護已為你守住連續記錄！ }
   streakFreezeEarned: { en: Earned +1 Streak Freeze!, zh-Hans: 获得 +1 次连胜保护！, zh-Hant: 獲得 +1 次連勝保護！ }
   levelLabel: { en: Level, zh-Hans: 等级, zh-Hant: 等級 }
-  xpToNext: { en: XP to next level, zh-Hans: 距下一级, zh-Hant: 距下一級 }
+  xpToNext: { en: XP to next level, zh-Hans: XP 升级, zh-Hant: XP 升級 }
   rankApprentice: { en: Ink Apprentice, zh-Hans: 执笔学徒, zh-Hant: 執筆學徒 }
   rankExplorer: { en: Glyph Explorer, zh-Hans: 寻字行者, zh-Hant: 尋字行者 }
   rankKeeper: { en: Scroll Keeper, zh-Hans: 典籍守望, zh-Hant: 典籍守望 }
@@ -353,7 +357,7 @@ strings:
     zh-Hant: 先請孩子讀出這個字，再點聽讀音核對
   readAloudCheckSound: { en: Check sound, zh-Hans: 听读音核对, zh-Hant: 聽讀音核對 }
   readAloudFullVoice: { en: Full voice, zh-Hans: 整段朗读, zh-Hant: 整段朗讀 }
-  readAloudSentence: { en: Sentence, zh-Hans: 第几句, zh-Hant: 句子 }
+  readAloudSentence: { en: Sentence, zh-Hans: 句子, zh-Hant: 句子 }
   readAloudFinished: { en: Finished reading the passage!, zh-Hans: 整篇短文读完啦！, zh-Hant: 整篇短文讀完啦！ }
   readAloudFinishBtn: { en: We read it together!, zh-Hans: 我们一起读完啦！, zh-Hant: 我們一起讀完啦！ }
   readAloudCelebrated: { en: Shared reading complete!, zh-Hans: 亲子共读打卡成功！, zh-Hant: 親子共讀打卡成功！ }

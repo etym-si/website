@@ -528,6 +528,36 @@
   padding-block: 10px;
 }
 
+/* ---- Mobile Read-Aloud Toolbar Polish (hide wrapped separators visually while keeping a11y tree) ---- */
+@media (max-width: 600px) {
+  .reader-toolbar {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .reader-tool-sep {
+    opacity: 0;
+    inline-size: 0;
+    block-size: 0;
+    border: 0;
+    margin: 0;
+  }
+}
+
+/* ---- Dark Mode Contrast Lift for Semantic Radical Emblems ---- */
+:root[data-theme="dark"] .radical-emblem,
+:root[data-theme="dark"] .radical-hero-glyph,
+:root[data-theme="dark"] .radical-pill-glyph {
+  color: color-mix(in srgb, var(--u, #0f766e) 62%, #ffffff);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .radical-emblem,
+  :root:not([data-theme="light"]) .radical-hero-glyph,
+  :root:not([data-theme="light"]) .radical-pill-glyph {
+    color: color-mix(in srgb, var(--u, #0f766e) 62%, #ffffff);
+  }
+}
+
 /* ---- Kid Mode Scaling ---- */
 :root[data-learner="kid"] .reader-tool-btn {
   min-inline-size: 42px;

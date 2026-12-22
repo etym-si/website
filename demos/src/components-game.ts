@@ -1,9 +1,11 @@
 // Pure component / radical detective game builder (zero DOM imports).
 // Groups characters by shared semantic/phonetic building blocks so learners discover reusable patterns.
+import { RADICAL_FAMILY_DEFS, visibleMembers } from './radical-families.ts';
 import type { CollectionBundle, L10n, SignSummary } from '../shared/bundle-types.ts';
 
 export interface ComponentRound {
   part: string;
+  variants?: readonly string[];
   partKey?: string;
   partReading?: string;
   partMeaning?: L10n;
@@ -44,7 +46,7 @@ function indexByGlyph(coll: CollectionBundle): Map<string, SignSummary> {
  */
 export function buildComponentRounds(
   coll: CollectionBundle,
-  opts: { preferredKeys?: readonly string[]; maxRounds?: number; boardSize?: number; rng?: () => number } = {},
+  opts: { script?: 'Hans' | 'Hant'; preferredKeys?: readonly string[]; maxRounds?: number; boardSize?: number; rng?: () => number } = {},
 ): ComponentRound[] {
   const rng = opts.rng ?? Math.random;
   const maxRounds = opts.maxRounds ?? 6;
@@ -81,14 +83,17 @@ export function buildComponentRounds(
   const rounds: ComponentRound[] = [];
   for (const cand of candidates) {
     if (rounds.length >= maxRounds) break;
+    const family = RADICAL_FAMILY_DEFS.find(f => f.variants.includes(cand.part));
+    const members = family ? visibleMembers(family, cand.members, opts.script ?? 'Hans') : cand.members;
+    if (members.length < 2) continue;
     const sortedMembers = [
-      ...cand.members.filter((k) => preferred.has(k)),
-      ...shuffleWith(cand.members.filter((k) => !preferred.has(k)), rng),
+      ...members.filter((k) => preferred.has(k)),
+      ...shuffleWith(members.filter((k) => !preferred.has(k)), rng),
     ];
     const targetCount = Math.min(sortedMembers.length, sortedMembers.length >= 3 ? 3 : 2);
     const targets = sortedMembers.slice(0, targetCount);
     const memberSet = new Set(cand.members);
-    const partForms = new Set<string>([cand.part, ...(cand.linked ? Object.values(cand.linked.text) : [])]);
+    const partForms = new Set<string>([...(family?.variants ?? [cand.part]), ...(cand.linked ? Object.values(cand.linked.text) : [])]);
 
     // Distractors must NOT contain this component and must not be the component character itself
     const distractorPool = shuffleWith(
@@ -106,6 +111,7 @@ export function buildComponentRounds(
 
     rounds.push({
       part: cand.part,
+      variants: family?.variants,
       partKey: cand.linked?.key,
       partReading: cand.linked?.reading,
       partMeaning: cand.linked?.meaning,
