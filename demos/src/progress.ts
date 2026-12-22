@@ -2,6 +2,15 @@
 import type { LessonB } from '../shared/bundle-types.ts';
 import { defaultCollectionId, defaultSystemId } from './content';
 import { freshProgress, parseProgress, type ProgressV3 } from './progress-migrate';
+import {
+  advanceStreak,
+  evaluateDailyQuests,
+  MAX_STREAK_FREEZES,
+  normalizeHabitForDay,
+  QUEST_BONUS_XP,
+  type HabitState,
+} from './quests';
+import { settings } from './settings';
 import { freshCard, isDue, scheduleLessonReview, scheduleReview, type CardProgress, type ReviewQuality } from './srs';
 
 export type Progress = ProgressV3;
@@ -40,11 +49,41 @@ function save(): void {
   listeners.forEach((fn) => fn());
 }
 
-function touchToday(learnedDelta = 0, reviewedDelta = 0): void {
+function ensureHabit(today: string): HabitState {
+  state.habit = normalizeHabitForDay(state.habit, today);
+  return state.habit;
+}
+
+function settleDailyQuests(today: string): { questBonusXp: number; freezeEarned: boolean } {
+  const habit = ensureHabit(today);
+  const evald = evaluateDailyQuests(state.daily, habit, settings().dailyGoal, today);
+  if (evald.allDone && !habit.questBonusClaimed) {
+    habit.questBonusClaimed = true;
+    state.xp += QUEST_BONUS_XP;
+    const freezeEarned = habit.freezes < MAX_STREAK_FREEZES;
+    if (freezeEarned) habit.freezes++;
+    return { questBonusXp: QUEST_BONUS_XP, freezeEarned };
+  }
+  return { questBonusXp: 0, freezeEarned: false };
+}
+
+function touchToday(
+  learnedDelta = 0,
+  reviewedDelta = 0,
+  signal: { lesson?: number; traced?: number; combo?: number } = {},
+): { freezeUsed: boolean; freezeEarned: boolean; questBonusXp: number } {
   const today = dayStr(new Date());
-  const yesterday = dayStr(new Date(Date.now() - 86_400_000));
+  const habit = ensureHabit(today);
+  let freezeUsed = false;
+  let freezeEarned = false;
+
   if (state.lastDay !== today) {
-    state.streak = state.lastDay === yesterday ? state.streak + 1 : 1;
+    const res = advanceStreak(state.lastDay, state.streak, habit.freezes, today);
+    state.streak = res.streak;
+    habit.freezes = res.freezes;
+    freezeUsed = res.freezeUsed;
+    freezeEarned = res.freezeEarned;
+    if (freezeUsed) habit.freezeUsedOn = today;
     state.lastDay = today;
   }
   if (state.daily.date !== today) {
@@ -52,6 +91,16 @@ function touchToday(learnedDelta = 0, reviewedDelta = 0): void {
   }
   state.daily.learned += learnedDelta;
   state.daily.reviewed += reviewedDelta;
+  if (signal.lesson) habit.lessonsToday += signal.lesson;
+  if (signal.traced) habit.tracedToday += signal.traced;
+  if (signal.combo && signal.combo > habit.bestComboToday) habit.bestComboToday = signal.combo;
+
+  const bonus = settleDailyQuests(today);
+  return {
+    freezeUsed,
+    freezeEarned: freezeEarned || bonus.freezeEarned,
+    questBonusXp: bonus.questBonusXp,
+  };
 }
 
 export function onProgressChange(fn: () => void): () => void {
@@ -61,6 +110,14 @@ export function onProgressChange(fn: () => void): () => void {
 
 export function progress(): Readonly<Progress> {
   return state;
+}
+
+export function todayKey(): string {
+  return dayStr(new Date());
+}
+
+export function habitState(): Readonly<HabitState> {
+  return normalizeHabitForDay(state.habit, dayStr(new Date()));
 }
 
 export function todayReviewedCount(): number {
@@ -85,10 +142,17 @@ export interface Award {
   stars: number;
   newStickers: string[];
   streak: number;
+  freezeUsed?: boolean;
+  freezeEarned?: boolean;
+  questBonusXp?: number;
 }
 
 /** Record an individual recall/writing exercise outcome for a character (used in lessons, explorer writing, and review studio). */
-export function recordPractice(signKey: string, quality: ReviewQuality, opts: { xp?: number; nowMs?: number } = {}): CardProgress {
+export function recordPractice(
+  signKey: string,
+  quality: ReviewQuality,
+  opts: { xp?: number; nowMs?: number; traced?: boolean; combo?: number } = {},
+): CardProgress {
   const now = opts.nowMs ?? Date.now();
   const isNew = !state.cards[signKey];
   const next = scheduleReview(state.cards[signKey], quality, now);
@@ -96,9 +160,15 @@ export function recordPractice(signKey: string, quality: ReviewQuality, opts: { 
   if (!state.stickers.includes(signKey)) state.stickers.push(signKey);
   const xpGain = opts.xp ?? (quality === 'again' ? 1 : quality === 'hard' ? 2 : 3);
   state.xp += xpGain;
-  touchToday(isNew ? 1 : 0, 1);
+  touchToday(isNew ? 1 : 0, 1, { traced: opts.traced ? 1 : 0, combo: opts.combo });
   save();
   return next;
+}
+
+/** Record a finished review session or standalone writing/combo quest milestone. */
+export function recordQuestMilestone(signal: { lesson?: number; traced?: number; combo?: number }): void {
+  touchToday(0, 0, signal);
+  save();
 }
 
 /** Add a character directly to the learner's study/review deck (e.g. from Character Explorer). */
@@ -126,7 +196,12 @@ export function saveCheckpoint(checkpoint?: Progress['checkpoint']): void {
   save();
 }
 
-export function completeLesson(lesson: LessonB, mistakes: number, signMistakes: Record<string, number> = {}): Award {
+export function completeLesson(
+  lesson: LessonB,
+  mistakes: number,
+  signMistakes: Record<string, number> = {},
+  extras: { traced?: number; bestCombo?: number } = {},
+): Award {
   const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
   const xp = lesson.kind === 'story' ? 15 : 12 + (stars === 3 ? 6 : 0);
   const now = Date.now();
@@ -147,9 +222,21 @@ export function completeLesson(lesson: LessonB, mistakes: number, signMistakes: 
     }
   }
 
-  touchToday(newStickers.length, lesson.kind === 'story' ? 1 : lesson.signs.length);
+  const habitOut = touchToday(newStickers.length, lesson.kind === 'story' ? 1 : lesson.signs.length, {
+    lesson: 1,
+    traced: extras.traced,
+    combo: extras.bestCombo,
+  });
   save();
-  return { xp, stars, newStickers, streak: state.streak };
+  return {
+    xp: xp + habitOut.questBonusXp,
+    stars,
+    newStickers,
+    streak: state.streak,
+    freezeUsed: habitOut.freezeUsed,
+    freezeEarned: habitOut.freezeEarned,
+    questBonusXp: habitOut.questBonusXp,
+  };
 }
 
 /** Every lesson in a playable unit is open so learners can jump to any theme without artificial locks. */

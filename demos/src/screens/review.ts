@@ -9,7 +9,7 @@ import { CATALOG, defaultCollectionId, loadCollection, loadSign, system } from '
 import { chime, hasPronunciations } from '../audio';
 import { studyAudio } from '../study-audio';
 import { buildPinyinOptions } from '../pinyin';
-import { cardOf, progress, recordPractice, todayReviewedCount } from '../progress';
+import { cardOf, progress, recordPractice, recordQuestMilestone, todayReviewedCount } from '../progress';
 import { isDue, isWeak, masterySummary, previewIntervalLabel, sortReviewQueue, type ReviewQuality } from '../srs';
 import { buildCharLookup, componentBreakdown, originBadge, theaterHref } from '../ui/etymology';
 import { createWritingPad, type WritingPadHandle } from '../ui/writing-pad';
@@ -19,6 +19,7 @@ import { exampleLine, toneNote, transcript, dateLabel, loadingStudy, studyError 
 import { chooseByNumber, pinyinForm } from '../ui/recall';
 import { distinctChoices } from '../lesson-plan';
 import { reviewModes, type ReviewMode } from '../route';
+import { runComponentSession, runPhraseSession, runToneSession, type ReviewGameDeps } from './review-games';
 import type { CollectionBundle } from '../../shared/bundle-types.ts';
 
 type FlashPrompt = 'char' | 'meaning' | 'audio';
@@ -146,6 +147,9 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
       { id: 'flashcards', icon: '🃏', label: t('modeFlashcards') },
       { id: 'quiz', icon: '⚡', label: t('modeQuiz') },
       ...(coll.system === 'han' ? [
+        { id: 'tones' as const, icon: '🎵', label: t('modeTones') },
+        { id: 'phrases' as const, icon: '🧩', label: t('modePhrases') },
+        { id: 'components' as const, icon: '🔍', label: t('modeComponents') },
         { id: 'reading' as const, icon: '文', label: t('practiceReading') },
         { id: 'pinyin' as const, icon: 'ā', label: t('practiceTones') },
       ] : []),
@@ -211,6 +215,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
     const showSessionComplete = (count: number) => {
       clearInteractive();
+      recordQuestMilestone({ lesson: 1 });
       renderHeaderStats();
       chime('complete');
       stageHost.replaceChildren(
@@ -536,7 +541,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
           initialRecall: false,
           allowSkip: true,
           onComplete: (mistakes) => {
-            recordPractice(key, mistakes === 0 ? 'good' : 'again');
+            recordPractice(key, mistakes === 0 ? 'good' : 'again', { traced: true });
             doneCount++;
             void say(key);
             nextBtn.hidden = false;
@@ -611,7 +616,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
             chime('pop');
             combo++;
             if (combo >= 2) { comboPill.hidden = false; comboPill.textContent = `🔥 ${combo}×`; }
-            recordPractice(key, missedInRound.has(key) ? 'again' : 'good', { xp: 3 });
+            recordPractice(key, missedInRound.has(key) ? 'again' : 'good', { xp: 3, combo });
             renderHeaderStats();
             totalMatched++;
             matched++;
@@ -683,6 +688,20 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
       showRound();
     }
 
+    const gameDeps: ReviewGameDeps = {
+      coll,
+      allKeys,
+      stageHost,
+      isAlive: () => alive,
+      nextTicket: () => { clearInteractive(); return revision; },
+      isCurrent: (ticket) => ticket === revision,
+      setCleanup: (fn) => { keyCleanup = fn; },
+      say,
+      renderHeaderStats,
+      showSessionComplete,
+      showEmptyState,
+    };
+
     const startSession = (forceAll: boolean) => {
       renderHeaderStats();
       const q = pickQueue(forceAll);
@@ -690,6 +709,9 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
       if (mode === 'flashcards') void runFlashcards(q);
       else if (mode === 'match') runMatchGame(q);
       else if (mode === 'writing') void runWriting(q);
+      else if (mode === 'tones') void runToneSession(q, gameDeps);
+      else if (mode === 'phrases') void runPhraseSession(q, gameDeps);
+      else if (mode === 'components') runComponentSession(q, gameDeps);
       else void runQuiz(q);
     };
 

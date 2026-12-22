@@ -6,10 +6,13 @@ import { h } from '../dom';
 import { signText, t, tx } from '../i18n';
 import { header, mascot, mobileTabBar, setPageTitle, siteFooter } from '../ui/common';
 import { openUnitGuidebook } from '../ui/guidebook';
+import { dailyQuestsCard, progressRing } from '../ui/daily-quests';
+import { openUnitMiniReader } from '../ui/mini-reader';
+import { openPlacementDialog } from '../ui/placement-dialog';
 import { CATALOG, defaultCollectionId, loadCollection } from '../content';
 import { isUnlocked, progress, todayReviewedCount } from '../progress';
-import { masterySummary } from '../srs';
-import { settings } from '../settings';
+import { isDue, masterySummary } from '../srs';
+import { settings, updateSettings, type LearnerMode } from '../settings';
 import { matchesSignQuery } from '../pinyin';
 import type { CollectionBundle, LessonB } from '../../shared/bundle-types.ts';
 
@@ -52,17 +55,18 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
     if (!alive) return;
     setPageTitle(`${tx(coll.title)} · ${t('navLearn')}`);
     const p = progress();
+    const st = settings();
     const allSignKeys = coll.units.flatMap((u) => u.signs).filter((k) => !!coll.signs[k]);
     const stats = masterySummary(p.cards, allSignKeys);
     const due = stats.due;
-    const goal = settings().dailyGoal;
+    const goal = st.dailyGoal;
     const todayDone = todayReviewedCount();
     const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
 
     const firstOpen = nextStudy(coll);
     const continueHref = firstOpen ? `#/lesson/${coll.id}/${firstOpen.id.slice(coll.id.length + 1)}` : `#/review/${coll.id}`;
 
-    // Sidebar with Daily Goal, Due Reviews, and Gugu
+    // Sidebar with Daily Goal, Daily Quests + Streak Freeze, and Gugu
     side.replaceChildren(
       h('div', { class: 'path-side-card' },
         h('h2', {}, `🎯 ${t('dailyGoal')}`),
@@ -73,7 +77,8 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
         due > 0
           ? h('a', { href: `#/review/${coll.id}`, class: 'btn btn-primary small' }, `🧠 ${t('reviewNow')} (${due})`)
           : h('a', { href: `#/review/${coll.id}`, class: 'btn btn-secondary small' }, `🧠 ${t('navReview')}`)),
-      mascot(104),
+      dailyQuestsCard(),
+      mascot(96),
       h('p', { class: 'bubble' }, t('mascotHello')),
     );
 
@@ -100,13 +105,21 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
       const unitEls = filteredUnits.map((u) => {
         const unitLessons = coll.lessons.filter((l) => l.unit === u.n);
         const doneCount = unitLessons.filter((l) => !!p.done[l.id]).length;
+        const unitPct = Math.round((doneCount / Math.max(1, unitLessons.length)) * 100);
         const banner = h('div', { class: 'unit-banner', style: { '--u': u.color } },
           h('div', {},
             h('div', { class: 'unit-n' }, `${t('unit')} ${u.n}`),
             h('div', { class: 'unit-title' }, tx(u.title)),
             h('div', { class: 'unit-chars', lang: 'zh' }, glyphs(coll, u.signs, ' '))),
           h('div', { class: 'unit-actions' },
-            h('span', { class: 'unit-prog-pill num' }, `${doneCount}/${unitLessons.length}`),
+            progressRing(unitPct, `${t('unit')} ${u.n} ${doneCount}/${unitLessons.length}`, `${doneCount}/${unitLessons.length}`, 44),
+            u.passage
+              ? h('button', {
+                type: 'button',
+                class: 'unit-reader-btn',
+                onclick: () => openUnitMiniReader(coll, u),
+              }, `📚 ${t('unitReader')}`)
+              : null,
             h('button', {
               type: 'button',
               class: 'guidebook-btn',
@@ -117,22 +130,25 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
           const unlocked = isUnlocked(l, coll.lessons);
           const stars = p.done[l.id] ?? 0;
           const isCurrent = l === firstOpen;
+          const needsReview = stars > 0 && (l.kind === 'learn' || l.kind === 'review') &&
+            l.signs.some((k) => isDue(p.cards[k]));
           const { icon, text } = nodeLabel(coll, l);
-          const state = stars ? 'done' : isCurrent ? 'current' : unlocked ? 'open' : 'locked';
+          const state = needsReview ? 'done needs-review' : stars ? 'done' : isCurrent ? 'current' : unlocked ? 'open' : 'locked';
           const offset = [0, 62, 88, 62, 0][i % 5];
           const btn = h('button', {
             type: 'button',
             class: `node node-${l.kind} ${state}`,
-            'aria-label': `${t('unit')} ${u.n} ${text || icon} ${state}`,
+            'aria-label': `${t('unit')} ${u.n} ${text || icon} ${needsReview ? t('needsReview') : state}`,
             disabled: !unlocked,
             onclick: () => { location.hash = `#/lesson/${coll.id}/${l.id.slice(coll.id.length + 1)}`; },
           },
             h('span', { class: 'node-icon', lang: 'zh' }, icon),
+            needsReview ? h('span', { class: 'node-review-badge', 'aria-hidden': 'true' }, '↻') : null,
             stars ? h('span', { class: 'node-stars', 'aria-label': `${stars}/3` }, '★'.repeat(stars) + '☆'.repeat(3 - stars)) : null);
           return h('div', { class: 'node-wrap', style: { '--x': `${offset}px` } },
             isCurrent ? h('div', { class: 'start-bubble' }, t('start')) : null,
             btn,
-            text ? h('div', { class: 'node-text' }, text) : null);
+            text ? h('div', { class: 'node-text' }, text) : needsReview ? h('div', { class: 'node-text' }, t('needsReview')) : null);
         });
         return h('section', { class: 'unit', style: { '--u': u.color } }, banner, h('div', { class: 'nodes' }, ...nodes));
       });
@@ -145,6 +161,25 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
     filterInput.addEventListener('input', () => renderUnits(filterInput.value));
 
     const pctLearned = Math.round((stats.learned / Math.max(1, stats.total)) * 100);
+    const modeRow = h('div', { class: 'learner-mode-bar', style: { marginTop: '0' } },
+      h('div', { class: 'seg', role: 'group', 'aria-label': t('learnerModeLabel') },
+        ...(['standard', 'kid'] as LearnerMode[]).map((mode) =>
+          h('button', {
+            type: 'button',
+            class: `chip ${st.learnerMode === mode ? 'on' : ''}`,
+            'aria-pressed': String(st.learnerMode === mode),
+            onclick: () => updateSettings({ learnerMode: mode }),
+          }, mode === 'kid' ? `🧒 ${t('modeKid')}` : t('modeStandard')))),
+      h('button', {
+        type: 'button',
+        class: 'btn btn-ghost small',
+        onclick: () => openPlacementDialog(),
+      }, `🧭 ${t('quickCheck')}`),
+      coll.system === 'han'
+        ? h('a', { href: `#/review/${coll.id}?mode=components`, class: 'btn btn-ghost small' }, `🔍 ${t('modeComponents')}`)
+        : null,
+    );
+
     const overview = h('section', { class: 'path-overview' },
       h('div', { class: 'path-overview-row' },
         h('div', {},
@@ -157,6 +192,7 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
             ` ${t('masteredCount')}`)),
         h('a', { href: continueHref, class: 'btn btn-primary small' }, `▶ ${firstOpen && p.checkpoint?.lesson === firstOpen.id ? t('resumeLesson') : stats.learned > 0 ? t('continueLearning') : t('startLearning')}`)),
       h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${pctLearned}%` } })),
+      modeRow,
       firstOpen?.kind === 'learn' ? h('p', { class: 'study-note' }, h('strong', { lang: 'zh' }, glyphs(coll, firstOpen.signs, ' · ')), ' — ', t('recallGoal')) : null,
       coll.units.length > 6 ? filterInput : null,
     );

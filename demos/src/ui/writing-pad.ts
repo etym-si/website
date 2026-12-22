@@ -4,7 +4,7 @@ import HanziWriter from 'hanzi-writer';
 import { h } from '../dom';
 import { t } from '../i18n';
 import { chime } from '../audio';
-import { isDarkEffective } from '../settings';
+import { isDarkEffective, settings } from '../settings';
 import type { StrokesB } from '../../shared/bundle-types.ts';
 
 export interface WritingPadOptions {
@@ -38,6 +38,7 @@ export function createWritingPad(opts: WritingPadOptions): WritingPadHandle {
   const feedback = h('div', { class: 'trace-feedback', 'aria-live': 'polite' });
 
   const dark = isDarkEffective();
+  const kidMode = settings().learnerMode === 'kid';
   const writer = HanziWriter.create(target, opts.char, {
     width: size,
     height: size,
@@ -49,11 +50,11 @@ export function createWritingPad(opts: WritingPadOptions): WritingPadHandle {
     outlineColor: dark ? '#4b433b' : '#e0d3b8',
     drawingColor: '#e8453c',
     highlightColor: '#3b95d6',
-    drawingWidth: 24,
-    showHintAfterMisses: recall ? 3 : 2,
+    drawingWidth: kidMode ? 28 : 24,
+    showHintAfterMisses: kidMode ? (recall ? 2 : 1) : (recall ? 3 : 2),
     highlightOnComplete: true,
-    strokeAnimationSpeed: 1.15,
-    delayBetweenStrokes: 140,
+    strokeAnimationSpeed: kidMode ? 0.9 : 1.15,
+    delayBetweenStrokes: kidMode ? 220 : 140,
     charDataLoader: (_c: string, onLoad: (d: { strokes: string[]; medians: number[][][] }) => void) => onLoad(opts.strokes),
   });
 

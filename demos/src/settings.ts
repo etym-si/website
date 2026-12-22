@@ -4,6 +4,7 @@ export type Lang = 'en' | 'zh';
 export type Script = 'simp' | 'trad';
 export type TtsMode = 'pack' | 'live' | 'kokoro';
 export type Theme = 'system' | 'light' | 'dark';
+export type LearnerMode = 'standard' | 'kid';
 
 export interface Settings {
   lang: Lang;
@@ -15,6 +16,7 @@ export interface Settings {
   ttsMode: TtsMode;
   theme: Theme;
   dailyGoal: number;
+  learnerMode: LearnerMode;
 }
 
 const KEY = 'etymsi.settings.v1';
@@ -31,6 +33,7 @@ const DEFAULTS: Settings = {
   ttsMode: 'pack',
   theme: 'system',
   dailyGoal: 10,
+  learnerMode: 'standard',
 };
 
 function load(): Settings {
@@ -48,6 +51,7 @@ function load(): Settings {
           : 'pack';
     const theme: Theme = o.theme === 'light' || o.theme === 'dark' || o.theme === 'system' ? o.theme : 'system';
     const dailyGoal = typeof o.dailyGoal === 'number' && VALID_GOALS.has(o.dailyGoal) ? o.dailyGoal : DEFAULTS.dailyGoal;
+    const learnerMode: LearnerMode = o.learnerMode === 'kid' ? 'kid' : 'standard';
     return {
       lang: o.lang === 'zh' ? 'zh' : 'en',
       script: o.script === 'trad' ? 'trad' : 'simp',
@@ -58,6 +62,7 @@ function load(): Settings {
       ttsMode,
       theme,
       dailyGoal,
+      learnerMode,
     };
   } catch {
     return { ...DEFAULTS }; // corrupted/blocked storage: fall back safely
@@ -80,6 +85,7 @@ export function isDarkEffective(): boolean {
 function applyDocumentAttrs(s: Settings): void {
   const root = document.documentElement;
   root.lang = s.lang === 'en' ? 'en' : s.script === 'trad' ? 'zh-Hant' : 'zh-Hans';
+  root.dataset.learner = s.learnerMode;
   if (s.theme === 'system') {
     delete root.dataset.theme;
   } else {

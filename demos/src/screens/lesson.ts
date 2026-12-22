@@ -2,7 +2,7 @@
 // components, listening with slow replay, matching pairs, timeline ordering, stroke tracing),
 // rich comparative feedback, combo streaks, missed-item retry loop, and SRS mastery updates.
 import { h, s } from '../dom';
-import { signText, t, tx } from '../i18n';
+import { signText, t, textScript, tx } from '../i18n';
 import { settings } from '../settings';
 import { button, confetti, mascot, setPageTitle, speakerButton, timeline } from '../ui/common';
 import { lessonSession } from '../checkpoint';
@@ -10,6 +10,7 @@ import { saveCheckpoint, completeLesson, isUnlocked, progress, todayReviewedCoun
 import { staticGlyph } from '../glyphs';
 import { buildPicture } from '../picture';
 import { buildPinyinOptions } from '../pinyin';
+import { buildPhrasePuzzle } from '../phrase-builder';
 import { Stage } from '../engine/stage';
 import { Player } from '../engine/player';
 import { chime, hasPronunciations } from '../audio';
@@ -18,12 +19,14 @@ import { storyPlayer } from './story';
 import { artifactCard, artifactList, cardItems } from '../ui/artifact';
 import { buildCharLookup, componentBreakdown, originBadge } from '../ui/etymology';
 import { createWritingPad } from '../ui/writing-pad';
+import { renderPhraseBuilder } from '../ui/phrase-builder';
+import { renderToneExercise } from '../ui/tone-contour';
 import { loadCollection, loadSign, loadStory, stageMeta, system } from '../content';
 import { firstGlyph, signGlyph, signSource } from '../play-source';
 import type { CollectionBundle, GlyphData, LessonB, SignBundle, SignSummary, SystemB, UnitB } from '../../shared/bundle-types.ts';
 
 import { distinctChoices, lessonPlan, type Exercise as Ex } from '../lesson-plan';
-import { exampleLine, loadingStudy, readingCheck, recap, studyError, toneGuide, toneNote, transcript } from '../ui/study';
+import { exampleLine, loadingStudy, readingCheck, recap, studyError, toneGuide, toneNote, toneNoteEl, transcript } from '../ui/study';
 import { nextStudy } from '../study-path';
 import { chooseByNumber, pinyinForm } from '../ui/recall';
 
@@ -234,6 +237,33 @@ function renderExercise(ex: Ex, host: HTMLElement, api: ExApi, ctx: Ctx): () => 
       );
       return () => {};
     }
+    case 'tonePick': {
+      const targetReading = reading(ctx, key);
+      if (!targetReading) return renderExercise({ ...ex, kind: 'charToMeaning' }, host, api, ctx);
+      const toneUi = renderToneExercise({
+        char: disp(ctx, key),
+        reading: targetReading,
+        meaning: meaning(ctx, key),
+        playNormal: () => void ctx.audio.say(key, false),
+        playSlow: () => void ctx.audio.say(key, true),
+        onAnswer: (correct, pickedLabel) => api.done({ correct, targetKey: key, pickedLabel }),
+      });
+      host.append(promptEl(t('qTonePick')), toneUi.el);
+      return toneUi.cleanup;
+    }
+    case 'phraseBuild': {
+      const b = ctx.bundles.get(key);
+      const distractors = signPoolFor(ctx, key, 8).map((k) => ({ char: disp(ctx, k), pinyin: reading(ctx, k) }));
+      const puzzle = buildPhrasePuzzle(key, disp(ctx, key), b?.example, textScript(), distractors);
+      if (!puzzle) return renderExercise({ ...ex, kind: 'reading' }, host, api, ctx);
+      const widget = renderPhraseBuilder({
+        puzzle,
+        initialShowPinyin: settings().learnerMode === 'kid',
+        onComplete: (correct, attempt) => api.done({ correct, targetKey: key, pickedLabel: attempt }),
+      });
+      host.append(promptEl(t('qBuildPhrase')), widget.el);
+      return widget.cleanup;
+    }
     case 'listen': {
       const playNormal = () => void ctx.audio.say(key, false);
       const playSlow = () => void ctx.audio.say(key, true);
@@ -277,7 +307,7 @@ function meet(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void 
           h('span', { class: 'meet-meaning' }, tx(b.meaning)),
           originBadge(b.origin?.type)))),
     h('div', { class: 'meet-info' },
-      b.example ? h('p', { class: 'tone-note' }, toneNote(b.reading)) : null,
+      b.example ? toneNoteEl(b.reading) : null,
       breakdown,
       h('p', { class: 'meet-fact' }, tx(b.fact)),
       exampleLine(b, false, true), b.example ? h('p', { class: 'study-note' }, t('readAloud')) : null));
@@ -532,7 +562,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
   window.addEventListener('keydown', onKey);
   const cleanupAll = () => { ctx.audio.stop(); exCleanup?.(); window.removeEventListener('keydown', onKey); };
 
-  const plan = lessonPlan(lesson, ctx.bundles, settings().sound && hasPronunciations(coll.audio), (k) => orderStagesCount(ctx, k) >= 3, unit.passage?.answer);
+  const plan = lessonPlan(lesson, ctx.bundles, settings().sound && hasPronunciations(coll.audio), (k) => orderStagesCount(ctx, k) >= 3, unit.passage?.answer, { kidMode: settings().learnerMode === 'kid' });
   const { queue, resume, misses: signMistakes, checkpoint } = lessonSession(lesson.id, plan, progress().checkpoint);
   if (resume) stepCounter.before(button(t('restartLesson'), () => {
     saveCheckpoint();
@@ -560,6 +590,8 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
       h('div', { class: 'award-row' },
         h('div', { class: 'award xp num' }, `+${award.xp} XP`),
         h('div', { class: 'award streak num' }, `🔥 ${award.streak} ${t('streak')}`)),
+      award.freezeUsed ? h('p', { class: 'freeze-notice' }, `❄️ ${t('streakFreezeSaved')}`) : null,
+      award.freezeEarned ? h('p', { class: 'quests-done-note' }, `❄️ ${t('streakFreezeEarned')}`) : null,
       h('div', { class: 'today-card', style: { width: '100%' } },
         h('div', { class: 'today-top' },
           h('span', { class: 'today-title' }, t('dailyGoal')),
@@ -597,6 +629,8 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
   let correctCount = total - queue.length;
   let mistakes = Object.values(signMistakes).reduce((a, b) => a + b, 0);
   let combo = 0;
+  let bestCombo = 0;
+  let tracedCount = 0;
 
   function updateProgress() {
     const pct = Math.min(100, Math.round((correctCount / Math.max(1, total)) * 100));
@@ -619,7 +653,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
     footer.replaceChildren();
     body.replaceChildren();
     const ex = queue.shift();
-    if (!ex) { results(completeLesson(lesson, mistakes, signMistakes)); return; }
+    if (!ex) { results(completeLesson(lesson, mistakes, signMistakes, { traced: tracedCount, bestCombo })); return; }
     currentTargetKey = ex.chars[0] ?? '';
     updateProgress();
 
@@ -637,7 +671,12 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
         }
         if (res.correct) {
           correctCount++;
-          if (!res.skipped) { combo++; chime('correct'); }
+          if (!res.skipped) {
+            combo++;
+            if (combo > bestCombo) bestCombo = combo;
+            if (ex.kind === 'trace') tracedCount++;
+            chime('correct');
+          }
         } else {
           mistakes++;
           combo = 0;
@@ -652,7 +691,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
         const targetReading = reading(ctx, res.targetKey);
         const targetMeaning = meaning(ctx, res.targetKey);
         const targetBundle = ctx.bundles.get(res.targetKey);
-        const factSnippet = ex.kind === 'charToPinyin' && targetBundle?.example ? toneNote(targetReading) : targetBundle ? tx(targetBundle.fact) : '';
+        const factSnippet = (ex.kind === 'charToPinyin' || ex.kind === 'tonePick') && targetBundle?.example ? toneNote(targetReading) : targetBundle ? tx(targetBundle.fact) : '';
         const compareLine = !res.correct && res.pickedLabel ? `${t('youPicked')} ${res.pickedLabel}` : !res.correct && res.pickedKey && res.pickedKey !== res.targetKey
           ? `${t('youPicked')} ${disp(ctx, res.pickedKey)} (${reading(ctx, res.pickedKey)} · ${meaning(ctx, res.pickedKey)})`
           : '';
@@ -671,7 +710,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
                 h('span', { lang: 'zh' }, targetChar),
                 h('span', {}, `${targetReading} · ${targetMeaning}`)),
               ex.kind === 'passage' ? h('p', { lang: 'en', class: 'fb-detail' }, unit.passage!.en) :
-              ex.kind === 'reading' && targetBundle ? exampleLine(targetBundle) :
+              (ex.kind === 'reading' || ex.kind === 'phraseBuild') && targetBundle ? exampleLine(targetBundle) :
               factSnippet ? h('div', { class: 'fb-detail' }, factSnippet) : null,
               compareLine
                 ? h('div', { class: 'fb-compare' }, compareLine)

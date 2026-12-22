@@ -11,9 +11,11 @@ import { CATALOG, defaultCollectionId, loadCollection, loadSign, system } from '
 import { glyphFromData, showInstant } from '../glyphs';
 import { firstGlyph, signSource } from '../play-source';
 import { dueTotalCount, progress, todayReviewedCount } from '../progress';
-import { settings } from '../settings';
+import { settings, updateSettings, type LearnerMode } from '../settings';
 import { matchesSignQuery } from '../pinyin';
 import { theaterHref } from '../ui/etymology';
+import { dailyQuestsCard } from '../ui/daily-quests';
+import { openPlacementDialog } from '../ui/placement-dialog';
 import type { CollectionBundle, SignSummary } from '../../shared/bundle-types.ts';
 
 function card(href: string, icon: string, title: string, desc: string, cls: string): HTMLElement {
@@ -34,8 +36,9 @@ export function renderHome(root: HTMLElement): () => void {
   const first500 = CATALOG.collections.find((c) => c.id === 'first-500');
   const mainCollId = first500 ? first500.id : defaultCollectionId();
   const p = progress();
+  const st = settings();
   const due = dueTotalCount();
-  const goal = settings().dailyGoal;
+  const goal = st.dailyGoal;
   const todayDone = todayReviewedCount();
   const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
   const hasStarted = p.stickers.length > 0 || Object.keys(p.done).length > 0;
@@ -67,6 +70,24 @@ export function renderHome(root: HTMLElement): () => void {
       if (!due) actions[1].replaceWith(h('a', { href: '#/review', class: 'btn btn-secondary' }, t('navReview')));
     }
   }).catch(() => { lessonLink.textContent = t('courseMap'); });
+
+  const modeSeg = h('div', { class: 'seg', role: 'group', 'aria-label': t('learnerModeLabel') },
+    ...(['standard', 'kid'] as LearnerMode[]).map((mode) =>
+      h('button', {
+        type: 'button',
+        class: `chip ${st.learnerMode === mode ? 'on' : ''}`,
+        'aria-pressed': String(st.learnerMode === mode),
+        onclick: () => updateSettings({ learnerMode: mode }),
+      }, mode === 'kid' ? `🧒 ${t('modeKid')}` : t('modeStandard'))),
+  );
+  const modeBar = h('div', { class: 'learner-mode-bar' },
+    modeSeg,
+    h('button', {
+      type: 'button',
+      class: 'btn btn-ghost small',
+      onclick: () => openPlacementDialog(),
+    }, `🧭 ${t('quickCheck')}`),
+  );
 
   // Quick search across all characters
   const searchInput = h('input', {
@@ -104,7 +125,10 @@ export function renderHome(root: HTMLElement): () => void {
           h('h1', {}, t('tagline')),
           h('p', { class: 'hero-sub' }, t('heroSubtitle')),
           todayCard,
-          h('div', { class: 'hero-cta-row' }, ...actions)),
+          h('div', { class: 'hero-cta-row' }, ...actions),
+          modeBar,
+          st.learnerMode === 'kid' ? h('p', { class: 'learner-mode-hint' }, t('kidModeHint')) : null,
+          hasStarted ? dailyQuestsCard(true) : null),
         h('div', { class: 'sample' }, stageBox, sampleLine)),
       searchWrap,
       h('h2', { class: 'study-title' }, t('studyTools')),

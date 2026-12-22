@@ -1,7 +1,7 @@
 // Hash routes. Params come from the URL: segments are decoded defensively and pattern-checked here; screens
 // then validate them against the loaded catalog/collection. Legacy links (#/theater/马, #/story/3,
 // #/lesson/u1-l1) resolve against the default system and collection.
-export const reviewModes = ['flashcards', 'quiz', 'reading', 'pinyin', 'match', 'writing', 'weak'] as const;
+export const reviewModes = ['flashcards', 'quiz', 'tones', 'phrases', 'components', 'reading', 'pinyin', 'match', 'writing', 'weak'] as const;
 export type ReviewMode = typeof reviewModes[number];
 
 export type Route =

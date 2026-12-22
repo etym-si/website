@@ -4,11 +4,20 @@ import { h } from '../dom';
 import { locale, signText, t, textScript, tx } from '../i18n';
 import { parsePinyinTone } from '../pinyin';
 import { progress } from '../progress';
+import { toneContourSvg } from './tone-contour';
 
 export function toneNote(reading: string): string {
   const { tone, base } = parsePinyinTone(reading);
   const label = (['toneOne', 'toneTwo', 'toneThree', 'toneFour', 'toneFive'] as const)[tone - 1];
   return `${t(label)} (${base}${tone})`;
+}
+
+/** Tone note paired with its visual pitch-contour SVG curve. */
+export function toneNoteEl(reading: string): HTMLElement {
+  const { tone } = parsePinyinTone(reading);
+  return h('p', { class: 'tone-note tone-inline-row' },
+    toneContourSvg(tone, { width: 42, height: 24 }),
+    h('span', {}, toneNote(reading)));
 }
 
 /** Keep a syllable with its character under zoom. The missing glyph is never exposed in the cloze. */
@@ -61,8 +70,11 @@ export function studyError(): HTMLElement {
 export function toneGuide(): HTMLElement {
   return h('details', { class: 'tone-guide' }, h('summary', {}, t('studyWithPinyin')),
     h('p', { class: 'tone-note' }, t('pinyinKey'), ' ', t('rememberTone')),
-    h('ul', {}, ...['mā', 'má', 'mǎ', 'mà', 'ma'].map((syllable) =>
-      h('li', {}, h('strong', { lang: 'zh-Latn' }, syllable), toneNote(syllable)))));
+    h('ul', {}, ...(['mā', 'má', 'mǎ', 'mà', 'ma'] as const).map((syllable, idx) =>
+      h('li', {},
+        toneContourSvg((idx + 1) as 1 | 2 | 3 | 4 | 5, { width: 42, height: 24 }),
+        h('strong', { lang: 'zh-Latn' }, syllable),
+        toneNote(syllable)))));
 }
 
 export function readingCheck(passage: Passage): HTMLElement {
