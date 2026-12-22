@@ -10,6 +10,7 @@ import {
   QUEST_BONUS_XP,
   type HabitState,
 } from './quests';
+import { treasureHunt } from './treasures';
 import { settings } from './settings';
 import { freshCard, isDue, scheduleLessonReview, scheduleReview, type CardProgress, type ReviewQuality } from './srs';
 
@@ -216,6 +217,18 @@ export function completeSharedReading(): { xp: number; streak: number; questBonu
   return { xp: xpGain + habitOut.questBonusXp, streak: state.streak, questBonusXp: habitOut.questBonusXp };
 }
 
+/** Picture hunts give one daily award. Replays never alter the spaced review schedule. */
+export function finishHunt(date: string): number {
+  const { prize, completed } = treasureHunt(date, state.album);
+  if (completed || date !== todayKey()) return 0;
+  state.album = { earned: [...new Set([...(state.album?.earned ?? []), prize])], lastHunt: date };
+  const xp = 6;
+  state.xp += xp;
+  const bonus = touchToday(0, 3, { lesson: 1 });
+  save();
+  return xp + bonus.questBonusXp;
+}
+
 /** Add a character directly to the learner's study/review deck (e.g. from Character Explorer). */
 export function addToDeck(signKey: string, nowMs = Date.now()): boolean {
   if (state.cards[signKey]) return false;
@@ -235,9 +248,16 @@ export function removeFromDeck(signKey: string): boolean {
   return true;
 }
 
+const checkpointSlot = () => settings().learnerMode === 'kid' ? 'kidCheckpoint' : 'checkpoint';
+
+export function activeCheckpoint(): Progress['checkpoint'] {
+  return state[checkpointSlot()];
+}
+
 export function saveCheckpoint(checkpoint?: Progress['checkpoint']): void {
-  if (checkpoint) state.checkpoint = checkpoint;
-  else delete state.checkpoint;
+  const slot = checkpointSlot();
+  if (checkpoint) state[slot] = checkpoint;
+  else delete state[slot];
   save();
 }
 
@@ -251,7 +271,7 @@ export function completeLesson(
   const xp = lesson.kind === 'story' ? 15 : 12 + (stars === 3 ? 6 : 0);
   const now = Date.now();
   state.xp += xp;
-  if (state.checkpoint?.lesson === lesson.id) delete state.checkpoint;
+  if (activeCheckpoint()?.lesson === lesson.id) delete state[checkpointSlot()];
   state.lastLesson = lesson.id;
   state.done[lesson.id] = Math.max(state.done[lesson.id] ?? 0, stars);
   const newStickers: string[] = [];

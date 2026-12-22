@@ -39,7 +39,8 @@ const DEFAULTS: Settings = {
 function load(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...DEFAULTS };
+    // Offer the game on first arrival. Existing preferences and shared lesson links retain their format.
+    if (!raw) return { ...DEFAULTS, learnerMode: /^#?\/?$/.test(location.hash) ? 'kid' : 'standard' };
     const v: unknown = JSON.parse(raw);
     if (typeof v !== 'object' || v === null) return { ...DEFAULTS };
     const o = v as Record<string, unknown>;

@@ -6,7 +6,7 @@ import { signText, t, textScript, tx } from '../i18n';
 import { settings } from '../settings';
 import { button, confetti, mascot, setPageTitle, speakerButton, timeline } from '../ui/common';
 import { lessonSession } from '../checkpoint';
-import { saveCheckpoint, completeLesson, isUnlocked, progress, todayReviewedCount, type Award } from '../progress';
+import { activeCheckpoint, saveCheckpoint, completeLesson, isUnlocked, progress, todayReviewedCount, type Award } from '../progress';
 import { staticGlyph } from '../glyphs';
 import { buildPicture } from '../picture';
 import { buildPinyinOptions } from '../pinyin';
@@ -28,6 +28,7 @@ import type { CollectionBundle, GlyphData, LessonB, SignBundle, SignSummary, Sys
 import { distinctChoices, lessonPlan, type Exercise as Ex } from '../lesson-plan';
 import { exampleLine, loadingStudy, readingCheck, recap, studyError, toneGuide, toneNote, toneNoteEl, transcript } from '../ui/study';
 import { nextStudy } from '../study-path';
+import { cultureNote } from '../ui/culture';
 import { chooseByNumber, pinyinForm } from '../ui/recall';
 
 interface ExResult {
@@ -341,6 +342,8 @@ function meet(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void 
     },
   });
   const items = cardItems(b, (st) => stageMeta(b.system, st)?.icon ?? '');
+  const note = settings().learnerMode === 'standard' ? cultureNote(b.id) : null;
+  if (note) card.append(note);
   if (items.length) card.append(h('details', {}, h('summary', {}, t('realArtifacts')), artifactList(items, b, onModal)));
   if (b.example) card.append(toneGuide());
   const cont = button(t('continue'), () => api.done({ correct: true, targetKey: key }));
@@ -563,7 +566,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
   const cleanupAll = () => { ctx.audio.stop(); exCleanup?.(); window.removeEventListener('keydown', onKey); };
 
   const plan = lessonPlan(lesson, ctx.bundles, settings().sound && hasPronunciations(coll.audio), (k) => orderStagesCount(ctx, k) >= 3, unit.passage?.answer, { kidMode: settings().learnerMode === 'kid' });
-  const { queue, resume, misses: signMistakes, checkpoint } = lessonSession(lesson.id, plan, progress().checkpoint);
+  const { queue, resume, misses: signMistakes, checkpoint } = lessonSession(lesson.id, plan, activeCheckpoint());
   if (resume) stepCounter.before(button(t('restartLesson'), () => {
     saveCheckpoint();
     location.reload();

@@ -5,6 +5,8 @@ import './pictures.css';
 import './study.css';
 import './pedagogy.css';
 import './followups.css';
+import './tracks.css';
+import './adventure.css';
 import { cancelSpeech } from './audio';
 import { defaultCollectionId, defaultSystemId } from './content';
 import { onProgressChange } from './progress';

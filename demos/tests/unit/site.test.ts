@@ -14,7 +14,7 @@ const diags = new Diags();
 const site = compileSite(realContent(), { mediaDir: MEDIA_DIR, strict: true }, diags);
 const find = (re: RegExp) => [...site.files.keys()].filter((k) => re.test(k));
 
-test('the full corpus compiles cleanly in strict mode into <=20 MiB multi-member .pack.gz shards (~22 files total)', () => {
+test('the full corpus compiles cleanly in strict mode into <=20 MiB multi-member .pack.gz shards with all required licenses', () => {
   assert.deepEqual(diags.lines(), []);
   const packs = find(/^data\/packs\/pack-\d{2}\.[0-9a-f]{10}\.pack\.gz$/);
   assert.ok(packs.length >= 5 && packs.length <= 12, `expected 5..12 .pack.gz shards, got ${packs.length}`);
@@ -30,7 +30,13 @@ test('the full corpus compiles cleanly in strict mode into <=20 MiB multi-member
   assert.equal(find(/^data\/(signs|stories|collections)\//).length, 0);
   assert.equal(find(/^data\/photos\//).length, 13);
   for (const f of ['_headers', 'CREDITS.md', 'licenses/ARPHICPL.TXT']) assert.ok(site.files.has(f), f);
-  assert.equal(site.files.size, packs.length + 13 + 3);
+  const fonts = ['fredoka', 'nunito'];
+  for (const font of fonts) {
+    const license = site.files.get('licenses/' + font + '.txt');
+    assert.ok(license, font);
+    assert.match(new TextDecoder().decode(license), /SIL Open Font License, Version 1.1/);
+  }
+  assert.equal(site.files.size, packs.length + 13 + 3 + fonts.length);
 });
 
 test('a sign bundle is lazy-decoded from its .pack.gz byte range, and its audio sections gunzip to valid MP3 frames', () => {

@@ -1,6 +1,7 @@
 // Learner progress lives only in localStorage (no accounts, no personal data). Stored data is untrusted, so every
 // field is validated. v1 (`u1-l1`, bare chars) and v2 (no SRS cards) are migrated losslessly to v3 (with SRS mastery
 // cards and daily study goal counter). Only imports pure modules so Node tests can load directly.
+import { parseAlbum, type Album } from './treasures.ts';
 import { parseCheckpoint, type Checkpoint } from './checkpoint.ts';
 import { MAX_STREAK_FREEZES, type HabitState } from './quests.ts';
 import { freshCard, type CardProgress } from './srs.ts';
@@ -15,6 +16,7 @@ export interface ProgressV3 {
   v: 3;
   lastLesson?: string;
   checkpoint?: Checkpoint;
+  kidCheckpoint?: Checkpoint;
   xp: number;
   streak: number;
   lastDay: string | null; // YYYY-MM-DD (local)
@@ -23,6 +25,7 @@ export interface ProgressV3 {
   cards: Record<string, CardProgress>; // sign key → SRS schedule & mastery
   daily: DailyProgress;
   habit?: HabitState;
+  album?: Album;
 }
 
 export type ProgressV2 = ProgressV3;
@@ -92,7 +95,13 @@ export function parseProgress(
   const p = freshProgress();
   if (typeof src.lastLesson === 'string' && LESSON_ID.test(src.lastLesson)) p.lastLesson = src.lastLesson;
   const checkpoint = parseCheckpoint(src.checkpoint, LESSON_ID, SIGN_KEY);
-  if (checkpoint) p.checkpoint = checkpoint;
+  // Older saves shared one slot. These tasks were exclusive to the children's plan.
+  if (checkpoint) {
+    if (/"(?:tonePick|phraseBuild)"/.test(checkpoint.plan)) p.kidCheckpoint = checkpoint;
+    else p.checkpoint = checkpoint;
+  }
+  const kidCheckpoint = parseCheckpoint(src.kidCheckpoint, LESSON_ID, SIGN_KEY);
+  if (kidCheckpoint) p.kidCheckpoint = kidCheckpoint;
   p.xp = count(src.xp, 1e7);
   p.streak = count(src.streak, 1e5);
   p.lastDay = typeof src.lastDay === 'string' && DAY.test(src.lastDay) ? src.lastDay : null;
@@ -162,5 +171,7 @@ export function parseProgress(
     };
   }
 
+  const album = parseAlbum(src.album);
+  if (album) p.album = album;
   return p;
 }

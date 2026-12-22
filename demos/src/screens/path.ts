@@ -11,9 +11,9 @@ import { openUnitMiniReader } from '../ui/mini-reader';
 import { openPlacementDialog } from '../ui/placement-dialog';
 import { openRadicalQuestsDialog } from '../ui/radical-quests';
 import { CATALOG, defaultCollectionId, loadCollection } from '../content';
-import { isUnlocked, onProgressChange, progress, todayReviewedCount } from '../progress';
+import { activeCheckpoint, isUnlocked, onProgressChange, progress, todayReviewedCount } from '../progress';
 import { isDue, masterySummary } from '../srs';
-import { settings, updateSettings, type LearnerMode } from '../settings';
+import { settings } from '../settings';
 import { matchesSignQuery } from '../pinyin';
 import type { CollectionBundle, LessonB } from '../../shared/bundle-types.ts';
 
@@ -56,7 +56,6 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
   void loadCollection(collectionId).catch(() => loadCollection(defaultCollectionId())).then((coll) => {
     if (!alive) return;
     setPageTitle(`${tx(coll.title)} · ${t('navLearn')}`);
-    const st = settings();
     const allSignKeys = coll.units.flatMap((u) => u.signs).filter((k) => !!coll.signs[k]);
 
     const firstOpen = nextStudy(coll);
@@ -82,7 +81,7 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
         h('strong', {}, String(stats.mastered)),
         ` ${t('masteredCount')}`,
       );
-      continueLink.textContent = '▶ ' + (firstOpen && p.checkpoint?.lesson === firstOpen.id
+      continueLink.textContent = '▶ ' + (firstOpen && activeCheckpoint()?.lesson === firstOpen.id
         ? t('resumeLesson') : stats.learned > 0 ? t('continueLearning') : t('startLearning'));
       overviewFill.style.width = `${pctLearned}%`;
 
@@ -182,14 +181,6 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
     filterInput.addEventListener('input', () => renderUnits(filterInput.value));
 
     const modeRow = h('div', { class: 'learner-mode-bar', style: { marginTop: '0' } },
-      h('div', { class: 'seg', role: 'group', 'aria-label': t('learnerModeLabel') },
-        ...(['standard', 'kid'] as LearnerMode[]).map((mode) =>
-          h('button', {
-            type: 'button',
-            class: `chip ${st.learnerMode === mode ? 'on' : ''}`,
-            'aria-pressed': String(st.learnerMode === mode),
-            onclick: () => updateSettings({ learnerMode: mode }),
-          }, mode === 'kid' ? `🧒 ${t('modeKid')}` : t('modeStandard')))),
       h('button', {
         type: 'button',
         class: 'btn btn-ghost small',

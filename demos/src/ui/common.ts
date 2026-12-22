@@ -1,4 +1,5 @@
 // Shared UI building blocks: clean responsive header, skip link, footer, interactive timeline, mascot, confetti.
+import { trackSwitch, symbol } from './tracks';
 import { currentCourse } from '../study-path';
 import { h, s } from '../dom';
 import { t, tx } from '../i18n';
@@ -31,13 +32,13 @@ export function setPageTitle(section?: string): void {
   document.title = section ? `${section} · etym.si` : 'etym.si · Learn Chinese Characters Through Living History';
 }
 
-function getNavItems(due: number): { id: NavSection; href: string; label: string; icon: string; badge?: number }[] {
+function getNavItems(due: number): { id: NavSection; href: string; label: string; badge?: number }[] {
   return [
-    { id: 'learn', href: `#/learn/${currentCourse()}`, label: t('navLearn'), icon: '🧭' },
-    { id: 'review', href: '#/review', label: t('navReview'), icon: '🧠', badge: due > 0 ? due : undefined },
-    { id: 'theater', href: '#/theater', label: t('navExplore'), icon: '🎭' },
-    { id: 'story', href: '#/story', label: t('navStories'), icon: '🎬' },
-    { id: 'book', href: `#/book/${currentCourse()}`, label: t('navCharacters'), icon: '📒' },
+    { id: 'learn', href: `#/learn/${currentCourse()}`, label: t('navLearn') },
+    { id: 'review', href: '#/review', label: t('navReview'), badge: due > 0 ? due : undefined },
+    { id: 'theater', href: '#/theater', label: t('navExplore') },
+    { id: 'story', href: '#/story', label: t('navStories') },
+    { id: 'book', href: `#/book/${currentCourse()}`, label: t('navCharacters') },
   ];
 }
 
@@ -47,7 +48,7 @@ export function header(opts: { showStats?: boolean; active?: NavSection } = {}):
   const due = dueTotalCount();
   const active = opts.active ?? 'home';
 
-  const toggle = (label: string, aria: string, isOn: boolean, on: () => void) =>
+  const toggle = (label: string | SVGSVGElement, aria: string, isOn: boolean, on: () => void) =>
     h('button', {
       type: 'button',
       class: `chip ${isOn ? 'on' : ''}`,
@@ -68,7 +69,7 @@ export function header(opts: { showStats?: boolean; active?: NavSection } = {}):
           'aria-current': active === item.id ? 'page' : undefined,
           onclick: () => closePopover?.(),
         },
-          h('span', { class: 'nav-ico', 'aria-hidden': 'true' }, item.icon),
+          h('span', { class: 'nav-ico', 'aria-hidden': 'true' }, symbol(item.id)),
           h('span', {}, item.label),
           item.badge ? h('span', { class: 'nav-badge num', 'aria-label': `${item.badge} ${t('dueForReview')}` }, String(item.badge)) : null)),
     );
@@ -116,20 +117,21 @@ export function header(opts: { showStats?: boolean; active?: NavSection } = {}):
         mobileMenu)),
     h('div', { class: 'topbar-right' },
       statLink,
+      trackSwitch(),
       h('div', { class: 'seg seg-lang', role: 'group', 'aria-label': t('langToggle') },
         toggle('EN', 'English', st.lang === 'en', () => updateSettings({ lang: 'en' })),
         toggle('中文', '中文', st.lang === 'zh', () => updateSettings({ lang: 'zh' }))),
       h('div', { class: 'seg seg-script', role: 'group', 'aria-label': t('scriptToggle') },
         toggle('简', '简体', st.script === 'simp', () => updateSettings({ script: 'simp' })),
         toggle('繁', '繁體', st.script === 'trad', () => updateSettings({ script: 'trad' }))),
-      toggle(st.sound ? '🔊' : '🔇', st.sound ? t('soundOn') : t('soundOff'), st.sound, () => updateSettings({ sound: !st.sound })),
+      toggle(symbol(st.sound ? 'sound' : 'mute'), st.sound ? t('soundOn') : t('soundOff'), st.sound, () => updateSettings({ sound: !st.sound })),
       h('button', {
         type: 'button',
         class: 'chip settings-btn',
         'aria-label': t('settings'),
         title: t('settings'),
         onclick: () => { chime('tap'); openSettingsDialog(); },
-      }, '⚙️'),
+      }, symbol('settings')),
     ),
   );
 }
@@ -168,7 +170,7 @@ export function mobileTabBar(active: NavSection = 'home'): HTMLElement {
         'aria-current': active === item.id ? 'page' : undefined,
       },
         h('span', { class: 'mobile-tab-ico', 'aria-hidden': 'true' },
-          item.icon,
+          symbol(item.id),
           item.badge ? h('span', { class: 'mobile-tab-badge num' }, String(item.badge > 99 ? '99+' : item.badge)) : null),
         h('span', { class: 'mobile-tab-label' }, item.label)),
     ),
@@ -261,7 +263,7 @@ export function mascot(size = 120, mood: 'idle' | 'cheer' = 'idle'): SVGSVGEleme
 }
 
 export function confetti(host: HTMLElement, n = 60): void {
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (settings().learnerMode !== 'kid' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const colors = ['#d63a31', '#e8a215', '#1d8a5b', '#2276b8', '#7c4ee6', '#e0538b'];
   const layer = h('div', { class: 'confetti', 'aria-hidden': 'true' });
   host.appendChild(layer);

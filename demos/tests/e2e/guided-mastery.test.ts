@@ -362,3 +362,117 @@ test('The starter course offers a working path into component practice', async (
     assert.equal(await p.locator('.comp-tile').count(), 6);
   });
 });
+
+test('The daily picture hunt allows retries and preserves a single award through track changes', async () => {
+  await visit('#/', async p => {
+    await p.locator('.sky-word', { hasText: '日' }).click();
+    assert.match(await p.locator('.word-caption').innerText(), /rì.*sun/);
+    const play = async () => {
+      await p.getByRole('button', { name: /Daily treasure/ }).click();
+      for (let round = 0; round < 3; round++) {
+        const choices = p.locator('.hunt-options button');
+        await choices.first().waitFor();
+        assert.equal(await choices.count(), 3);
+        for (const tile of await choices.all()) {
+          await tile.click();
+          if (await p.locator('.hunt-options .right').count()) break;
+          assert.ok(await tile.isDisabled());
+          assert.match(await p.locator('.hunt-feedback').innerText(), /another try/);
+        }
+        await p.locator('.hunt-board .btn-primary').click();
+      }
+      await p.locator('.is-new .collectible').waitFor();
+      await p.locator('.hunt-board .btn-primary').click();
+      await p.locator('.album button').click();
+      await p.keyboard.press('Escape');
+      await p.locator('.hunt').waitFor({ state: 'detached' });
+    };
+    await play();
+    const xp = await p.locator('.stat.xp').textContent();
+    assert.equal(xp, '⭐ 6');
+    assert.equal(await p.locator('.album-count').innerText(), '1/12');
+    await p.getByRole('button', { name: 'Adults' }).click();
+    await p.reload();
+    await p.locator('.journal .history-strip .glyph-svg').first().waitFor();
+    assert.equal(await p.locator('.arcade').count(), 0);
+    const original = await p.locator('.journal-word').innerText();
+    await p.locator('.journal-next').click();
+    await p.locator('.journal-next:enabled').waitFor();
+    assert.notEqual(await p.locator('.journal-word').innerText(), original);
+    assert.ok((await p.locator('.journal-body p').innerText()).length > 40);
+    await p.getByRole('button', { name: /Kid-friendly/ }).click();
+    await p.reload();
+    assert.equal(await p.locator('.album-count').innerText(), '1/12');
+    await play();
+    assert.equal(await p.locator('.stat.xp').textContent(), xp);
+  }, { width: 390, height: 844 });
+});
+
+test('Adults see a cultural reading in the lesson, while Kids see the illustrated game', async () => {
+  await visit('#/', async p => {
+    await p.getByRole('button', { name: 'Adults' }).click();
+    await p.locator('.hero a[href="#/lesson/film-36/u1-l1"]').click();
+    await p.locator('.culture-note summary').click();
+    assert.match(await p.locator('.culture-note p').innerText(), /日中/);
+    await p.locator('.quit').click();
+    await p.getByRole('button', { name: /Kid-friendly/ }).click();
+    await p.locator('.node.current').first().click();
+    await p.locator('.meet-card').waitFor();
+    assert.equal(await p.locator('.culture-note').count(), 0);
+  });
+});
+
+test('Both illustrated covers fit compact phones and desktop with separated touch targets', async () => {
+  await visit('#/', async p => {
+    for (const track of ['kid', 'standard']) {
+      await p.locator(`.topbar [data-track="${track}"]`).click();
+      await p.locator(track === 'kid' ? '.sky-word' : '.journal-word').first().waitFor();
+      for (const width of [320, 390, 680, 720, 820, 1024, 1101, 1280, 1366, 1536]) {
+        await p.setViewportSize({ width, height: 860 });
+        const issues = await p.evaluate(async () => {
+          const art = document.querySelector<HTMLImageElement>('.hero img')!;
+          await art.decode();
+          await document.fonts.ready;
+          const results: string[] = [];
+          if (document.documentElement.scrollWidth > innerWidth + 1) results.push('horizontal overflow');
+          const buttons = [...document.querySelectorAll('header button, header a:not(.skip-link), .hero a, .hero button')]
+            .filter(b => !!b.getClientRects().length).map(b => ({ box: b.getBoundingClientRect(), name: b.textContent }));
+          for (const [i, { box, name }] of buttons.entries()) {
+            for (const {box: other, name: otherName} of buttons.slice(i + 1)) {
+              if (Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1 &&
+                  Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 1) results.push(`${name}/${otherName}`);
+            }
+          }
+          return results;
+        });
+        assert.deepEqual(issues, [], `${track} at ${width}: ${issues.join(', ')}`);
+      }
+    }
+  });
+});
+
+test('Switching tracks preserves a separate unfinished lesson for each age group', async () => {
+  await visit('#/', async p => {
+    const advance = async () => {
+      await p.locator('.lesson-footer button:not([disabled])').click();
+      await p.locator('.choices').waitFor();
+      await p.locator('.quit').click();
+      await p.locator('.path-overview').waitFor();
+    };
+    await p.locator('.hero a[href="#/lesson/film-36/u1-l1"]').click();
+    await advance();
+    await p.getByRole('button', { name: 'Adults' }).click();
+    await p.locator('.brand').click();
+    assert.equal(await p.getByRole('link', {name: /Resume lesson/}).count(), 0);
+    await p.goto(server.url + '#/lesson/first-500/u1-l1');
+    await advance();
+    for (const [track, course] of [['kid', 'film-36'], ['standard', 'first-500']]) {
+      await p.locator(`header [data-track="${track}"]`).click();
+      await p.locator('.brand').click();
+      await p.reload();
+      await p.locator(`.hero a[href="#/lesson/${course}/u1-l1"]`, {hasText: 'Resume lesson'}).click({ timeout: 5000 });
+      await p.locator('.choices').waitFor({ timeout: 5000 });
+      await p.locator('.quit').click();
+    }
+  });
+});

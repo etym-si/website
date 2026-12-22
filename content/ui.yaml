@@ -277,8 +277,8 @@ strings:
   studyWithPinyin: { en: How do I read pinyin?, zh-Hans: 怎么看拼音？, zh-Hant: 怎麼看拼音？ }
   resumeLesson: { en: Resume lesson, zh-Hans: 继续上次课程, zh-Hant: 繼續上次課程 }
   restartLesson: { en: Start over, zh-Hans: 重新开始, zh-Hant: 重新開始 }
-  learnerModeLabel: { en: Study mode, zh-Hans: 学习模式, zh-Hant: 學習模式 }
-  modeStandard: { en: Standard, zh-Hans: 进阶模式, zh-Hant: 進階模式 }
+  learnerModeLabel: { en: Age group, zh-Hans: 年龄组, zh-Hant: 年齡組 }
+  modeStandard: { en: Adults, zh-Hans: 成人, zh-Hant: 成人 }
   modeKid: { en: Kid-friendly, zh-Hans: 启蒙模式, zh-Hant: 啟蒙模式 }
   kidModeHint:
     en: Visual tone buttons, guided tracing for every character, and tap-to-build phrases.
@@ -389,5 +389,79 @@ strings:
   radicalFinishQuest: { en: Finish quest, zh-Hans: 完成字族闯关, zh-Hant: 完成字族闖關 }
   radicalQuestComplete: { en: Radical Family Unlocked!, zh-Hans: 字族闯关成功！, zh-Hant: 字族闖關成功！ }
   radicalNextFamily: { en: Next family, zh-Hans: 下一组字族, zh-Hant: 下一組字族 }
-
-
+  kidsTrack: { en: Kids, zh-Hans: 儿童, zh-Hant: 兒童 }
+  adultModeHint: { en: Character origins and cultural stories, zh-Hans: 字源与文化故事, zh-Hant: 字源與文化故事 }
+  questHanzi: { en: Hanzi, zh-Hans: 汉字, zh-Hant: 漢字 }
+  questWorld: { en: Adventure!, zh-Hans: 大冒险！, zh-Hant: 大冒險！ }
+  questTagline: { en: Learn Chinese characters with Gugu!, zh-Hans: 跟小龟谷谷一起玩游戏、学汉字！, zh-Hant: 跟小龜谷谷一起玩遊戲、學漢字！ }
+  questPlay: { en: Play now, zh-Hans: 开始冒险, zh-Hant: 開始冒險 }
+  gameShelf: { en: Play & practice, zh-Hans: 游戏乐园, zh-Hant: 遊戲樂園 }
+  inkPractice: { en: Brush practice, zh-Hans: 小小书法家, zh-Hant: 小小書法家 }
+  dailyTreasure: { en: Daily treasure, zh-Hans: 每日寻宝, zh-Hant: 每日尋寶 }
+  myAlbum: { en: My stickers, zh-Hans: 我的贴纸, zh-Hant: 我的貼紙 }
+  stickerEarned: { en: You found a sticker!, zh-Hans: 找到新贴纸啦！, zh-Hant: 找到新貼紙啦！ }
+  stickerHint: { en: Match three pictures to earn a sticker. A new hunt starts each day!, zh-Hans: 配对三张图片就能获得贴纸。每天都有新挑战！, zh-Hant: 配對三張圖片就能獲得貼紙。每天都有新挑戰！ }
+  stickerDone: { en: Today’s treasure is yours!, zh-Hans: 今天的宝藏到手啦！, zh-Hant: 今天的寶藏到手啦！ }
+  stickerFind: { en: Which character matches?, zh-Hans: 哪个字和图片是一对？, zh-Hant: 哪個字和圖片是一對？ }
+  stickerRetry: { en: Give it another try!, zh-Hans: 再试试看！, zh-Hant: 再試試看！ }
+  stickerNext: { en: Next picture, zh-Hans: 下一张, zh-Hant: 下一張 }
+  stickerOpen: { en: Open treasure, zh-Hans: 打开宝箱, zh-Hant: 打開寶箱 }
+  stickerLater: { en: More to discover tomorrow. Your stickers are yours to keep., zh-Hans: 明天再来寻宝，收集的贴纸会一直保留。, zh-Hant: 明天再來尋寶，收集的貼紙會一直保留。 }
+  stickerListen: { en: Tap a sticker to hear its name., zh-Hans: 点一点贴纸，听听读音。, zh-Hant: 點一點貼紙，聽聽讀音。 }
+  cultureTitle: { en: Chinese characters, zh-Hans: 汉字, zh-Hant: 漢字 }
+  cultureLine: { en: through time, zh-Hans: 的前世今生, zh-Hant: 的前世今生 }
+  cultureTagline: { en: 'Trace the path from ancient inscriptions to the words we use today.', zh-Hans: 从甲骨金文到日常用语，读懂汉字背后的故事。, zh-Hant: 從甲骨金文到日常用語，讀懂漢字背後的故事。 }
+  cultureDaily: { en: Character of the day, zh-Hans: 每日一字, zh-Hant: 每日一字 }
+  cultureBrowse: { en: Explore its history, zh-Hans: 探索字源, zh-Hant: 探索字源 }
+  cultureMore: { en: Another character, zh-Hans: 换个字, zh-Hant: 換個字 }
+  exampleTitle: { en: From picture to character, zh-Hans: 从图画到汉字, zh-Hant: 從圖畫到漢字 }
+  sayWord: { en: Hear this character, zh-Hans: 听读音, zh-Hant: 聽讀音 }
+  cultureWindow: { en: Culture note, zh-Hans: 文化札记, zh-Hant: 文化札記 }
+  noteSun:
+    en: '日 means both “sun” and “day.” In traditional timekeeping, the sun at its highest marked midday, 日中.'
+    zh-Hans: 日既指太阳，也指一天。古人把太阳升得最高的时候称为“日中”，也就是正午。
+    zh-Hant: 日既指太陽，也指一天。古人把太陽升得最高的時候稱為「日中」，也就是正午。
+  noteMountain:
+    en: 'Put 山 beside 水 and you get 山水, “mountains and water.” It also names the Chinese tradition of landscape painting.'
+    zh-Hans: 山和水合起来是“山水”。它既指自然景色，也指以山川为主题的中国画。
+    zh-Hant: 山和水合起來是「山水」。它既指自然景色，也指以山川為主題的中國畫。
+  noteWater:
+    en: 'In ink painting, the artist adds water to make one stick of ink yield many shades. The name 水墨 means “water and ink.”'
+    zh-Hans: 画家以水调墨，一锭墨就能画出丰富的浓淡层次。这便是“水墨”二字的妙处。
+    zh-Hant: 畫家以水調墨，一錠墨就能畫出豐富的濃淡層次。這便是「水墨」二字的妙處。
+  noteWood:
+    en: 'Wood is one of the five phases in Chinese thought. In this system, 木 is associated with spring and growth.'
+    zh-Hans: 木是五行之一。在五行的观念里，木与春天和生长相应。
+    zh-Hant: 木是五行之一。在五行的觀念裡，木與春天和生長相應。
+  noteBird:
+    en: 'The Chinese painting genre 花鸟 (花鳥) pairs flowers and birds. A magpie can suggest good news because its name starts with 喜, “joy.”'
+    zh-Hans: 在花鸟画中，喜鹊常寄托喜事将至的祝愿，因为它的名字里有个“喜”字。
+    zh-Hant: 在花鳥畫中，喜鵲常寄託喜事將至的祝願，因為牠的名字裡有個「喜」字。
+  noteFire:
+    en: 'Look for four small dots at the bottom of 煮, “to boil.” They are a form of 火, a little stove beneath the pot.'
+    zh-Hans: 看看“煮”字下方的四点底。它是火的一种写法，就像锅下生着火。
+    zh-Hant: 看看「煮」字下方的四點底。它是火的一種寫法，就像鍋下生著火。
+  noteBamboo:
+    en: 'Before paper was common, writers brushed ink onto thin strips of bamboo and bound the strips with cords to make books.'
+    zh-Hans: 纸张普及以前，人们把字写在一片片竹简上，再用绳子编联成册。
+    zh-Hant: 紙張普及以前，人們把字寫在一片片竹簡上，再用繩子編聯成冊。
+  noteFish:
+    en: 'Why serve fish at Lunar New Year? Fish and surplus both sound like yú in Mandarin. A fish on the table can express a wish for abundance.'
+    zh-Hans: 年夜饭为什么常有鱼？“鱼”和“余”同音，有“年年有余”的好意头。
+    zh-Hant: 年夜飯為什麼常有魚？「魚」和「餘」同音，有「年年有餘」的好意頭。
+  noteHorse:
+    en: 'The horse is the seventh animal in the Chinese zodiac. A galloping horse also appears in the wish 马到成功 (馬到成功), “may success come swiftly.”'
+    zh-Hans: 马在十二生肖中排第七。祝人做事顺利，可以说“马到成功”。
+    zh-Hant: 馬在十二生肖中排第七。祝人做事順利，可以說「馬到成功」。
+  noteElephant:
+    en: '象 means elephant, but it can also mean an image or form. It appears in 象形, the term for writing that pictures the shape of a thing.'
+    zh-Hans: 象既指大象，也有形象的意思。“象形”就是把事物的形状画成文字。
+    zh-Hant: 象既指大象，也有形象的意思。「象形」就是把事物的形狀畫成文字。
+  noteCloud:
+    en: 'Curling clouds on ceramics and brocade are often auspicious clouds, 祥云 (祥雲). The pattern carries a wish for good fortune.'
+    zh-Hans: 瓷器和织锦上常见卷曲的祥云纹。人们用这些云朵寄托吉祥如意的愿望。
+    zh-Hant: 瓷器和織錦上常見捲曲的祥雲紋。人們用這些雲朵寄託吉祥如意的願望。
+  noteUmbrella:
+    en: 'Traditional oil-paper umbrellas use bamboo ribs and paper coated with oil to shed rain. The strokes under the canopy in 傘 resemble its frame.'
+    zh-Hans: 传统油纸伞以竹为骨，纸面涂油防雨。看看“傘”字伞面下的笔画，像不像撑开的伞骨？
+    zh-Hant: 傳統油紙傘以竹為骨，紙面塗油防雨。看看「傘」字傘面下的筆畫，像不像撐開的傘骨？
