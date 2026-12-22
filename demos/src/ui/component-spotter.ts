@@ -97,7 +97,8 @@ export function renderComponentSpotter(opts: ComponentSpotterOpts): { el: HTMLEl
   });
 
   const onKey = (e: KeyboardEvent) => {
-    if (locked || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || document.querySelector('dialog[open]')) return;
+    const openDlg = document.querySelector('dialog[open]');
+    if (locked || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || (openDlg && !openDlg.contains(grid))) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     if (/^[1-6]$/.test(e.key)) {
       const key = round.options[Number(e.key) - 1];

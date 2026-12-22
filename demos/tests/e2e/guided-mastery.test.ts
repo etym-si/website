@@ -193,9 +193,118 @@ test('mobile dark mode renders Phrase Builder and Learn Path with zero horizonta
     const overflow1 = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow1 <= 2, `Phrase Builder mobile overflow: ${overflow1}px`);
 
-    await p.goto(`${server.url}#/learn/film-36`);
+    await p.goto(`${server.url}#/learn/first-500`);
     await p.locator('.unit-banner progress.progress-ring').first().waitFor({ timeout: 10000 });
     const overflow2 = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow2 <= 2, `Learn Path mobile overflow: ${overflow2}px`);
+
+    await p.locator('.unit-banner button.unit-reader-btn').first().click();
+    await p.locator('dialog.reader-dialog[open] [role="toolbar"]').waitFor({ timeout: 5000 });
+    const readerOverflow = await p.evaluate(() => {
+      const dlg = document.querySelector('dialog.reader-dialog[open]') as HTMLElement | null;
+      return dlg ? dlg.scrollWidth - dlg.clientWidth : 999;
+    });
+    assert.ok(readerOverflow <= 2, `Read-Aloud Mini-Reader mobile overflow: ${readerOverflow}px`);
+    await p.locator('dialog.reader-dialog .icon-close').click();
+
+    await p.getByRole('button', { name: /Radical Families/ }).click();
+    await p.locator('dialog.radical-dialog[open] .radical-card').first().waitFor({ timeout: 10000 });
+    const radicalOverflow = await p.evaluate(() => {
+      const dlg = document.querySelector('dialog.radical-dialog[open]') as HTMLElement | null;
+      return dlg ? dlg.scrollWidth - dlg.clientWidth : 999;
+    });
+    assert.ok(radicalOverflow <= 2, `Radical Families mobile overflow: ${radicalOverflow}px`);
+    await p.locator('dialog.radical-dialog .icon-close').click();
   }, { width: 390, height: 844 });
 });
+
+test('Unit Mini-Reader Parent/Teacher Read-Aloud toolbar supports Child-Reads-First stepping, narrated playback, and shared-reading celebration', async () => {
+  await visit('#/learn/first-500', async (p) => {
+    await p.locator('.unit-banner button.unit-reader-btn').first().click();
+    await p.locator('dialog.reader-dialog[open]').waitFor({ timeout: 5000 });
+
+    const toolbar = p.locator('dialog.reader-dialog [role="toolbar"]');
+    assert.equal(await toolbar.isVisible(), true, 'accessible read-aloud toolbar renders');
+
+    // Switch to Parent-led + Child reads first silent spotlight mode
+    await toolbar.getByRole('button', { name: /Parent-led/ }).click();
+    await toolbar.getByRole('button', { name: /Child reads first/ }).click();
+    assert.equal(await p.locator('.reader-char-btn.is-reading').count(), 1, 'highlights first character');
+    assert.equal(await p.locator('.reader-char-btn.is-reading').getAttribute('data-han-idx'), '0');
+    assert.equal(await p.locator('.reader-check-sound-btn').isVisible(), true, 'shows Check sound button in Child-reads-first mode');
+
+    // Step forward by character and by sentence
+    await toolbar.getByRole('button', { name: 'Next character' }).click();
+    assert.equal(await p.locator('.reader-char-btn.is-reading').getAttribute('data-han-idx'), '1');
+    await toolbar.getByRole('button', { name: 'Next sentence' }).click();
+    const sent2Idx = Number(await p.locator('.reader-char-btn.is-reading').getAttribute('data-han-idx'));
+    assert.ok(sent2Idx > 1, `expected jump to sentence 2, got index ${sent2Idx}`);
+
+    // Start narrated Read aloud and pause cleanly
+    await toolbar.getByRole('button', { name: /Read aloud/ }).click();
+    assert.equal(await toolbar.getByRole('button', { name: /Pause/ }).getAttribute('aria-pressed'), 'true');
+    await toolbar.getByRole('button', { name: /Pause/ }).click();
+    assert.equal(await toolbar.getByRole('button', { name: /Read aloud/ }).getAttribute('aria-pressed'), 'false');
+
+    // Award shared reading completion and verify XP persisted
+    await p.locator('.reader-finish-btn').click();
+    assert.match(await p.locator('.reader-finish-btn').innerText(), /Shared reading complete/);
+    const xpAfter = await p.evaluate(() => JSON.parse(localStorage.getItem('etymsi.progress.v3') || '{}').xp ?? 0);
+    assert.ok(xpAfter >= 6, `expected shared-reading XP >= 6, got ${xpAfter}`);
+
+    await p.locator('dialog.reader-dialog .icon-close').click();
+    await p.locator('dialog.reader-dialog[open]').waitFor({ state: 'detached', timeout: 3000 });
+  });
+});
+
+test('Semantic-Radical Family Quests complete all 3 stages (Discover -> Spot -> Infer) and persist quest completion', async () => {
+  await visit('#/learn/first-500', async (p) => {
+    await p.getByRole('button', { name: /Radical Families/ }).click();
+    await p.locator('dialog.radical-dialog[open] .radical-card').first().waitFor({ timeout: 10000 });
+    assert.ok((await p.locator('.radical-card').count()) >= 12, 'gallery renders semantic & phonetic families');
+
+    // Filter to Sound families and verify 青 family appears, then return to All and start Water (水 / 氵)
+    await p.locator('.radical-filters button', { hasText: 'Sound families' }).click();
+    assert.ok((await p.locator('.radical-card[data-family="qing"]').count()) === 1, 'phonetic 青 family listed');
+    await p.locator('.radical-filters button', { hasText: 'All' }).click();
+
+    await p.locator('.radical-card[data-family="water"] button').click();
+    // Stage 1: Discover the Family
+    await p.locator('.radical-member-grid .radical-member-btn').first().waitFor({ timeout: 5000 });
+    assert.ok((await p.locator('.radical-member-btn').count()) >= 6, 'water family shows member characters');
+    await p.locator('.radical-stage-foot button.btn-primary').click();
+
+    // Stage 2: Spot the Building Block (Component Detective)
+    await p.locator('dialog.radical-dialog .component-grid').waitFor({ timeout: 5000 });
+    const targets = (await p.locator('dialog.radical-dialog .component-grid').getAttribute('data-targets'))?.split(',').filter(Boolean) ?? [];
+    assert.ok(targets.length >= 2);
+    for (const key of targets) {
+      await p.locator(`dialog.radical-dialog .comp-tile[data-sign="${key}"]`).click();
+    }
+    await p.locator('dialog.radical-dialog .phrase-actions button.btn-primary:not([disabled])').click();
+    await p.locator('dialog.radical-dialog .review-feedback button.btn-primary').click();
+
+    // Stage 3: Infer meanings from radical clues (3 questions)
+    for (let i = 0; i < 3; i++) {
+      await p.locator('dialog.radical-dialog .radical-infer-card').waitFor({ timeout: 5000 });
+      assert.ok((await p.locator('dialog.radical-dialog .radical-part-chip.is-focus').count()) >= 1, 'highlights family radical chip');
+      await p.locator('dialog.radical-dialog .choices .choice').first().click();
+      await p.locator('dialog.radical-dialog .review-feedback button.btn-primary').click();
+    }
+
+    // Quest complete screen + localStorage persistence
+    await p.locator('dialog.radical-dialog .radical-complete').waitFor({ timeout: 5000 });
+    const savedQuests = await p.evaluate(() => JSON.parse(localStorage.getItem('etymsi.progress.v3') || '{}').habit?.radicalQuests ?? []);
+    assert.ok(savedQuests.includes('water'), `expected water in radicalQuests, got ${JSON.stringify(savedQuests)}`);
+
+    // Return to gallery and verify Done pill on Water card
+    await p.locator('dialog.radical-dialog button', { hasText: 'All families' }).click();
+    await p.locator('.radical-card[data-family="water"].is-done .radical-done-pill').waitFor({ timeout: 5000 });
+    await p.locator('dialog.radical-dialog .icon-close').click();
+
+    // Also verify the Radical Family strip inside Review Studio -> Radical Detective
+    await p.goto(`${server.url}#/review/first-500?mode=components`);
+    await p.locator('.radical-strip .radical-pill[data-family="water"].is-done').waitFor({ timeout: 10000 });
+  });
+});
+

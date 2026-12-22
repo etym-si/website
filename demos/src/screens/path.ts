@@ -9,6 +9,7 @@ import { openUnitGuidebook } from '../ui/guidebook';
 import { dailyQuestsCard, progressRing } from '../ui/daily-quests';
 import { openUnitMiniReader } from '../ui/mini-reader';
 import { openPlacementDialog } from '../ui/placement-dialog';
+import { openRadicalQuestsDialog } from '../ui/radical-quests';
 import { CATALOG, defaultCollectionId, loadCollection } from '../content';
 import { isUnlocked, progress, todayReviewedCount } from '../progress';
 import { isDue, masterySummary } from '../srs';
@@ -175,6 +176,13 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
         class: 'btn btn-ghost small',
         onclick: () => openPlacementDialog(),
       }, `🧭 ${t('quickCheck')}`),
+      coll.system === 'han'
+        ? h('button', {
+          type: 'button',
+          class: 'btn btn-ghost small',
+          onclick: () => openRadicalQuestsDialog(),
+        }, `🌳 ${t('radicalFamiliesTitle')}`)
+        : null,
       coll.system === 'han'
         ? h('a', { href: `#/review/${coll.id}?mode=components`, class: 'btn btn-ghost small' }, `🔍 ${t('modeComponents')}`)
         : null,

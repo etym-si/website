@@ -4,6 +4,7 @@ import './learning.css';
 import './pictures.css';
 import './study.css';
 import './pedagogy.css';
+import './followups.css';
 import { cancelSpeech } from './audio';
 import { defaultCollectionId, defaultSystemId } from './content';
 import { parseRoute } from './route';
