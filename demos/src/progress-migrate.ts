@@ -145,6 +145,9 @@ export function parseProgress(
   if (src.habit && typeof src.habit === 'object' && !Array.isArray(src.habit)) {
     const hb = src.habit as Record<string, unknown>;
     const freezeUsedOn = typeof hb.freezeUsedOn === 'string' && DAY.test(hb.freezeUsedOn) ? hb.freezeUsedOn : undefined;
+    const radicalQuests = Array.isArray(hb.radicalQuests)
+      ? [...new Set(hb.radicalQuests.filter((x): x is string => typeof x === 'string' && /^[a-z0-9-]{1,24}$/.test(x)))].slice(0, 64)
+      : undefined;
     p.habit = {
       freezes: Number.isInteger(hb.freezes) && (hb.freezes as number) >= 0
         ? Math.min(hb.freezes as number, MAX_STREAK_FREEZES)
@@ -155,6 +158,7 @@ export function parseProgress(
       tracedToday: count(hb.tracedToday, 1e4),
       bestComboToday: count(hb.bestComboToday, 1e4),
       questBonusClaimed: hb.questBonusClaimed === true,
+      ...(radicalQuests?.length ? { radicalQuests } : {}),
     };
   }
 

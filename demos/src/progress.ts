@@ -171,6 +171,51 @@ export function recordQuestMilestone(signal: { lesson?: number; traced?: number;
   save();
 }
 
+/** Complete a Semantic-Radical Family Quest, persisting completion, SRS progress, and XP. */
+export function completeRadicalQuest(
+  familyId: string,
+  practicedKeys: readonly string[],
+  mistakes: number,
+): { xp: number; firstTime: boolean; streak: number; questBonusXp: number; freezeEarned: boolean } {
+  const today = dayStr(new Date());
+  const habit = ensureHabit(today);
+  const prev = habit.radicalQuests ?? [];
+  const firstTime = !prev.includes(familyId);
+  if (firstTime && /^[a-z0-9-]{1,24}$/.test(familyId)) {
+    habit.radicalQuests = [...prev, familyId].slice(0, 64);
+  }
+  const xpGain = firstTime ? 15 : 8;
+  state.xp += xpGain;
+  const now = Date.now();
+  let newlyLearned = 0;
+  for (const k of practicedKeys) {
+    if (!state.cards[k]) newlyLearned++;
+    if (!state.stickers.includes(k)) state.stickers.push(k);
+    state.cards[k] = scheduleReview(state.cards[k], mistakes === 0 ? 'good' : 'hard', now);
+  }
+  const habitOut = touchToday(newlyLearned, Math.max(1, practicedKeys.length), {
+    lesson: 1,
+    combo: mistakes === 0 ? 3 : 0,
+  });
+  save();
+  return {
+    xp: xpGain + habitOut.questBonusXp,
+    firstTime,
+    streak: state.streak,
+    questBonusXp: habitOut.questBonusXp,
+    freezeEarned: habitOut.freezeEarned,
+  };
+}
+
+/** Award shared-reading XP and daily-habit credit when completing a Unit Mini-Reader read-aloud. */
+export function completeSharedReading(): { xp: number; streak: number; questBonusXp: number } {
+  const xpGain = 6;
+  state.xp += xpGain;
+  const habitOut = touchToday(0, 1, { lesson: 1 });
+  save();
+  return { xp: xpGain + habitOut.questBonusXp, streak: state.streak, questBonusXp: habitOut.questBonusXp };
+}
+
 /** Add a character directly to the learner's study/review deck (e.g. from Character Explorer). */
 export function addToDeck(signKey: string, nowMs = Date.now()): boolean {
   if (state.cards[signKey]) return false;

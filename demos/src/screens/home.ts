@@ -16,6 +16,7 @@ import { matchesSignQuery } from '../pinyin';
 import { theaterHref } from '../ui/etymology';
 import { dailyQuestsCard } from '../ui/daily-quests';
 import { openPlacementDialog } from '../ui/placement-dialog';
+import { openRadicalQuestsDialog } from '../ui/radical-quests';
 import type { CollectionBundle, SignSummary } from '../../shared/bundle-types.ts';
 
 function card(href: string, icon: string, title: string, desc: string, cls: string): HTMLElement {
@@ -87,6 +88,11 @@ export function renderHome(root: HTMLElement): () => void {
       class: 'btn btn-ghost small',
       onclick: () => openPlacementDialog(),
     }, `🧭 ${t('quickCheck')}`),
+    h('button', {
+      type: 'button',
+      class: 'btn btn-ghost small',
+      onclick: () => openRadicalQuestsDialog(),
+    }, `🌳 ${t('radicalFamiliesTitle')}`),
   );
 
   // Quick search across all characters

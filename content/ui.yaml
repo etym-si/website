@@ -334,4 +334,56 @@ strings:
     zh-Hans: 从36字动画象形故事起步，轻松又有趣！
     zh-Hant: 從36字動畫象形故事起步，輕鬆又有趣！
   placementScore: { en: Score, zh-Hans: 答对, zh-Hant: 答對 }
+  readAloudToolbar: { en: Read-aloud controls, zh-Hans: 朗读控制栏, zh-Hant: 朗讀控制列 }
+  readAloudPlay: { en: Read aloud, zh-Hans: 跟读朗读, zh-Hant: 跟讀朗讀 }
+  readAloudPause: { en: Pause, zh-Hans: 暂停, zh-Hant: 暫停 }
+  readAloudSlow: { en: Slow, zh-Hans: 慢速, zh-Hant: 慢速 }
+  readAloudNormal: { en: Normal, zh-Hans: 常速, zh-Hant: 常速 }
+  readAloudGuided: { en: Parent-led, zh-Hans: 亲子领读, zh-Hant: 親子領讀 }
+  readAloudPaceGroup: { en: Reading pace, zh-Hans: 朗读模式, zh-Hant: 朗讀模式 }
+  readAloudStepGroup: { en: Step controls, zh-Hans: 逐字控制, zh-Hant: 逐字控制 }
+  readAloudPrevSentence: { en: Previous sentence, zh-Hans: 上一句, zh-Hant: 上一句 }
+  readAloudPrevChar: { en: Previous character, zh-Hans: 上一个字, zh-Hant: 上一個字 }
+  readAloudNextChar: { en: Next character, zh-Hans: 下一个字, zh-Hant: 下一個字 }
+  readAloudNextSentence: { en: Next sentence, zh-Hans: 下一句, zh-Hant: 下一句 }
+  readAloudChildFirst: { en: Child reads first, zh-Hans: 宝宝先读, zh-Hant: 孩子先讀 }
+  readAloudChildCue:
+    en: Let the learner read it aloud, then check sound
+    zh-Hans: 先请孩子读出这个字，再点听读音核对
+    zh-Hant: 先請孩子讀出這個字，再點聽讀音核對
+  readAloudCheckSound: { en: Check sound, zh-Hans: 听读音核对, zh-Hant: 聽讀音核對 }
+  readAloudFullVoice: { en: Full voice, zh-Hans: 整段朗读, zh-Hant: 整段朗讀 }
+  readAloudSentence: { en: Sentence, zh-Hans: 第几句, zh-Hant: 句子 }
+  readAloudFinished: { en: Finished reading the passage!, zh-Hans: 整篇短文读完啦！, zh-Hant: 整篇短文讀完啦！ }
+  readAloudFinishBtn: { en: We read it together!, zh-Hans: 我们一起读完啦！, zh-Hant: 我們一起讀完啦！ }
+  readAloudCelebrated: { en: Shared reading complete!, zh-Hans: 亲子共读打卡成功！, zh-Hant: 親子共讀打卡成功！ }
+  radicalFamiliesTitle: { en: Radical Families, zh-Hans: 部首字族探索, zh-Hant: 部首字族探索 }
+  radicalFamiliesKicker: { en: Structural Literacy Quests, zh-Hans: 字族识字闯关, zh-Hant: 字族識字闖關 }
+  radicalFamiliesSubtitle:
+    en: Master groups of characters that share one meaning radical or sound building block in 3 quick stages.
+    zh-Hans: 按共同的意旁或声旁成组识字，分 3 个小步骤一次解锁整组字族。
+    zh-Hant: 按共同的意旁或聲旁成組識字，分 3 個小步驟一次解鎖整組字族。
+  radicalExploreAll: { en: All families, zh-Hans: 全部字族, zh-Hant: 全部字族 }
+  radicalCompleted: { en: quests done, zh-Hans: 组已完成, zh-Hant: 組已完成 }
+  radicalFilterAll: { en: All, zh-Hans: 全部, zh-Hant: 全部 }
+  radicalFilterSemantic: { en: Meaning radicals, zh-Hans: 意旁部首, zh-Hant: 意旁部首 }
+  radicalFilterPhonetic: { en: Sound families, zh-Hans: 声旁字族, zh-Hant: 聲旁字族 }
+  radicalQuestDone: { en: Done, zh-Hans: 已完成, zh-Hant: 已完成 }
+  radicalStartQuest: { en: Start quest, zh-Hans: 开始探索, zh-Hant: 開始探索 }
+  radicalReplayQuest: { en: Replay, zh-Hans: 再练一次, zh-Hant: 再練一次 }
+  radicalQuestKicker: { en: Radical Family Quest, zh-Hans: 字族探索闯关, zh-Hant: 字族探索闖關 }
+  radicalBackAll: { en: All families, zh-Hans: 返回字族列表, zh-Hant: 返回字族列表 }
+  radicalStageDiscover: { en: Discover, zh-Hans: 认识字族, zh-Hant: 認識字族 }
+  radicalStageSpot: { en: Spot parts, zh-Hans: 火眼金睛, zh-Hant: 火眼金睛 }
+  radicalStageInfer: { en: Infer meaning, zh-Hans: 以旁猜义, zh-Hant: 以旁猜義 }
+  radicalSideForm: { en: Side form, zh-Hans: 偏旁写法, zh-Hant: 偏旁寫法 }
+  radicalTapMembers:
+    en: Tap any character below to hear how it sounds and see its building blocks.
+    zh-Hans: 点击下方任意汉字听读音，观察它们的构字规律。
+    zh-Hant: 點擊下方任意漢字聽讀音，觀察它們的構字規律。
+  radicalInferPrompt: { en: "Use the highlighted building block to pick this character’s meaning:", zh-Hans: 结合高亮部件的线索，选出这个字的含义：, zh-Hant: 結合高亮部件的線索，選出這個字的含義： }
+  radicalFinishQuest: { en: Finish quest, zh-Hans: 完成字族闯关, zh-Hant: 完成字族闖關 }
+  radicalQuestComplete: { en: Radical Family Unlocked!, zh-Hans: 字族闯关成功！, zh-Hant: 字族闖關成功！ }
+  radicalNextFamily: { en: Next family, zh-Hans: 下一组字族, zh-Hant: 下一組字族 }
+
 

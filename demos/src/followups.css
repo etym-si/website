@@ -1,0 +1,553 @@
+/* Styles for Parent/Teacher Read-Aloud Toolbar & Semantic-Radical Family Quests.
+   Uses core design-system tokens (--surface, --surface-2, --border, --ink, --muted, --sky,
+   --jade, --cinnabar) for automatic light/dark mode parity, strict CSP, and forced-colors. */
+
+/* ---- Unit Mini-Reader Read-Aloud Toolbar & Synced Karaoke Highlight ---- */
+.reader-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+}
+
+.reader-tool-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.reader-tool-sep {
+  display: inline-block;
+  inline-size: 0;
+  block-size: 22px;
+  border-inline-start: 1.5px solid var(--border-strong);
+  margin-inline: 2px;
+}
+
+.reader-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-inline-size: 34px;
+  min-block-size: 34px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 13px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.reader-tool-btn.icon {
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+.reader-tool-btn.primary {
+  background: var(--sky);
+  border-color: var(--sky-dark);
+  color: #fff;
+}
+
+.reader-tool-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sky) 16%, var(--surface));
+  border-color: var(--sky);
+  color: var(--sky-text);
+  box-shadow: inset 0 0 0 1px var(--sky);
+}
+
+.reader-tool-btn.primary[aria-pressed="true"] {
+  background: var(--cinnabar);
+  border-color: var(--cinnabar-dark);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.reader-tool-btn[aria-disabled="true"] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.reader-tool-btn:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .reader-tool-btn:not([aria-disabled="true"]):hover {
+    border-color: var(--sky);
+  }
+}
+
+@media (pointer: coarse) {
+  .reader-tool-btn {
+    min-inline-size: 42px;
+    min-block-size: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reader-tool-btn,
+  .reader-char-btn,
+  .radical-card,
+  .radical-pill,
+  .radical-member-btn {
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+  }
+}
+
+.reader-status {
+  margin: 0;
+  min-block-size: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.reader-char-btn.is-reading {
+  background: var(--gold-soft);
+  border-color: var(--sky);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 30%, transparent);
+  transform: translateY(-2px);
+}
+
+.reader-char-btn.is-reading .reader-rt {
+  color: var(--sky-text);
+}
+
+.reader-spot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reader-finish-btn {
+  margin-inline-start: auto;
+}
+
+/* ---- Semantic-Radical Family Quests Strip (Review Studio) ---- */
+.radical-strip-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.radical-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.radical-strip-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.radical-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.radical-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--u, #0f766e) 35%, var(--border));
+  background: color-mix(in srgb, var(--u, #0f766e) 10%, var(--surface));
+  color: var(--ink);
+  font: 700 13px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.radical-pill.is-done {
+  border-color: var(--jade);
+  background: var(--jade-soft);
+}
+
+.radical-pill-glyph {
+  font-family: var(--font-kai);
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--u, #0f766e);
+}
+
+@media (hover: hover) {
+  .radical-pill:hover {
+    border-color: var(--u, #0f766e);
+    transform: translateY(-1px);
+  }
+}
+
+/* ---- Semantic-Radical Family Quests Dialog ---- */
+.radical-dialog {
+  max-width: min(820px, calc(100vw - 24px));
+}
+
+.radical-dialog .choices {
+  width: 100%;
+  max-width: 100%;
+}
+
+.radical-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.radical-intro {
+  margin: 0;
+}
+
+.radical-filters {
+  align-self: flex-start;
+}
+
+.radical-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.radical-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+}
+
+.radical-card.is-done {
+  border-color: color-mix(in srgb, var(--jade) 55%, var(--border));
+}
+
+.radical-card-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.radical-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 54px;
+  min-block-size: 54px;
+  padding: 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--u, #0f766e) 14%, var(--surface));
+  border: 1.5px solid color-mix(in srgb, var(--u, #0f766e) 35%, transparent);
+  color: var(--u, #0f766e);
+}
+
+.radical-emblem-main {
+  font-family: var(--font-kai);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.radical-emblem-var {
+  font-family: var(--font-kai);
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+.radical-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.radical-done-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--jade-soft);
+  color: var(--jade-text);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.radical-card-clue {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.radical-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.radical-card-foot .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.radical-preview-chars {
+  font-family: var(--font-kai);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* ---- 3-Stage Quest View ---- */
+.radical-quest-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.radical-steps {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.radical-step {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.radical-step.on {
+  background: color-mix(in srgb, var(--sky) 15%, var(--surface));
+  border-color: var(--sky);
+  color: var(--sky-text);
+}
+
+.radical-step.done {
+  background: var(--jade-soft);
+  border-color: var(--jade);
+  color: var(--jade-text);
+}
+
+.radical-hero-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--u, #0f766e) 11%, var(--surface));
+  border: 1.5px solid color-mix(in srgb, var(--u, #0f766e) 30%, var(--border));
+  flex-wrap: wrap;
+}
+
+.radical-hero-glyph-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.radical-hero-glyph {
+  font-family: var(--font-kai);
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--u, #0f766e);
+}
+
+.radical-hero-alt {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.radical-hero-copy {
+  flex: 1 1 240px;
+}
+
+.radical-hero-clue {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.radical-member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 10px;
+}
+
+.radical-member-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: center;
+}
+
+.radical-member-btn.is-learned {
+  border-color: color-mix(in srgb, var(--jade) 50%, var(--border));
+}
+
+@media (hover: hover) {
+  .radical-member-btn:hover {
+    border-color: var(--sky);
+    transform: translateY(-1px);
+  }
+}
+
+.radical-member-char {
+  font-family: var(--font-kai);
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.radical-member-py {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sky-text);
+}
+
+.radical-member-en {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.radical-stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.radical-stage-prompt {
+  margin: 0;
+  font-size: 18px;
+}
+
+.radical-infer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+}
+
+.radical-infer-glyph {
+  font-family: var(--font-kai);
+  font-size: 62px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.radical-clue-formula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.radical-part-chip {
+  font-family: var(--font-kai);
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.radical-part-chip.is-focus {
+  background: color-mix(in srgb, var(--sky) 16%, var(--surface));
+  border-color: var(--sky);
+  color: var(--sky-text);
+}
+
+.radical-plus {
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.radical-complete {
+  padding-block: 10px;
+}
+
+/* ---- Kid Mode Scaling ---- */
+:root[data-learner="kid"] .reader-tool-btn {
+  min-inline-size: 42px;
+  min-block-size: 42px;
+  font-size: 14px;
+}
+
+:root[data-learner="kid"] .radical-member-char {
+  font-size: 40px;
+}
+
+@media (forced-colors: active) {
+  .reader-tool-btn[aria-pressed="true"],
+  .reader-char-btn.is-reading,
+  .radical-part-chip.is-focus {
+    border-color: Highlight;
+    color: HighlightText;
+    background: Highlight;
+  }
+  .reader-tool-sep {
+    border-inline-start-color: ButtonText;
+  }
+}

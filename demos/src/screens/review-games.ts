@@ -12,6 +12,7 @@ import type { CollectionBundle } from '../../shared/bundle-types.ts';
 import { button } from '../ui/common';
 import { renderComponentSpotter } from '../ui/component-spotter';
 import { renderPhraseBuilder } from '../ui/phrase-builder';
+import { openRadicalQuestsDialog, renderRadicalFamilyStrip } from '../ui/radical-quests';
 import { chooseByNumber } from '../ui/recall';
 import { exampleLine, studyError, toneNote } from '../ui/study';
 import { renderToneExercise } from '../ui/tone-contour';
@@ -204,7 +205,9 @@ export function runComponentSession(preferredKeys: string[], deps: ReviewGameDep
     });
     deps.setCleanup(widget.cleanup);
 
+    const strip = renderRadicalFamilyStrip(deps.coll, (id) => openRadicalQuestsDialog(id));
     deps.stageHost.replaceChildren(
+      ...(strip ? [strip] : []),
       h('div', { class: 'today-top', style: { width: '100%' } },
         h('h2', { class: 'prompt', style: { margin: '0' } }, t('qSpotComponent')),
         h('span', { class: 'lesson-step-count num' }, `${idx + 1} / ${rounds.length}`)),

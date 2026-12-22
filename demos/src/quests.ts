@@ -13,6 +13,7 @@ export interface HabitState {
   tracedToday: number;
   bestComboToday: number;
   questBonusClaimed: boolean;
+  radicalQuests?: string[];
 }
 
 export type RankKey = 'rankApprentice' | 'rankExplorer' | 'rankKeeper' | 'rankScribe';
