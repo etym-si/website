@@ -10,16 +10,21 @@ import { attachLightDismiss } from './pack-inspector';
 import { loadingStudy, studyError } from './study';
 import { symbol } from './tracks';
 
+function stickerPos(index: number): string {
+  return `${(index % 4) * 100 / 3}% ${Math.floor(index / 4) * 100 / 3}%`;
+}
+
 export function sticker(index: number): HTMLElement {
   return h('span', { class: 'collectible', 'aria-hidden': 'true',
-    style: { backgroundPosition: `${(index % 4) * 100 / 3}% ${Math.floor(index / 4) * 100 / 3}%` } });
+    style: { backgroundPosition: stickerPos(index) } });
 }
 
 export function openHunt(startInAlbum = false): void {
   const board = h('div', { class: 'hunt-board' }, loadingStudy());
   const heading = h('h2', { id: 'hunt-title' }, t(startInAlbum ? 'myAlbum' : 'dailyTreasure'));
+  const badge = sticker(startInAlbum ? 13 : 12);
   const dialog = h('dialog', { class: 'hunt', 'aria-labelledby': heading.id },
-    h('div', { class: 'hunt-head' }, sticker(startInAlbum ? 13 : 12), heading,
+    h('div', { class: 'hunt-head' }, badge, heading,
       h('button', { type: 'button', class: 'icon-close', 'aria-label': t('close'), onclick: () => dialog.close() }, '✕')), board);
   attachLightDismiss(dialog);
   const close = () => dialog.close();
@@ -44,6 +49,7 @@ export function openHunt(startInAlbum = false): void {
     function album(): void {
       const { earned = [], lastHunt } = progress().album ?? {};
       const done = lastHunt === todayKey();
+      badge.style.backgroundPosition = stickerPos(13);
       heading.textContent = `${t('myAlbum')} · ${earned.length}/${pictures.length}`;
       const caption = h('p', { role: 'status' }, earned.length ? t('stickerListen') : t('stickerHint'));
       board.replaceChildren(h('div', { class: 'album' }, ...pictures.map((ch, i) => {
@@ -61,6 +67,7 @@ export function openHunt(startInAlbum = false): void {
       const xp = finishHunt(date);
       const prize = sign(hunt.prize);
       const label = xp && !hunt.completed ? t('stickerEarned') : t('stickerDone');
+      badge.style.backgroundPosition = stickerPos(12);
       heading.textContent = t('dailyTreasure');
       const next = action(t('myAlbum'), album);
       const earned = progress().album?.earned.includes(hunt.prize);
@@ -78,6 +85,7 @@ export function openHunt(startInAlbum = false): void {
       const { target, choices } = hunt.rounds[index];
       const word = sign(target);
       const last = index === hunt.rounds.length - 1;
+      badge.style.backgroundPosition = stickerPos(12);
       heading.textContent = `${t('dailyTreasure')} · ${index + 1}/${hunt.rounds.length}`;
       const feedback = h('div', { role: 'status', class: 'hunt-feedback' }, t('stickerHint'));
       const answers = h('div', { class: 'hunt-options' });

@@ -420,9 +420,9 @@ dialog::backdrop {
   background: var(--surface);
 }
 .settings-head h1 { margin: 0; font-size: 19px; }
-.settings-body { padding: 16px 20px 22px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; max-height: calc(90vh - 74px); }
+.settings-body { padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; max-height: calc(90dvh - 74px); }
 .settings-section { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1.5px solid var(--border); }
-.settings-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.settings-section:last-child { border-bottom: 0; padding-bottom: 4px; }
 .settings-section h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .setting-label { font-weight: 800; font-size: 14.5px; }
@@ -433,7 +433,7 @@ dialog::backdrop {
   border-radius: 12px;
   padding: 7px 12px;
   font-weight: 700;
-  max-width: 280px;
+  max-width: min(340px, 100%);
 }
 .settings-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .setting-status { margin: 2px 0 0; font-weight: 800; font-size: 13.5px; min-height: 1.2em; }

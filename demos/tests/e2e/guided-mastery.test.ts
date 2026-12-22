@@ -382,7 +382,10 @@ test('The daily picture hunt allows retries and preserves a single award through
         await p.locator('.hunt-board .btn-primary').click();
       }
       await p.locator('.is-new .collectible').waitFor();
+      const huntBadgePos = await p.locator('.hunt-head .collectible').evaluate((el) => getComputedStyle(el).backgroundPosition);
       await p.locator('.hunt-board .btn-primary').click();
+      const albumBadgePos = await p.locator('.hunt-head .collectible').evaluate((el) => getComputedStyle(el).backgroundPosition);
+      assert.notEqual(albumBadgePos, huntBadgePos, 'header badge icon should switch from chest to star in album view');
       await p.locator('.album button').click();
       await p.keyboard.press('Escape');
       await p.locator('.hunt').waitFor({ state: 'detached' });
@@ -391,6 +394,8 @@ test('The daily picture hunt allows retries and preserves a single award through
     const xp = await p.locator('.stat.xp').textContent();
     assert.equal(xp, '⭐ 6');
     assert.equal(await p.locator('.album-count').innerText(), '1/12');
+    const doneDisplay = await p.locator('.chest-done').evaluate((el) => getComputedStyle(el).display);
+    assert.equal(doneDisplay, 'grid');
     await p.getByRole('button', { name: 'Adults' }).click();
     await p.reload();
     await p.locator('.journal .history-strip .glyph-svg').first().waitFor();
@@ -476,3 +481,80 @@ test('Switching tracks preserves a separate unfinished lesson for each age group
     }
   });
 });
+
+test('Active XP/streak/due badges, hero artwork proportions, compact controls, and Kids trail backdrop hold across viewports', async () => {
+  await visit('#/', async p => {
+    // Earn real XP + streak via Daily Treasure so .stat-group renders in the topbar
+    await p.locator('.play-tile').first().click();
+    for (let r = 0; r < 3; r++) {
+      await p.locator('.hunt-options button').first().waitFor({ timeout: 10000 });
+      const count = await p.locator('.hunt-options button:enabled').count();
+      for (let i = 0; i < count; i++) {
+        await p.locator('.hunt-options button:enabled').first().click();
+        if (await p.locator('.hunt-board .btn-primary:visible').count()) {
+          await p.locator('.hunt-board .btn-primary:visible').click();
+          break;
+        }
+      }
+    }
+    await p.locator('.is-new .collectible').waitFor({ timeout: 10000 });
+    await p.keyboard.press('Escape');
+    await p.locator('.hunt').waitFor({ state: 'detached' });
+
+    // Add a real character to the review deck so the Review due badge also renders
+    await p.goto(server.url + '#/theater/han/%E6%97%A5');
+    await p.locator('.info-actions button', { hasText: 'Add to review deck' }).click({ timeout: 15000 });
+    await p.goto(server.url + '#/');
+
+    for (const track of ['kid', 'standard']) {
+      await p.locator(`.topbar [data-track="${track}"]`).click();
+      await p.locator(track === 'kid' ? '.sky-word' : '.journal-word').first().waitFor();
+      for (const width of [320, 390, 680, 768, 820, 850, 965, 1000, 1001, 1024, 1160, 1161, 1201, 1260, 1261, 1350, 1351, 1366, 1440]) {
+        await p.setViewportSize({ width, height: 860 });
+        const check = await p.evaluate(async () => {
+          const art = document.querySelector<HTMLImageElement>('.hero img')!;
+          await art.decode();
+          await document.fonts.ready;
+          const issues: string[] = [];
+          if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('horizontal overflow');
+          const fit = getComputedStyle(art).objectFit;
+          if (fit === 'fill') issues.push(`hero artwork stretched with object-fit: ${fit}`);
+          const navItems = [...document.querySelectorAll('header .topbar-left a, header .topbar-left button, header .topbar-right > *')]
+            .filter(el => !!el.getClientRects().length)
+            .map(el => ({ box: el.getBoundingClientRect(), name: (el.textContent || el.className).trim().slice(0, 24) }));
+          for (const [i, a] of navItems.entries()) {
+            for (const b of navItems.slice(i + 1)) {
+              if (Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 1 &&
+                  Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 1) {
+                issues.push(`header overlap: ${a.name} / ${b.name}`);
+              }
+            }
+          }
+          if (innerWidth === 1024 && getComputedStyle(document.querySelector('.topbar .nav-list')!).display === 'none') {
+            issues.push('desktop nav hidden prematurely at 1024px');
+          }
+          if (innerWidth === 320) {
+            for (const chip of document.querySelectorAll<HTMLElement>('.topbar-right > .chip')) {
+              const r = chip.getBoundingClientRect();
+              if (Math.abs(r.width - r.height) > 1) issues.push(`non-circular chip ${Math.round(r.width)}x${Math.round(r.height)}`);
+            }
+          }
+          return issues;
+        });
+        assert.deepEqual(check, [], `${track} at ${width}px: ${check.join(', ')}`);
+      }
+    }
+
+    // Verify Kids Learn Path mounts trail artwork on .nodes (never clipped behind multi-line .unit-banner)
+    await p.locator('.topbar [data-track="kid"]').click();
+    await p.goto(server.url + '#/learn/film-36');
+    await p.locator('.unit .nodes').first().waitFor({ timeout: 10000 });
+    const trail = await p.evaluate(() => ({
+      unitBg: getComputedStyle(document.querySelector('.unit')!).backgroundImage,
+      nodesBg: getComputedStyle(document.querySelector('.unit .nodes')!).backgroundImage,
+    }));
+    assert.equal(trail.unitBg, 'none');
+    assert.match(trail.nodesBg, /url\(/);
+  });
+});
+
