@@ -273,7 +273,7 @@ function renderExercise(ex: Ex, host: HTMLElement, api: ExApi, ctx: Ctx): () => 
         promptEl(t('qListen')),
         h('div', { class: 'q-art listen-row' },
           speakerButton(playNormal, true),
-          h('button', { type: 'button', class: 'btn btn-secondary small', 'aria-label': t('listenSlow'), onclick: playSlow }, `🐢 ${t('listenSlow')}`)),
+          h('button', { type: 'button', class: 'btn btn-secondary small', 'aria-label': t('listenSlow'), onclick: playSlow }, t('listenSlow'))),
         transcript(reading(ctx, key)), charChoices(ctx, key, api, 4),
       );
       const timer = setTimeout(playNormal, 320);
@@ -304,7 +304,7 @@ function meet(ctx: Ctx, key: string, host: HTMLElement, api: ExApi): () => void 
             class: 'btn btn-secondary small',
             'aria-label': t('listenSlow'),
             onclick: () => void ctx.audio.say(key, true),
-          }, `🐢 ${t('listenSlow')}`)),
+          }, t('listenSlow'))),
         h('div', { class: 'meet-meaning-row' },
           h('span', { class: 'meet-meaning' }, tx(b.meaning)),
           originBadge(b.origin?.type)))),

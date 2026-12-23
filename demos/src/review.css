@@ -1,0 +1,49 @@
+/* One illustration at two scales: a scene on Review and a small guide on the path. */
+.guide-scene.review-empty { position: relative; display: block; padding: 0; background: #c1ede8; width: 100%; overflow: hidden; border-radius: inherit; }
+.guide-scene .valley { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.guide-scene .mascot { position: absolute; top: 50%; right: 6%; translate: 0 -50%; height: 88%; width: 32%; }
+.review-stage { scroll-margin-block-start: 100px; }
+.review-stage:has(.guide-scene) { display: block; padding: 0; }
+.guide-scene .guide-copy {
+  position: relative; display: flex; flex-direction: column; text-align: start; align-items: flex-start; justify-content: center;
+  min-height: 250px; padding: 2rem 40% 2rem 5%; gap: 12px; color: var(--ocean);
+}
+.guide-scene h2 { font: 600 clamp(1.7rem, 3vw, 2.3rem)/1.08 var(--display); margin: 0; text-wrap: balance; }
+.guide-scene .study-note { color: inherit; margin: 0; font-weight: 700; max-width: 42ch; text-align: inherit; }
+.guide-scene .hero-cta-row { margin: 6px 0 0; }
+.guide-scene .btn-primary { background: var(--jade); color: white; box-shadow: 0 4px var(--jade-dark); }
+.guide-scene .btn-secondary { background: #fffef5; color: var(--ocean); border-color: #b8d4d7; box-shadow: 0 4px #9cbec4; }
+.guide-scene .btn { min-height: 46px; font-size: 1rem; }
+.guide-scene .btn:focus-visible { outline: 3px solid var(--ocean); }
+.review-page .review-modes { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }
+.review-modes .tab { display: flex; align-items: center; gap: .45rem; justify-content: center; min-height: 46px; padding: 6px; white-space: normal; }
+.review-modes svg { flex: none; width: 20px; height: 20px; }
+.review-page .review-head-row { align-items: center; }
+.review-page .review-head-row > div:first-child { flex: 1 1 18rem; }
+.review-picker { font: 600 1.35rem/1.2 var(--display); margin: 24px 0 12px; }
+.review-page .review-empty:not(:has(.mascot)) .hero-cta-row { justify-content: center; }
+.path-side > .mascot { align-self: center; }
+.speaker { padding: 0; }
+.speaker svg { width: 1.12em; height: 1.12em; }
+.guide-audio-icon svg { width: 1.3em; height: 1.3em; }
+@media (max-width: 800px) {
+  .review-page .review-modes { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 620px) {
+  .review-page .review-modes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .review-page .review-head-row { gap: 8px; }
+  .review-page .review-sub { display: none; }
+  .guide-scene .guide-copy { padding: 126px 14px 22px; min-height: 0; align-items: center; text-align: center; gap: 6px; }
+  .guide-scene .mascot { top: 8px; right: 50%; translate: 50% 0; height: 116px; width: 116px; }
+  .guide-scene .hero-cta-row { justify-content: center; gap: 10px; }
+  .guide-scene .btn { padding-inline: 12px; font-size: .93rem; }
+  .guide-scene .study-note { font-size: .95rem; }
+  .guide-scene h2 { font-size: 1.5rem; }
+  .review-modes .tab { font-size: .875rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-scene .mascot { animation: guide-arrive .65s ease-out; }
+  .mascot-cheer { animation: guide-cheer .58s ease-out; }
+  @keyframes guide-arrive { from { transform: translate(9px,8px) rotate(2deg); } }
+  @keyframes guide-cheer { 45% { transform: translateY(-5%) rotate(-3deg); } }
+}

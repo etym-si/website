@@ -60,7 +60,7 @@ export class Player {
   private _speed = 1;
   private _paused = false;
   private readonly clock: SVGGElement;
-  readonly reduced = prefersReducedMotion();
+  get reduced(): boolean { return prefersReducedMotion(); }
 
   constructor(readonly stage: Stage, private hooks: PlayerHooks = {}) {
     this.clock = s('g', { class: 'clock' });
@@ -92,13 +92,19 @@ export class Player {
 
   stop(): void {
     this.gen += 1;
-    for (const a of [...this.running, ...this.loops]) a.cancel();
+    for (const a of this.running) a.cancel();
     this.running.clear();
-    this.loops.clear();
+    this.endAmbience();
     this.pendingSpeech = null;
     this.speakingNarration = false;
     this._paused = false;
     cancelSpeech();
+  }
+
+  private endAmbience(): void {
+    for (const a of this.loops) a.cancel();
+    this.loops.clear();
+    for (const actor of this.stage.actors.values()) actor.pic.classList.remove('ambient-on');
   }
 
   private async finishSpeech(gen: number): Promise<void> {
@@ -132,6 +138,9 @@ export class Player {
     } catch (e) {
       if (e instanceof Stopped || gen !== this.gen) return false;
       throw e;
+    } finally {
+      // A stopped run may finish after another script has already started.
+      if (gen === this.gen) this.endAmbience();
     }
   }
 
@@ -143,7 +152,15 @@ export class Player {
 
   private anim(el: Element, frames: Keyframe[], ms: number, gen: number, opts: KeyframeAnimationOptions = {}): Promise<void> {
     this.check(gen);
-    const duration = Math.max(1, this.reduced ? Math.min(ms, 150) : ms);
+    const reduced = this.reduced;
+    const duration = Math.max(1, reduced ? Math.min(ms, 150) : ms);
+    if (reduced && frames.some(f => f.transform || f.filter)) {
+      // Keep the final pose, including rotations that explain a glyph, without
+      // sweeping across the stage. Opacity changes still fade into place.
+      const { transform, filter } = frames[frames.length - 1];
+      frames = frames.map(f => ({ ...f, transform, filter }));
+      opts = { ...opts, easing: 'linear' };
+    }
     const a = el.animate(frames, { duration, fill: 'forwards', easing: 'ease-in-out', ...opts });
     a.playbackRate = this._speed;
     if (this._paused) a.pause();
@@ -366,6 +383,13 @@ export class Player {
     a.partPoses.clear();
     a.picSpin.replaceChildren(s('g', { transform: `scale(${a.size / 300}) translate(-150,-150)` }, buildPicture(def.tree)));
     a.pic.classList.add('ambient-on');
+    for (const effect of a.picSpin.getAnimations({ subtree: true })) {
+      effect.playbackRate = this._speed;
+      if (this._paused) effect.pause();
+      this.loops.add(effect);
+      const remove = () => this.loops.delete(effect);
+      void effect.finished.then(remove, remove);
+    }
     await this.anim(a.pic, [
       { opacity: 0, transform: 'scale(0.4)' },
       { opacity: 1, transform: 'scale(1.08)', offset: 0.7 },
@@ -407,8 +431,8 @@ export class Player {
           { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' },
           { opacity: 0, transform: 'scale(1.12)', filter: 'blur(6px)' }], 560, gen, { easing: 'ease-in' }).then(() => old.wrap.remove())
       : Promise.resolve();
-    await this.wait(180, gen);
-    await Promise.all([out, this.drawGlyph(a, next, ms, gen)]);
+    const incoming = this.wait(180, gen).then(() => this.drawGlyph(a, next, ms, gen));
+    await Promise.all([out, incoming]);
   }
 
   private async tag(a: Actor, key: string, hold: number, dx: number, dy: number, gen: number): Promise<void> {

@@ -3,7 +3,8 @@ import { exampleLine } from '../ui/study';
 // side-by-side or animated, practice writing strokes, explore component breakdowns and character families.
 import { h, s } from '../dom';
 import { signText, t, tx } from '../i18n';
-import { button, header, mobileTabBar, scriptViewer, setPageTitle, siteFooter, speakerButton, timeline } from '../ui/common';
+import { stagePresentation } from '../ui/stage-presentation';
+import { header, mobileTabBar, scriptViewer, setPageTitle, siteFooter, speakerButton, timeline } from '../ui/common';
 import { Stage } from '../engine/stage';
 import { Player } from '../engine/player';
 import { withoutNarration } from '../engine/narration';
@@ -110,7 +111,6 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
   const writeHost = h('div', { class: 'write-host', hidden: true });
   const viewer = scriptViewer(false);
 
-  const playBtn = button(`⏸ ${t('pause')}`, () => togglePause(), 'secondary');
   const speedBtns = [0.5, 1, 1.5, 2].map((x) =>
     h('button', { type: 'button', class: `chip num ${x === speed ? 'on' : ''}`, onclick: () => setSpeed(x) }, `${x}×`),
   );
@@ -126,12 +126,10 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
     },
   }, `🗣️ ${t('narration')}`);
   const controls = h('div', { class: 'controls' },
-    playBtn,
-    button(`⟲ ${t('replay')}`, () => void load(current), 'secondary'),
     h('div', { class: 'seg', role: 'group', 'aria-label': t('speed') }, ...speedBtns),
     narrBtn);
 
-  const evoPane = h('div', { class: 'evo-pane' }, stageBox, caption, tlHost, controls, evoStripHost);
+  const evoPane = h('div', { class: 'evo-pane' }, stageBox, caption, controls, tlHost, evoStripHost);
   const infoCard = h('div', { class: 'info-card' });
 
   setPageTitle(t('theaterTitle'));
@@ -174,7 +172,7 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
   };
 
   const player = new Player(stage, {
-    onStep: (i) => viewer.highlight(i),
+    onStep: (i) => { presentation.step(i); viewer.highlight(i); },
     onCaption: (text) => {
       caption.textContent = text ?? '';
       caption.classList.toggle('show', !!text);
@@ -190,17 +188,14 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
     },
   });
   player.setSpeed(speed);
+  const presentation = stagePresentation(stageBox, stage, player, () => select(current));
+  controls.prepend(presentation.play, presentation.replay);
+  writeTabBtn.disabled = true;
 
   function setSpeed(x: number) {
     speed = x;
     player.setSpeed(x);
     speedBtns.forEach((b, i) => b.classList.toggle('on', [0.5, 1, 1.5, 2][i] === x));
-  }
-
-  function togglePause() {
-    if (player.paused) player.resume();
-    else player.pause();
-    playBtn.textContent = player.paused ? `▶ ${t('play')}` : `⏸ ${t('pause')}`;
   }
 
   function setViewMode(mode: 'evolution' | 'write') {
@@ -213,6 +208,7 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
     writeHost.hidden = mode !== 'write';
     if (mode === 'write') {
       player.pause();
+      presentation.sync();
       mountWritingPad();
     } else {
       writePad?.destroy();
@@ -263,10 +259,10 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
     tl?.set(stageId, form?.variant);
     setActiveEvoCard(stageId);
     card.show(b.cards[stageId]?.[0] ?? null, b);
+    presentation.inspect();
+    void player.play(step, signSource(b, sys, { audio: false }));
     caption.textContent = meta ? `${meta.icon} ${tx(meta.name)} — ${tx(meta.era)}` : '';
     caption.classList.toggle('show', !!caption.textContent);
-    playBtn.textContent = `▶ ${t('play')}`;
-    void player.play(step, signSource(b, sys, { audio: false }));
   }
 
   function renderEvoStrip(b: SignBundle, sys: SystemB) {
@@ -495,7 +491,7 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
             class: 'btn btn-secondary small',
             'aria-label': t('listenSlow'),
             onclick: () => speakChar(true),
-          }, `🐢 ${t('listenSlow')}`),
+          }, t('listenSlow')),
           originBadge(b.origin?.type)),
         h('div', { class: 'info-actions' }, deckBtn, lessonBtn),
         h('p', { class: 'info-fact' }, tx(b.fact)),
@@ -509,7 +505,15 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
     );
   }
 
-  async function load(key: string) {
+  let sequence = 0;
+  function load(key: string) {
+    const request = ++sequence;
+    if (key) void prepare(key, request).catch(() => { if (alive && request === sequence) presentation.fail(); });
+  }
+  async function prepare(key: string, request: number) {
+    presentation.loading();
+    bundle = null;
+    writeTabBtn.disabled = true;
     current = key;
     pickBtns.forEach((b, k) => b.classList.toggle('on', k === key));
     const slash = key.indexOf('/');
@@ -517,10 +521,11 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
     player.stop();
     card.show(null, null);
     const found = await findSign(key);
-    if (!found) return;
+    if (!found) throw new Error(t('studyError'));
     if (!currentColl) setCollection(found.collection);
     const b = await loadSign(found.summary);
-    if (!alive || current !== key) return;
+    if (!alive || request !== sequence) return;
+    writeTabBtn.disabled = false;
     bundle = b;
     seen = {};
     const sys = system(b.system);
@@ -537,11 +542,13 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
     if (!narration) steps = withoutNarration(steps);
     viewer.load(steps);
 
+    if (startOverlay.isConnected || viewMode === 'write') presentation.preview(b);
+    if (startOverlay.isConnected) return;
     if (viewMode === 'write') {
       mountWritingPad();
       return;
     }
-    playBtn.textContent = `⏸ ${t('pause')}`;
+    presentation.begin(b, steps);
     await player.play(steps, signSource(b, sys));
   }
 
@@ -583,17 +590,18 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
     setCollection(coll);
     current = found ? found.summary.key : coll.units[0]?.signs[0] ?? '';
     return current;
-  })();
+  })().catch(() => { if (alive) presentation.fail(); return ''; });
 
   startOverlay.addEventListener('click', () => {
     startOverlay.remove();
+    presentation.loading();
     void ready.then((key) => { if (alive && key) select(key); });
   });
   void ready.then((key) => {
     if (!key || !startOverlay.isConnected) return;
     const activated = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
     if (activated) select(key);
-    else pickBtns.forEach((b, k) => b.classList.toggle('on', k === key));
+    else void load(key);
   });
 
   return () => {

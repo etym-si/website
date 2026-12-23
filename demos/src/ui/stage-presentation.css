@@ -1,0 +1,69 @@
+/* The stage remains a single, reserved rectangle throughout buffering and playback. */
+.stage-box[aria-busy="true"] .stage-svg { visibility: hidden; }
+.stage-preview,
+.stage-box > .stage-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.stage-preview { background: var(--paper); grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.stage-preview > svg { inline-size: 92%; block-size: 80%; }
+.stage-preview .preview-wash { fill: var(--jade); opacity: .16; }
+.stage-preview .preview-wash:nth-of-type(2) { fill: var(--cinnabar); }
+.stage-preview .preview-wash:nth-of-type(3) { fill: var(--sky); }
+.stage-box > .stage-status {
+  margin: 0;
+  padding: .5rem;
+  font-weight: 800;
+  color: var(--stage-ink);
+  align-content: center;
+  pointer-events: auto;
+}
+.stage-box .stage-status .study-loading { margin: 0; }
+.stage-box .study-loading progress { margin: .35rem auto 0; accent-color: var(--cinnabar); }
+.stage-box:has(.start-overlay) .stage-preview,
+.stage-box:has(.start-overlay) .stage-status,
+.stage-box[aria-busy="true"] .stage-preview { inset-block-end: max(28%, 5.5rem); }
+.stage-preview + .stage-status { inset-block-start: min(72%, 100% - 5.5rem); }
+.stage-box .start-overlay {
+  z-index: 3;
+  background: transparent;
+  align-items: end;
+  padding-block-end: 1rem;
+}
+.stage-box .start-overlay:focus-visible { outline-offset: -6px; }
+.stage-box .start-overlay span {
+  block-size: clamp(2.75rem, 8dvh, 4.5rem);
+  inline-size: auto;
+  aspect-ratio: 1;
+  padding-inline-start: .12em;
+  font-size: clamp(1.375rem, 4dvh, 2.25rem);
+}
+.stage-box .start-overlay:hover span { background: var(--cinnabar-dark); }
+:is(.story-main, .evo-pane) .controls { margin-block-start: .625rem; }
+:is(.story-main, .evo-pane) .controls > .btn:first-child { min-inline-size: 7.5rem; }
+:is(.story-main, .evo-pane) .caption {
+  min-block-size: calc(2lh + 1rem);
+  padding-block: .375rem;
+  font-size: 1.0625rem;
+}
+:is(.story-main, .theater-main) .story-topic { min-block-size: 2.5rem; }
+
+@media (min-width: 821px) {
+  :is(.story, .theater) { padding-block-start: .625rem; }
+  :is(.story, .theater) .page-title { margin: 0 0 .5rem; }
+  .theater .theater-top { margin-block-end: .5rem; }
+  .theater .theater-main { gap: .625rem; min-inline-size: 0; }
+  .theater-main .story-topic, .theater-top .tabs { margin-block-end: 0; }
+  .theater-top .tabs { min-block-size: 2.75rem; }
+  .story .tabs { min-block-size: 5.5rem; align-content: center; margin-block-end: .5rem; }
+  .story .tab { padding-block: .375rem; }
+  .story-main .stage-box { max-block-size: max(15rem, 100svh - 27rem); }
+  .evo-pane .stage-box { max-block-size: max(15rem, 100svh - 25rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-box .study-loading progress { display: none; }
+}

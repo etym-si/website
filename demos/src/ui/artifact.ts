@@ -1,6 +1,6 @@
 // "Real artifact" polaroid card + close-up dialog with red highlight circles & zoomed carving comparison.
 // Cards are compiled (see tools/compile/cards.ts); the honesty badge and every text come from the bundle.
-import { h, s } from '../dom';
+import { h, s, prefersReducedMotion } from '../dom';
 import { signText, t, txShown, type L10n } from '../i18n';
 import { chime } from '../audio';
 import { buildHist, showInstant } from '../glyphs';
@@ -159,9 +159,10 @@ export function artifactCard(onModal?: (open: boolean) => void): { el: HTMLEleme
       el.replaceChildren(thumb, h('span', { class: 'a-meta' }, badge(a.kind), h('span', { class: 'a-title' }, title), h('span', { class: 'a-more' }, `${t('lookCloser')} →`)));
       el.classList.remove('hidden');
       el.setAttribute('aria-label', `${title}. ${t('lookCloser')}`);
+      if (prefersReducedMotion()) return;
       el.animate([
-        { opacity: 0, transform: 'translateX(-30px) rotate(-6deg)' },
-        { opacity: 1, transform: 'translateX(0) rotate(-2deg)' }], { duration: 450, easing: 'cubic-bezier(.3,1.4,.6,1)' });
+        { opacity: 0, transform: 'translateY(4px) rotate(-2deg)' },
+        { opacity: 1, transform: 'translateX(0) rotate(-2deg)' }], { duration: 220, easing: 'ease-out' });
     },
   };
 }

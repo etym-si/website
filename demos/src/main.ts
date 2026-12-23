@@ -8,6 +8,7 @@ import './followups.css';
 import './tracks.css';
 import './adventure.css';
 import './kid-week.css';
+import './review.css';
 import { cancelSpeech } from './audio';
 import { defaultCollectionId, defaultSystemId } from './content';
 import { onProgressChange } from './progress';

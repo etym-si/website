@@ -98,7 +98,7 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
             ? h('a', { href: `#/review/${coll.id}`, class: 'btn btn-primary small' }, `🧠 ${t('reviewNow')} (${due})`)
             : h('a', { href: `#/review/${coll.id}`, class: 'btn btn-secondary small' }, `🧠 ${t('navReview')}`)),
         dailyQuestsCard(),
-        mascot(96),
+        mascot(96) ?? '',
         h('p', { class: 'bubble' }, t('mascotHello')),
       );
     };
