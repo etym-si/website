@@ -362,3 +362,23 @@ test('opening the tone guide does not allow a shortcut to submit a hidden answer
     assert.equal(await p.locator('.review-feedback').isVisible(), true);
   });
 });
+
+test('Kids finish short tone practice without counting partial or repeated rounds as extra days', async () => {
+  await visit('#/', async p => {
+    for (const earned of [0, 1]) {
+      await p.locator('.play-tile[href$="mode=tones"]').click();
+      for (let i = 1; i <= 4; i++) {
+        await p.locator('.tone-choice:enabled').first().waitFor();
+        assert.equal(await p.locator('.lesson-step-count').innerText(), `${i} / 4`);
+        const answer = await p.locator('.tone-choices').getAttribute('data-answer');
+        assert.ok(answer);
+        await p.locator('.tone-choice', { hasText: answer }).first().click();
+        assert.equal(await p.locator('.today-card progress').getAttribute('value'), String(earned));
+        await p.locator('.review-feedback button.btn-primary').click();
+      }
+      await p.getByRole('link', { name: 'Finish for today' }).click();
+      assert.equal(await p.locator('.kid-week progress').getAttribute('value'), '1');
+      assert.equal(await p.locator('.kid-week .complete').count(), 1);
+    }
+  });
+});

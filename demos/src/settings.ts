@@ -1,5 +1,7 @@
 // User settings (UI language, character script, sound, narrator voices, theme, and daily goal).
 // Persisted locally; validated on load.
+import { kidPreferences, type KidGoal } from './kid-week';
+
 export type Lang = 'en' | 'zh';
 export type Script = 'simp' | 'trad';
 export type TtsMode = 'pack' | 'live' | 'kokoro';
@@ -16,6 +18,8 @@ export interface Settings {
   ttsMode: TtsMode;
   theme: Theme;
   dailyGoal: number;
+  kidGoal: KidGoal;
+  weekStart: number;
   learnerMode: LearnerMode;
 }
 
@@ -33,6 +37,7 @@ const DEFAULTS: Settings = {
   ttsMode: 'pack',
   theme: 'system',
   dailyGoal: 10,
+  ...kidPreferences(undefined, undefined),
   learnerMode: 'standard',
 };
 
@@ -63,6 +68,7 @@ function load(): Settings {
       ttsMode,
       theme,
       dailyGoal,
+      ...kidPreferences(o.kidGoal, o.weekStart),
       learnerMode,
     };
   } catch {
@@ -104,6 +110,7 @@ export function updateSettings(patch: Partial<Settings>): void {
   if (patch.dailyGoal !== undefined && !VALID_GOALS.has(patch.dailyGoal)) {
     next.dailyGoal = DEFAULTS.dailyGoal;
   }
+  Object.assign(next, kidPreferences(next.kidGoal, next.weekStart));
   current = next;
   try {
     localStorage.setItem(KEY, JSON.stringify(current));

@@ -2,6 +2,8 @@
 
 Start with the 36-character course or choose a theme in the larger course. A lesson introduces each character, checks its meaning and pronunciation, then asks you to supply it in a short phrase. Each unit review begins with a different text to check comprehension. The app remembers the last unfinished lesson on this device. A wrong answer stays in the retry queue and schedules an earlier review even after a successful retry.
 
+In Kids mode, open **My week → Set our schedule** to choose the first weekday and two, three or four practice days. The default week starts Saturday and suggests one lesson, tones, reading in context and a recall quiz on separate days. Shorter plans keep the lesson and reading. Completing a lesson, review, shared reading or game earns one check per local day, regardless of order. Daily challenges are optional. The device stores up to seven recent practice dates. Activities in Adults mode don't earn Kids checks.
+
 | Screen | Route | What it shows |
 |---|---|---|
 | 🎭 Evolution Theater | `#/theater/<system>/<id>` (e.g. `#/theater/han/马`) | Any sign going **picture → oracle bone → bronze → seal → clerical → regular → simplified**, with the live animation script shown beside it — and a **real artifact** for each stage |

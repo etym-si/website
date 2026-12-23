@@ -4,6 +4,7 @@ import { defaultCollectionId, defaultSystemId } from './content';
 import { freshProgress, parseProgress, type ProgressV3 } from './progress-migrate';
 import {
   advanceStreak,
+  dayStr,
   evaluateDailyQuests,
   MAX_STREAK_FREEZES,
   normalizeHabitForDay,
@@ -11,6 +12,7 @@ import {
   type HabitState,
 } from './quests';
 import { treasureHunt } from './treasures';
+import { practiceDays } from './kid-week';
 import { settings } from './settings';
 import { freshCard, isDue, scheduleLessonReview, scheduleReview, type CardProgress, type ReviewQuality } from './srs';
 
@@ -19,9 +21,6 @@ export type Progress = ProgressV3;
 const KEY_V3 = 'etymsi.progress.v3';
 const KEY_V2 = 'etymsi.progress.v2';
 const LEGACY_KEY = 'etymsi.progress.v1';
-
-const dayStr = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 function defaults() {
   return { system: defaultSystemId(), collection: defaultCollectionId() };
@@ -92,7 +91,12 @@ function touchToday(
   }
   state.daily.learned += learnedDelta;
   state.daily.reviewed += reviewedDelta;
-  if (signal.lesson) habit.lessonsToday += signal.lesson;
+  if (signal.lesson) {
+    habit.lessonsToday += signal.lesson;
+    if (settings().learnerMode === 'kid') {
+      state.kidDays = practiceDays([...(state.kidDays ?? []), today], today);
+    }
+  }
   if (signal.traced) habit.tracedToday += signal.traced;
   if (signal.combo && signal.combo > habit.bestComboToday) habit.bestComboToday = signal.combo;
 
