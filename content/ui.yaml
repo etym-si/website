@@ -465,3 +465,23 @@ strings:
     en: 'Traditional oil-paper umbrellas use bamboo ribs and paper coated with oil to shed rain. The strokes under the canopy in 傘 resemble its frame.'
     zh-Hans: 传统油纸伞以竹为骨，纸面涂油防雨。看看“傘”字伞面下的笔画，像不像撑开的伞骨？
     zh-Hant: 傳統油紙傘以竹為骨，紙面塗油防雨。看看「傘」字傘面下的筆畫，像不像撐開的傘骨？
+  kidWeek: { en: My week, zh-Hans: 我的一周, zh-Hant: 我的一週 }
+  kidDays: { en: Practice days, zh-Hans: 练习天数, zh-Hant: 練習天數 }
+  kidPlan: { en: Set our schedule, zh-Hans: 设置学习计划, zh-Hant: 設定學習計畫 }
+  kidStart: { en: Week starts on, zh-Hans: 每周从哪天开始, zh-Hant: 每週從哪天開始 }
+  kidLesson: { en: Lesson, zh-Hans: 学一课, zh-Hant: 學一課 }
+  kidPlanHelp:
+    en: Try 5–10 minutes at a time. Finish a lesson or game on any day to earn a check. No need to catch up.
+    zh-Hans: 每次试试练 5–10 分钟。哪天都可以，完成一课或一个游戏就能打勾。忙了几天，也不用补课。
+    zh-Hant: 每次試試練 5–10 分鐘。哪天都可以，完成一課或一個遊戲就能打勾。忙了幾天，也不用補課。
+  kidDayDone: { en: Done for today!, zh-Hans: 今天练好啦！, zh-Hant: 今天練好啦！ }
+  kidWeekDone: { en: You did it! Week complete., zh-Hans: 太棒了！本周目标达成！, zh-Hant: 太棒了！本週目標達成！ }
+  kidShare: { en: Pick a character and tell someone its story., zh-Hans: 挑一个字，把它的故事讲给家人听吧。, zh-Hant: 挑一個字，把它的故事講給家人聽吧。 }
+  kidFree: { en: Play for fun, zh-Hans: 自由探索, zh-Hant: 自由探索 }
+  kidStop: { en: Finish for today, zh-Hans: 今天就到这里, zh-Hant: 今天就到這裡 }
+  kidBonus: { en: Bonus challenges, zh-Hans: 额外挑战, zh-Hant: 額外挑戰 }
+  kidLessonTip: { en: Try one lesson. Say each character out loud., zh-Hans: 学一课，把每个字大声读出来。, zh-Hant: 學一課，把每個字大聲讀出來。 }
+  kidTonesTip: { en: Listen and copy the rise and fall of each tone., zh-Hans: 听一听，跟着声调的高低读一读。, zh-Hant: 聽一聽，跟著聲調的高低讀一讀。 }
+  kidReadingTip: { en: Find the missing character. Read the whole phrase aloud., zh-Hans: 找出缺的字，再大声读一遍整个词组。, zh-Hant: 找出缺的字，再大聲讀一遍整個詞組。 }
+  kidQuizTip: { en: Try a short quiz with characters you know., zh-Hans: 用学过的字来玩个小测验吧。, zh-Hant: 用學過的字來玩個小測驗吧。 }
+  kidChecked: { en: Practiced, zh-Hans: 已练习, zh-Hant: 已練習 }

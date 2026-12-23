@@ -7,8 +7,7 @@ import { pictures } from '../treasures';
 import { symbol } from './tracks';
 import { sticker, openHunt } from './treasure-hunt';
 import { openRadicalQuestsDialog } from './radical-quests';
-import landscape from '../art/valley-flight.webp';
-import portrait from '../art/sky-flight.webp';
+import landscape from '../art/valley-flight.svg';
 import painting from '../art/mountains.webp';
 import tiger from '../art/tiger.webp';
 import book from '../art/story.webp';
@@ -19,7 +18,6 @@ import chest from '../art/treasure.webp';
 export function adventureHero(kid: boolean, actions: HTMLElement[]) {
   const spoken = h('span', { class: 'word-caption', role: 'status' });
   const scene = h('picture', { class: 'hero-mascot' },
-    kid ? h('source', { media: '(max-width: 680px)', srcset: portrait }) : null,
     h('img', { class: 'mascot scene', src: kid ? landscape : painting, width: kid ? 1750 : 1344,
       height: kid ? 680 : 756, fetchpriority: 'high', alt: '' }));
   const title = kid ? h('h1', {}, h('span', {}, t('questHanzi')), ' ', h('span', {}, t('questWorld')))

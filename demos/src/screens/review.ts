@@ -3,6 +3,8 @@
 // and Weak Spots clinic. Works for any learned characters plus a zero-friction starter deck for brand-new learners.
 import { h } from '../dom';
 import { signText, t, tx } from '../i18n';
+import { kidDefaults } from '../kid-week';
+import { finishDay, stopLink, weekMeter } from '../ui/kid-week';
 import { settings } from '../settings';
 import { button, confetti, header, mascot, mobileTabBar, setPageTitle, siteFooter, speakerButton } from '../ui/common';
 import { CATALOG, defaultCollectionId, loadCollection, loadSign, system } from '../content';
@@ -90,6 +92,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
   void resolveReviewCollection(collectionId).then(async (coll) => {
     if (!alive) return;
+    const kid = settings().learnerMode === 'kid';
     const sys = system(coll.system);
     const lookup = buildCharLookup(coll);
     const allKeys = coll.units.flatMap((u) => u.signs).filter((k) => !!coll.signs[k]);
@@ -133,6 +136,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
           h('span', { class: 'review-kpi-num num' }, String(sum.mastered)),
           h('span', { class: 'review-kpi-label' }, t('masteredCount'))),
       );
+      if (kid) { goalHost.replaceChildren(weekMeter()); return; }
       const goal = settings().dailyGoal;
       const doneToday = todayReviewedCount();
       const pct = Math.min(100, Math.round((doneToday / Math.max(1, goal)) * 100));
@@ -216,17 +220,18 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
     const showSessionComplete = (count: number) => {
       clearInteractive();
-      recordQuestMilestone({ lesson: 1 });
+      if (!kid || count > 0) recordQuestMilestone({ lesson: 1 });
       chime('complete');
       stageHost.replaceChildren(
         h('div', { class: 'results' },
           mascot(130, 'cheer'),
           h('h2', {}, t('reviewDone')),
+          kid && count > 0 ? finishDay() : null,
           h('div', { class: 'award-row' },
             h('div', { class: 'award xp num' }, `✔ ${count}`),
             h('div', { class: 'award streak num' }, `🔥 ${progress().streak} ${t('streak')}`)),
           h('div', { class: 'hero-cta-row' },
-            button(`⟲ ${t('practiceAnyway')}`, () => startSession(true), 'primary'),
+            kid ? stopLink() : button(`⟲ ${t('practiceAnyway')}`, () => startSession(true), 'primary'),
             h('a', { href: `#/learn/${coll.id}`, class: 'btn btn-secondary' }, `🧭 ${t('navLearn')}`))),
       );
       confetti(root);
@@ -697,6 +702,8 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
     const startSession = (forceAll: boolean) => {
       const q = pickQueue(forceAll);
+      // Keep the initial set short; wrong answers still return for a retry.
+      if (kid && (mode === 'tones' || mode === 'reading' || mode === 'quiz')) q.splice(kidDefaults.reviewSize);
       if (q.length === 0) { showEmptyState(); return; }
       if (mode === 'flashcards') void runFlashcards(q);
       else if (mode === 'match') runMatchGame(q);

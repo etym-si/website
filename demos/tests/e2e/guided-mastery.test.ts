@@ -88,8 +88,9 @@ test('Kid-friendly mode runs visual pitch-contour Tone Picker, Phrase Tile Build
     assert.equal(sawPhraseBuild, true, 'kid mode included tactile Phrase Tile Builder');
     assert.equal(traceCount, 2, 'kid mode offered guided tracing for both characters');
 
-    // Return to Home and verify Daily Quests + Streak Freeze card is visible with updated progress
-    await p.goto(server.url);
+    assert.match(await p.locator('.week-finish').innerText(), /Done for today/);
+    await p.getByRole('link', { name: 'Finish for today' }).click();
+    assert.equal(await p.locator('.kid-week progress').getAttribute('value'), '1');
     await p.locator('.quests-card').waitFor({ timeout: 10000 });
     assert.ok(await p.locator('.quests-card .quest-item.is-done').count() >= 1, 'completed lesson quest marked done');
     assert.ok(await p.locator('.quests-card progress.progress-ring').isVisible(), 'native progress ring rendered');
@@ -558,3 +559,37 @@ test('Active XP/streak/due badges, hero artwork proportions, compact controls, a
   });
 });
 
+
+test('Kids weekly plan adapts to family settings, counts a finished day once and stays out of Adults', async () => {
+  await visit('#/', async p => {
+    await p.locator('.sky-word').first().waitFor();
+    const week = p.locator('.kid-week');
+    assert.equal(await week.count(), 1);
+    const meter = week.getByRole('progressbar');
+    assert.equal(await meter.getAttribute('value'), '0');
+    assert.equal(await meter.getAttribute('max'), '4');
+    await week.locator('summary').click();
+    assert.match(await week.locator('.week-order').innerText(), /Tone Trainer/);
+    await week.getByRole('radio', { name: '2' }).check();
+    assert.equal(await week.locator('.week-order').innerText(), 'Lesson → Read in context');
+    await week.locator('select').selectOption('1');
+    await p.reload();
+    await week.waitFor();
+    assert.equal(await meter.getAttribute('max'), '2');
+    assert.match(await week.locator('li').first().innerText(), /Mon|Today/);
+    assert.match(await week.locator('li').last().innerText(), /Sun|Today/);
+    assert.equal(await week.locator('[aria-current=date]').count(), 1);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await p.getByRole('button', { name: /Radical Families/ }).click();
+    await p.locator('.radical-card[data-family="water"] button').click();
+    await finishWaterQuest(p);
+    await p.keyboard.press('Escape');
+    assert.equal(await meter.getAttribute('value'), '1');
+    assert.match(await week.innerText(), /Done for today/);
+    await p.getByRole('button', { name: 'Adults' }).click();
+    assert.equal(await week.count(), 0);
+    await p.getByRole('button', { name: /Kid-friendly/ }).click();
+    await p.reload();
+    assert.equal(await meter.getAttribute('value'), '1');
+  }, { width: 360, height: 800 });
+});

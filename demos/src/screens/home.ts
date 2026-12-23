@@ -13,6 +13,7 @@ import { firstGlyph, signSource } from '../play-source';
 import { activeCheckpoint, dueTotalCount, onProgressChange, progress, todayReviewedCount } from '../progress';
 import { settings } from '../settings';
 import { adventureHero, gameShelf } from '../ui/adventure';
+import { kidWeekPanel } from '../ui/kid-week';
 import { cultureJournal } from '../ui/culture';
 import { symbol } from '../ui/tracks';
 import { matchesSignQuery } from '../pinyin';
@@ -50,6 +51,7 @@ export function renderHome(root: HTMLElement): () => void {
   const questsSlot = h('div', {});
   const renderLiveProgress = () => {
     shelf?.refresh();
+    week?.refresh();
     const cur = progress();
     const curDue = dueTotalCount();
     const curGoal = settings().dailyGoal;
@@ -66,8 +68,8 @@ export function renderHome(root: HTMLElement): () => void {
             h('div', { class: 'today-stats num' },
               h('span', {}, `${t('charactersLearned')}: `, h('strong', {}, String(cur.stickers.length))),
               h('span', {}, `${t('dueForReview')}: `, h('strong', {}, String(curDue))),
-              h('span', {}, `${t('dailyGoal')}: `, h('strong', {}, `${curToday}/${curGoal}`)))),
-          h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${curPct}%` } }))),
+              kid ? null : h('span', {}, `${t('dailyGoal')}: `, h('strong', {}, `${curToday}/${curGoal}`)))),
+          kid ? null : h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${curPct}%` } }))),
       );
       questsSlot.replaceChildren(dailyQuestsCard(true));
     } else {
@@ -75,15 +77,17 @@ export function renderHome(root: HTMLElement): () => void {
       questsSlot.replaceChildren();
     }
   };
-  renderLiveProgress();
 
   const lessonLink = h('a', { href: `#/learn/${course}`, class: 'btn btn-primary' },
     kid ? symbol('play') : null,
     activeCheckpoint() ? t('resumeLesson') : hasStarted ? t('continueLearning') : kid ? t('questPlay') : t('firstLesson'));
-  const alternate = due
+  const week = kid ? kidWeekPanel(lessonLink) : null;
+  renderLiveProgress();
+  const alternate = !kid && due
     ? h('a', { href: '#/review', class: 'btn btn-secondary' }, t('reviewNow'), ' (' + due + ')')
     : h('a', { href: '#/learn/' + course, class: 'btn btn-secondary' }, kid ? symbol('learn') : null, t('courseMap'));
   void loadCollection(course).then((coll) => {
+    if (week) { week.refresh(coll); return; }
     const next = nextStudy(coll);
     if (next) lessonLink.href = '#/lesson/' + next.id;
     else {
@@ -131,7 +135,7 @@ export function renderHome(root: HTMLElement): () => void {
     h('main', { id: 'main-content', class: 'home', tabindex: '-1' },
       hero.el,
       h('div', { class: 'home-content' },
-        shelf?.el, journal?.el,
+        week?.el, shelf?.el, journal?.el,
         h('div', { class: 'home-today' }, todaySlot, questsSlot),
         h('div', { class: 'shelf-head library' }, h('h2', {}, t('studyTools')), modeBar),
         searchWrap,
@@ -224,5 +228,5 @@ export function renderHome(root: HTMLElement): () => void {
     }
   })().catch(() => { sampleLine.replaceChildren(t('studyError')); });
   const unsubProgress = onProgressChange(() => { if (alive) renderLiveProgress(); });
-  return () => { alive = false; unsubProgress(); hero.cleanup(); journal?.cleanup(); player.stop(); };
+  return () => { alive = false; unsubProgress(); hero.cleanup(); week?.cleanup(); journal?.cleanup(); player.stop(); };
 }

@@ -46,6 +46,9 @@ export function defaultHabit(today = ''): HabitState {
   };
 }
 
+export const dayStr = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 /** Parse YYYY-MM-DD into a UTC day index for timezone-safe calendar day arithmetic. */
 export function dayIndex(ymd: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);

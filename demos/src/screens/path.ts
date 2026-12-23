@@ -1,6 +1,7 @@
 // Structured Learning Path (#/learn): open access to every unit, Unit Guidebook preview,
 // course progress bar, unit filter/search, and a single recommended "Start" node.
 import { loadingStudy, studyError } from '../ui/study';
+import { weekMeter } from '../ui/kid-week';
 import { nextStudy } from '../study-path';
 import { h } from '../dom';
 import { signText, t, tx } from '../i18n';
@@ -70,6 +71,7 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
       const stats = masterySummary(p.cards, allSignKeys);
       const due = stats.due;
       const goal = settings().dailyGoal;
+      const kid = settings().learnerMode === 'kid';
       const todayDone = todayReviewedCount();
       const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
       const pctLearned = Math.round((stats.learned / Math.max(1, stats.total)) * 100);
@@ -87,11 +89,11 @@ export function renderPath(root: HTMLElement, collectionId: string): () => void 
 
       side.replaceChildren(
         h('div', { class: 'path-side-card' },
-          h('h2', {}, `🎯 ${t('dailyGoal')}`),
-          h('div', { class: 'today-top' },
+          h('h2', {}, kid ? t('kidWeek') : `🎯 ${t('dailyGoal')}`),
+          kid ? weekMeter() : h('div', { class: 'today-top' },
             h('span', { class: 'path-progress-meta' }, t('todayStudy')),
             h('strong', { class: 'num' }, `${todayDone} / ${goal}`)),
-          h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${goalPct}%` } })),
+          kid ? null : h('div', { class: 'goal-bar' }, h('div', { class: 'goal-fill', style: { width: `${goalPct}%` } })),
           due > 0
             ? h('a', { href: `#/review/${coll.id}`, class: 'btn btn-primary small' }, `🧠 ${t('reviewNow')} (${due})`)
             : h('a', { href: `#/review/${coll.id}`, class: 'btn btn-secondary small' }, `🧠 ${t('navReview')}`)),

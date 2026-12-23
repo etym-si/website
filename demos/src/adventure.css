@@ -126,7 +126,7 @@
 .play-tile:nth-child(5) { --tile: #2173a5; }
 .chest-done { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 30px; height: 30px; line-height: 1; color: white; background: var(--jade); border: 2px solid white; border-radius: 50%; font-weight: 900; }
 /* Daily picture rounds and sticker album */
-.collectible { display: inline-block; width: 60px; aspect-ratio: 1; background: url('./art/stickers.webp') 0 0 / 400% 400% no-repeat; flex: none; }
+.collectible { display: inline-block; width: 60px; aspect-ratio: 1; background: url('./art/stickers.svg') 0 0 / 400% 400% no-repeat; flex: none; }
 dialog.hunt { width: min(94vw,510px); max-height: 90dvh; border: 0; border-radius: 30px; }
 .hunt-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #ffe398; color: #603716; }
 .hunt-head .collectible { width: 46px; }
@@ -160,10 +160,16 @@ dialog.hunt { width: min(94vw,510px); max-height: 90dvh; border: 0; border-radiu
 @media (min-width: 1750px) {
   .home .hero .scene { object-fit: cover; object-position: center 42%; }
   .home .hero-left { margin-left: -5vw; }
+  /* Keep the artwork and its interactive characters together on ultrawide displays. */
+  [data-learner=kid] .home .hero { background: linear-gradient(#80d0e8, #b7e8e3, #fff5ce); }
+  [data-learner=kid] .home .hero-mascot, .sky-words { position: absolute; inset: 0; max-width: 1750px; margin-inline: auto; }
+  [data-learner=kid] .home .hero-mascot { mask-image: linear-gradient(to right, transparent, #000 9% 92%, transparent); }
+  .sky-words { pointer-events: none; }
+  .sky-word { pointer-events: auto; }
 }
 @media (max-width: 1050px) {
   .home .hero { min-height: 386px; }
-  [data-learner=kid] .home .hero .scene { object-position: 86% 45%; }
+  [data-learner=kid] .home .hero .scene { object-position: 70% 45%; }
   [data-learner=kid] .hero h1 { font-size: clamp(2.8rem, 1.4rem + 4.8vw, 4.5rem); }
   [data-learner=kid] .hero .btn { padding: 10px 16px; min-width: 0; min-height: 52px; }
   .tile-label { padding-inline: 6px; }
@@ -185,8 +191,12 @@ dialog.hunt { width: min(94vw,510px); max-height: 90dvh; border: 0; border-radiu
   [data-learner=standard] .home .hero .scene { left: 0; right: 0; width: 100%; max-width: none; aspect-ratio: auto; object-fit: cover; object-position: 82% 72%; height: 60vw; top: auto; mask-image: linear-gradient(transparent,#000 24%); }
   [data-learner=standard] .hero h1 { font-size: clamp(2.25rem, 1.2rem + 6vw, 3rem); }
   [data-learner=standard] .seal-line { margin-bottom: 10px; font-size: 16px; }
-  [data-learner=kid] .home .hero { min-height: 0; padding-bottom: min(79vw,380px); background: #79cce5; }
-  [data-learner=kid] .home .hero .scene { top: auto; height: min(145vw,705px); object-fit: cover; object-position: center bottom; mask-image: linear-gradient(transparent,#000 24%); }
+  [data-learner=kid] .home .hero { min-height: 0; padding-bottom: min(79vw,435px); background: #79cde8; }
+  /* Reframe the same vector around the traveler, rather than stretching a phone bitmap. */
+  [data-learner=kid] .home .hero .scene {
+    top: auto; height: min(83vw,456px); object-position: calc(50% - min(44vw,242px)) bottom;
+    mask-image: linear-gradient(transparent, #000 10%);
+  }
   [data-learner=kid] .hero h1 { font-size: clamp(3rem, 1.4rem + 9vw, 4rem); margin-bottom: 14px; }
   [data-learner=kid] .hero-sub { font-size: clamp(15px,4.25vw,20px); }
   [data-learner=kid] .hero .hero-cta-row { margin-top: 14px; }

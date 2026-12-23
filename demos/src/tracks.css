@@ -85,7 +85,7 @@
 [data-learner=kid] .unit { border-radius: 24px; overflow: hidden; box-shadow: 0 6px 0 #527f583a; }
 [data-learner=kid] .unit-banner { border-radius: 0; box-shadow: none; }
 [data-learner=kid] .unit-title { font-size: 24px; }
-[data-learner=kid] .unit .nodes { padding-block: 60px 32px; gap: 26px; background: #c7e795 url('./art/trail.webp') center top / cover no-repeat; }
+[data-learner=kid] .unit .nodes { padding-block: 60px 32px; gap: 26px; background: #c7e795 url('./art/trail.svg') center top / cover no-repeat; }
 [data-learner=kid] .node-wrap { transform: translateX(clamp(-44px, calc(var(--x) * 1.1 - 35px), 56px)); }
 [data-learner=kid] .unit .node { box-shadow: inset 0 3px #ffffff70, 0 6px #1a465f, 0 10px 0 3px #103e4030; background: #176ca6; border: 4px solid #fff; }
 [data-learner=kid] .unit .node.done { background: #ffce44; color: #593716; box-shadow: inset 0 3px #ffeaa1,0 6px #b76619; }

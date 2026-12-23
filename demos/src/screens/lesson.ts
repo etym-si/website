@@ -5,6 +5,7 @@ import { h, s } from '../dom';
 import { signText, t, textScript, tx } from '../i18n';
 import { settings } from '../settings';
 import { button, confetti, mascot, setPageTitle, speakerButton, timeline } from '../ui/common';
+import { finishDay, stopLink } from '../ui/kid-week';
 import { lessonSession } from '../checkpoint';
 import { activeCheckpoint, saveCheckpoint, completeLesson, isUnlocked, progress, todayReviewedCount, type Award } from '../progress';
 import { staticGlyph } from '../glyphs';
@@ -578,6 +579,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
     progressBar.setAttribute('aria-valuenow', '100');
     root.querySelector('.restart')?.remove();
     chime('complete');
+    const kid = settings().learnerMode === 'kid';
     const goal = settings().dailyGoal;
     const todayDone = todayReviewedCount();
     const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, goal)) * 100));
@@ -595,7 +597,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
         h('div', { class: 'award streak num' }, `🔥 ${award.streak} ${t('streak')}`)),
       award.freezeUsed ? h('p', { class: 'freeze-notice' }, `❄️ ${t('streakFreezeSaved')}`) : null,
       award.freezeEarned ? h('p', { class: 'quests-done-note' }, `❄️ ${t('streakFreezeEarned')}`) : null,
-      h('div', { class: 'today-card', style: { width: '100%' } },
+      kid ? finishDay() : h('div', { class: 'today-card', style: { width: '100%' } },
         h('div', { class: 'today-top' },
           h('span', { class: 'today-title' }, t('dailyGoal')),
           h('span', { class: 'num' }, `${todayDone} / ${goal}`)),
@@ -606,7 +608,7 @@ function runLesson(root: HTMLElement, ctx: Ctx): () => void {
     footer.className = 'lesson-footer good';
     footer.replaceChildren(
       h('a', { href: `#/learn/${coll.id}`, class: 'btn btn-secondary' }, t('navLearn')),
-      nextLessonHref
+      kid ? stopLink() : nextLessonHref
         ? button(`${t('continue')} →`, () => { location.hash = nextLessonHref; }, 'primary')
         : button(t('continue'), () => { location.hash = `#/learn/${coll.id}`; }, 'primary'),
     );

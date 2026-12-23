@@ -59,7 +59,7 @@ export function dailyQuestsCard(compact = false): HTMLElement {
     levelHeader,
     freezeSavedToday ? h('p', { class: 'freeze-notice', role: 'status' }, `❄️ ${t('streakFreezeSaved')}`) : null,
     h('div', { class: 'quests-head' },
-      h('h2', {}, `🏆 ${t('dailyQuests')}`),
+      h('h2', {}, `🏆 ${t(settings().learnerMode === 'kid' ? 'kidBonus' : 'dailyQuests')}`),
       h('span', { class: 'quests-count num' }, `${evald.completedCount}/${evald.quests.length}`)),
     h('ul', { class: 'quests-list', role: 'list' }, ...questItems),
     evald.allDone ? h('p', { class: 'quests-done-note' }, `✨ ${t('questAllDone')}`) : null,

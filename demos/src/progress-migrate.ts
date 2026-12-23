@@ -3,7 +3,8 @@
 // cards and daily study goal counter). Only imports pure modules so Node tests can load directly.
 import { parseAlbum, type Album } from './treasures.ts';
 import { parseCheckpoint, type Checkpoint } from './checkpoint.ts';
-import { MAX_STREAK_FREEZES, type HabitState } from './quests.ts';
+import { practiceDays } from './kid-week.ts';
+import { dayStr, MAX_STREAK_FREEZES, type HabitState } from './quests.ts';
 import { freshCard, type CardProgress } from './srs.ts';
 
 export interface DailyProgress {
@@ -17,6 +18,7 @@ export interface ProgressV3 {
   lastLesson?: string;
   checkpoint?: Checkpoint;
   kidCheckpoint?: Checkpoint;
+  kidDays?: string[];
   xp: number;
   streak: number;
   lastDay: string | null; // YYYY-MM-DD (local)
@@ -102,6 +104,8 @@ export function parseProgress(
   }
   const kidCheckpoint = parseCheckpoint(src.kidCheckpoint, LESSON_ID, SIGN_KEY);
   if (kidCheckpoint) p.kidCheckpoint = kidCheckpoint;
+  const days = practiceDays(src.kidDays, dayStr(new Date(nowMs)));
+  if (days.length) p.kidDays = days;
   p.xp = count(src.xp, 1e7);
   p.streak = count(src.streak, 1e5);
   p.lastDay = typeof src.lastDay === 'string' && DAY.test(src.lastDay) ? src.lastDay : null;
