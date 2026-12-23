@@ -1,5 +1,6 @@
 // Unit Guidebook dialog: preview every character in a unit with pronunciation,
 // meaning, component breakdown, and mastery status before or between lessons.
+import { symbol } from './tracks';
 import { h } from '../dom';
 import { signText, t, tx } from '../i18n';
 import { chime, prepareSection, speakLine, type Section } from '../audio';
@@ -46,7 +47,7 @@ export function openUnitGuidebook(coll: CollectionBundle, unit: UnitB): void {
         onclick: () => hear(key, disp),
       },
         h('span', { class: 'guide-char', lang: 'zh' }, disp),
-        h('span', { class: 'guide-audio-icon', 'aria-hidden': 'true' }, '🔊')),
+        h('span', { class: 'guide-audio-icon', 'aria-hidden': 'true' }, symbol('sound'))),
       h('div', { class: 'guide-info' },
         h('div', { class: 'guide-top' },
           h('strong', { class: 'guide-pinyin' }, sum.reading),

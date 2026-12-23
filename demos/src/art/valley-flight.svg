@@ -70,6 +70,7 @@
       <path d="M-24 1C-22-36 18-42 23-5C12-38-18-24-24 1" fill="#292b1e"/>
     </g>
   </defs>
+  <g id="valley" stroke-linecap="round" stroke-linejoin="round">
   <!-- Cloud banks and distant ranges -->
   <path fill="url(#sky)" d="M0 0H1750V680H0Z"/>
   <g fill="url(#pearl)">
@@ -113,6 +114,8 @@
   <use xlink:href="#bough" transform="translate(1740 706) rotate(90) scale(1.1)"/>
   <use xlink:href="#bough" transform="translate(-23 690) rotate(174) scale(.78)"/>
   <g fill="#fff7c4"><circle cx="1564" cy="639" r="5"/><circle cx="1578" cy="631" r="4"/><circle cx="1357" cy="584" r="4"/><circle cx="1367" cy="579" r="3"/><circle cx="1143" cy="634" r="4"/><circle cx="1154" cy="625" r="3"/></g>
+  </g>
+  <g id="gugu" stroke-linecap="round" stroke-linejoin="round">
   <g>
     <use xlink:href="#spark" transform="translate(1102 126) scale(1.3)"/>
     <use xlink:href="#spark" transform="translate(1137 91) scale(.53)"/>
@@ -197,5 +200,6 @@
     <path d="M1089 292C1099 274 1074 270 1070 286Q1069 301 1089 292Z"/>
     <path d="M1094 306C1102 285 1078 287 1074 300Q1073 319 1094 306Z"/>
     <path d="M1099 320C1103 302 1083 304 1081 315Q1083 329 1099 320Z"/>
+  </g>
   </g>
 </svg>

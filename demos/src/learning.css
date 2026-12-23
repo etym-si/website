@@ -333,9 +333,8 @@
 .choice-text { font-size: clamp(16px, 2.2vw, 20px); font-weight: 800; text-align: center; }
 .choice-pinyin { font-size: clamp(22px, 3vw, 28px); font-weight: 900; color: var(--ink); }
 .choice.right { background: var(--jade-soft); border-color: var(--jade); color: var(--jade-text); box-shadow: 0 5px 0 var(--jade); }
-.choice.wrong { background: var(--bad-soft); border-color: var(--cinnabar); color: var(--bad-text); box-shadow: 0 5px 0 var(--cinnabar); animation: shake 0.35s; }
+.choice.wrong { background: var(--bad-soft); border-color: var(--cinnabar); color: var(--bad-text); box-shadow: 0 5px 0 var(--cinnabar); }
 .choice:disabled { cursor: default; }
-@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 
 /* 2-column lesson introduction so animation + timeline + etymology card all fit above the fold */
 .meet-grid {
@@ -404,17 +403,19 @@
 .match-card.meaning { font-size: 16px; font-weight: 800; line-height: 1.25; }
 .match-card.sel { border-color: var(--sky); box-shadow: 0 4px 0 var(--sky); background: var(--surface-2); }
 .match-card.right { border-color: var(--jade); background: var(--jade-soft); color: var(--jade-text); box-shadow: 0 4px 0 var(--jade); opacity: 0.72; }
-.match-card.shake { animation: shake 0.35s; border-color: var(--cinnabar); }
+.match-card.shake { border-color: var(--cinnabar); }
 
 .results { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding-top: 10px; max-width: 560px; }
 .results h2 { font-size: 30px; margin: 0; }
 .stars { display: flex; gap: 10px; }
-.star { font-size: 58px; color: var(--border-strong); transform: scale(0); animation: starpop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) forwards; }
-.star:nth-child(1) { animation-delay: 0.15s; }
-.star:nth-child(2) { animation-delay: 0.35s; }
-.star:nth-child(3) { animation-delay: 0.55s; }
+.star { font-size: 58px; color: var(--border-strong); }
 .star.on { color: var(--gold); text-shadow: 0 4px 0 var(--gold-dark); }
-@keyframes starpop { to { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .star, .sticker.pop { animation: starpop .32s ease-out both; }
+  .star:nth-child(2) { animation-delay: .1s; }
+  .star:nth-child(3) { animation-delay: .2s; }
+  @keyframes starpop { from { transform: scale(.82); opacity: .2; } }
+}
 .award-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .award { padding: 9px 16px; border-radius: 16px; font-weight: 900; font-size: 18px; border: 2.5px solid; }
 .award.xp { color: var(--gold-text); border-color: var(--gold); background: var(--gold-soft); }
@@ -430,8 +431,6 @@
   background: var(--surface);
   border: 3px solid var(--jade);
   font-size: 42px;
-  animation: starpop 0.45s 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-  transform: scale(0);
 }
 
 /* ---------- Spaced Review Studio (#/review) ---------- */
@@ -543,8 +542,6 @@
 .book-foot { margin: 28px 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
 /* ---------- mascot + confetti ---------- */
-.mascot-cheer { animation: cheer 0.85s ease-in-out 2; }
-@keyframes cheer { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14px) rotate(-5deg); } 60% { transform: translateY(0) rotate(4deg); } }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
 .confetti i { position: absolute; top: 45%; width: 10px; height: 14px; border-radius: 3px; }
 
@@ -647,12 +644,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  :is(.btn, .card, .choice, .node, .sticker, .tab, .chip, .match-card, .evo-card, .guide-char, .speaker) {
+    transition-property: color, background-color, border-color;
   }
-  .star, .sticker.pop { transform: none; }
 }
 
 @media (forced-colors: active) {

@@ -485,3 +485,12 @@ strings:
   kidReadingTip: { en: Find the missing character. Read the whole phrase aloud., zh-Hans: 找出缺的字，再大声读一遍整个词组。, zh-Hant: 找出缺的字，再大聲讀一遍整個詞組。 }
   kidQuizTip: { en: Try a short quiz with characters you know., zh-Hans: 用学过的字来玩个小测验吧。, zh-Hant: 用學過的字來玩個小測驗吧。 }
   kidChecked: { en: Practiced, zh-Hans: 已练习, zh-Hant: 已練習 }
+  kidReviewHint:
+    en: Turn over each card to hear the character and see what it means.
+    zh-Hans: 翻开字卡，听听读音，看看字的意思。
+    zh-Hant: 翻開字卡，聽聽讀音，看看字的意思。
+  kidFirstCards: { en: Let’s try some flashcards!, zh-Hans: 一起来玩字卡吧！, zh-Hant: 一起來玩字卡吧！ }
+  kidStartCards: { en: Try 6 cards, zh-Hans: 试试 6 张字卡, zh-Hant: 試試 6 張字卡 }
+  kidReviewed: { en: You’re all caught up!, zh-Hans: 复习完啦！, zh-Hant: 複習完啦！ }
+  kidReplayCards: { en: Play again, zh-Hans: 再玩一次, zh-Hant: 再玩一次 }
+  kidPracticeMenu: { en: Choose a way to practice, zh-Hans: 选一种练习方式, zh-Hant: 選一種練習方式 }

@@ -7,7 +7,7 @@ import { settings, updateSettings } from '../settings';
 import { chime } from '../audio';
 import { dueTotalCount, progress } from '../progress';
 import type { Step, SystemB } from '../../shared/bundle-types.ts';
-import { buildMascot } from './mascot';
+import landscape from '../art/valley-flight.svg';
 import { packPill } from './pack-inspector';
 import { openSettingsDialog } from './settings-dialog';
 
@@ -258,11 +258,17 @@ export function timeline(
   };
 }
 
-export function mascot(size = 120, mood: 'idle' | 'cheer' = 'idle'): SVGSVGElement {
-  return s('svg', { viewBox: '0 0 200 200', width: size, height: size, class: `mascot mascot-${mood} ambient-on`, role: 'img', 'aria-label': 'Gugu the turtle' }, buildMascot());
+/** Use the cover art itself, with the portrait from the sticker sheet for tiny feedback. */
+export function mascot(size = 120, mood: 'idle' | 'cheer' = 'idle') {
+  if (settings().learnerMode !== 'kid') return null;
+  const cls = `mascot mascot-${mood}`;
+  if (size < 60) return h('span', { class: cls + ' collectible', 'aria-hidden': 'true',
+    style: { width: size + 'px', backgroundPosition: '100% 100%' } });
+  return s('svg', { viewBox: '972 38 564 564', width: size, height: size, class: cls, 'aria-hidden': 'true' },
+    s('use', { href: `${landscape}#gugu` }));
 }
 
-export function confetti(host: HTMLElement, n = 60): void {
+export function confetti(host: HTMLElement, n = 24): void {
   if (settings().learnerMode !== 'kid' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const colors = ['#d63a31', '#e8a215', '#1d8a5b', '#2276b8', '#7c4ee6', '#e0538b'];
   const layer = h('div', { class: 'confetti', 'aria-hidden': 'true' });
@@ -278,7 +284,7 @@ export function confetti(host: HTMLElement, n = 60): void {
       { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 1 },
       { transform: `translate(${dx * 0.6}px, ${-dy * 0.5}px) rotate(${rot / 2}deg)`, opacity: 1, offset: 0.35 },
       { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity: 0 },
-    ], { duration: 1600 + Math.random() * 900, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).finished);
+    ], { duration: 950 + Math.random() * 450, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).finished);
   }
   Promise.allSettled(anims).then(() => layer.remove());
 }
@@ -289,5 +295,5 @@ export function speakerButton(onClick: () => void, big = false, label?: string):
     class: `speaker ${big ? 'big' : ''}`,
     'aria-label': label ?? t('tapToHear'),
     onclick: onClick,
-  }, '🔊');
+  }, symbol('sound'));
 }

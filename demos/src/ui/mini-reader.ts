@@ -138,7 +138,7 @@ export function openUnitMiniReader(coll: CollectionBundle, unit: UnitB): void {
           chime('tap');
           void speakToken(tok, readAloudPlaybackRate(pace));
         },
-      }, `🔊 ${t('readAloudCheckSound')}`)
+      }, t('readAloudCheckSound'))
       : null;
 
     if (sum) {
@@ -281,7 +281,7 @@ export function openUnitMiniReader(coll: CollectionBundle, unit: UnitB): void {
   }, `▶ ${t('readAloudPlay')}`);
 
   const paceBtns = (['slow', 'normal', 'guided'] as const).map((p) => {
-    const label = p === 'slow' ? `🐢 ${t('readAloudSlow')}`
+    const label = p === 'slow' ? t('readAloudSlow')
       : p === 'normal' ? `⚡ ${t('readAloudNormal')}`
       : `👩‍🏫 ${t('readAloudGuided')}`;
     return h('button', {
@@ -372,7 +372,7 @@ export function openUnitMiniReader(coll: CollectionBundle, unit: UnitB): void {
         setSpeechSpeed(readAloudPlaybackRate(pace));
         speakPhrase(text);
       },
-    }, `🔊 ${t('readAloudFullVoice')}`)
+    }, t('readAloudFullVoice'))
     : null;
 
   const toolbar = h('div', {

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import type { Step } from '../../shared/bundle-types.ts';
+import { firstGlyph, signSource, storySource, type PlaySource } from '../../src/play-source.ts';
 import { MAX_PACK_BYTES, gunzipSlice, readCollectionSlice, readSignSlice, readStorySlice } from '../../tools/compile/pack-shards.ts';
 import { walkSteps } from '../../tools/compile/stories.ts';
 import { compileSite } from '../../tools/compile/site.ts';
@@ -169,6 +170,45 @@ test('every learning sequence teaches, then checks meaning, reading and real use
         assert.equal(opts.length, 4);
         for (let i = 0; i < 3; i++) assert.equal(new Set(opts.map((k) => labels(k)[i])).size, 4, key);
       }
+    }
+  }
+});
+
+test('every compiled sign and story has a usable preview and resolvable drawing cues', () => {
+  const check = (steps: Step[], source: PlaySource, where: string) => {
+    const actors = new Set<string>();
+    let drawable = false;
+    walkSteps(steps, step => {
+      if (step.do === 'place') actors.add(step.actor);
+      if ('actor' in step) assert.ok(actors.has(step.actor), `${where}: missing ${step.actor}`);
+      if (step.do === 'remove') actors.delete(step.actor);
+      if ('glyph' in step) {
+        assert.ok(source.glyph(step.glyph), `${where}: missing ${step.glyph.stage}`);
+        drawable = true;
+      }
+      if (step.do === 'picture') {
+        assert.ok(source.picture(step.pic), `${where}: missing ${step.pic}`);
+        drawable = true;
+      }
+    });
+    assert.ok(drawable, `${where}: no visible drawing`);
+  };
+  const seen = new Set<string>();
+  for (const ref of site.catalog.collections) {
+    const course = readCollectionSlice(site.files, ref);
+    for (const sign of Object.values(course.signs)) {
+      if (seen.has(sign.key)) continue;
+      seen.add(sign.key);
+      const bundle = readSignSlice(site.files, sign);
+      const sys = site.catalog.systems.find(x => x.id === bundle.system)!;
+      assert.ok(bundle.picture || firstGlyph(bundle, sys), sign.key);
+      const source = signSource(bundle, sys);
+      for (const steps of Object.values(bundle.scripts)) check(steps, source, sign.key);
+    }
+    for (const chapter of course.stories) {
+      const story = readStorySlice(site.files, chapter);
+      check(story.script, storySource(story), chapter.id);
+      assert.ok(Object.keys(story.glyphs).length, chapter.id);
     }
   }
 });

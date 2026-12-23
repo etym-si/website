@@ -3,6 +3,7 @@
 // and Weak Spots clinic. Works for any learned characters plus a zero-friction starter deck for brand-new learners.
 import { h } from '../dom';
 import { signText, t, tx } from '../i18n';
+import { modeIcon, reviewChoices, reviewGuide } from '../ui/review-guide';
 import { kidDefaults } from '../kid-week';
 import { finishDay, stopLink, weekMeter } from '../ui/kid-week';
 import { settings } from '../settings';
@@ -73,11 +74,13 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
   let keyCleanup: (() => void) | null = null;
   let unsubProgress: (() => void) | null = null;
 
-  setPageTitle(t('reviewHeading'));
+  const kid = settings().learnerMode === 'kid';
+  const heading = t(kid ? 'navReview' : 'reviewHeading');
+  setPageTitle(heading);
   const headRow = h('div', { class: 'review-head-row' },
     h('div', {},
-      h('h1', { class: 'page-title', style: { margin: '0' } }, `🧠 ${t('reviewHeading')}`),
-      h('p', { class: 'review-sub' }, t('reviewSubtitle'))));
+      h('h1', { class: 'page-title', style: { margin: '0' } }, heading),
+      kid ? null : h('p', { class: 'review-sub' }, t('reviewSubtitle'))));
   const main = h('main', { id: 'main-content', class: 'review-page', tabindex: '-1' }, headRow, loading);
   root.replaceChildren(header({ showStats: true, active: 'review' }), main, siteFooter(), mobileTabBar('review'));
 
@@ -92,7 +95,6 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
 
   void resolveReviewCollection(collectionId).then(async (coll) => {
     if (!alive) return;
-    const kid = settings().learnerMode === 'kid';
     const sys = system(coll.system);
     const lookup = buildCharLookup(coll);
     const allKeys = coll.units.flatMap((u) => u.signs).filter((k) => !!coll.signs[k]);
@@ -114,14 +116,16 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     const kpiHost = h('div', { class: 'review-kpis' });
     const goalHost = h('div', { class: 'today-card compact' });
     const modeHost = h('div', { class: 'review-modes', role: 'tablist' });
-    const stageHost = h('section', { class: 'review-stage', 'aria-live': 'polite' });
+    const stageHost = h('section', { class: 'review-stage', tabindex: -1, 'aria-live': 'polite' });
 
     loading.remove();
     main.append(kpiHost, goalHost, modeHost, stageHost);
+    if (kid) main.append(h('h2', { class: 'review-picker' }, t('kidPracticeMenu')), modeHost);
 
     const renderHeaderStats = () => {
       const p = progress();
       const sum = masterySummary(p.cards, allKeys);
+      kpiHost.hidden = kid && !sum.learned;
       kpiHost.replaceChildren(
         h('div', { class: 'review-kpi due' },
           h('span', { class: 'review-kpi-num num' }, String(sum.due)),
@@ -148,20 +152,12 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
       );
     };
 
-    const modeDefs: { id: ReviewMode; icon: string; label: string }[] = [
-      { id: 'flashcards', icon: '🃏', label: t('modeFlashcards') },
-      { id: 'quiz', icon: '⚡', label: t('modeQuiz') },
-      ...(coll.system === 'han' ? [
-        { id: 'tones' as const, icon: '🎵', label: t('modeTones') },
-        { id: 'phrases' as const, icon: '🧩', label: t('modePhrases') },
-        { id: 'components' as const, icon: '🔍', label: t('modeComponents') },
-        { id: 'reading' as const, icon: '文', label: t('practiceReading') },
-        { id: 'pinyin' as const, icon: 'ā', label: t('practiceTones') },
-      ] : []),
-      { id: 'match', icon: '🎮', label: t('modeMatch') },
-      { id: 'writing', icon: '✍️', label: t('modeWriting') },
-      { id: 'weak', icon: '🎯', label: t('modeWeak') },
-    ];
+    const modeDefs = reviewChoices(coll.system === 'han');
+    const chooseMode = (id: ReviewMode) => {
+      mode = id;
+      history.replaceState(null, '', `#/review/${coll.id}?mode=${mode}`);
+      renderModeTabs();
+    };
 
     const renderModeTabs = () => {
       modeHost.replaceChildren(...modeDefs.map((m) =>
@@ -172,12 +168,11 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
           'aria-selected': String(mode === m.id),
           onclick: () => {
             chime('tap');
-            mode = m.id;
-            history.replaceState(null, '', `#/review/${coll.id}?mode=${mode}`);
-            renderModeTabs();
+            chooseMode(m.id);
             startSession(false);
+            if (kid) stageHost.focus();
           },
-        }, `${m.icon} ${m.label}`),
+        }, modeIcon(m.id), m.label),
       ));
     };
 
@@ -206,8 +201,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
       const hasAny = allKeys.some((k) => !!p.cards[k]);
       const due = Math.min(...allKeys.flatMap((k) => p.cards[k] ? [p.cards[k].dueAt] : []));
       stageHost.replaceChildren(
-        h('div', { class: 'review-empty' },
-          mascot(115, hasAny ? 'cheer' : 'idle'),
+        kid ? reviewGuide(coll.id, hasAny, due, () => startSession(true)) : h('div', { class: 'review-empty' },
           h('h2', {}, hasAny ? t('allCaughtUp') : t('reviewEmpty')),
           hasAny && due > Date.now() ? h('p', { class: 'study-note' }, t('reviewAt'), ': ', dateLabel(due)) : null,
           h('div', { class: 'hero-cta-row' },
@@ -281,7 +275,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
           front.append(
             h('div', { class: 'listen-row' },
               speakerButton(() => void say(key), true),
-              h('button', { type: 'button', class: 'btn btn-secondary small', onclick: () => void say(key, true) }, `🐢 ${t('listenSlow')}`)),
+              h('button', { type: 'button', class: 'btn btn-secondary small', onclick: () => void say(key, true) }, t('listenSlow'))),
           );
           front.append(transcript(bundle.reading));
           setTimeout(() => { if (alive && ticket === revision && !revealed) void say(key); }, 250);
@@ -434,7 +428,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
           if (qType === 'listen') {
             promptNode = h('div', { class: 'listen-row' },
               speakerButton(() => void say(key), true),
-              h('button', { type: 'button', class: 'btn btn-secondary small', onclick: () => void say(key, true) }, `🐢 ${t('listenSlow')}`));
+              h('button', { type: 'button', class: 'btn btn-secondary small', onclick: () => void say(key, true) }, t('listenSlow')));
             promptNode.append(transcript(bundle.reading));
             setTimeout(() => { if (alive && ticket === revision && feedbackBox.hidden) void say(key); }, 250);
           } else if (qType === 'reading') {
@@ -701,6 +695,7 @@ export function renderReview(root: HTMLElement, collectionId: string, initialMod
     };
 
     const startSession = (forceAll: boolean) => {
+      if (forceAll && mode === 'weak' && !allKeys.some(k => progress().cards[k])) chooseMode('flashcards');
       const q = pickQueue(forceAll);
       // Keep the initial set short; wrong answers still return for a retry.
       if (kid && (mode === 'tones' || mode === 'reading' || mode === 'quiz')) q.splice(kidDefaults.reviewSize);

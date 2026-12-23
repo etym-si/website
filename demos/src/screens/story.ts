@@ -2,7 +2,8 @@
 // plus a clickable character cast bar underneath so kids can immediately inspect & trace any character.
 import { h } from '../dom';
 import { signText, t, tx } from '../i18n';
-import { button, header, mobileTabBar, scriptViewer, setPageTitle, siteFooter } from '../ui/common';
+import { stagePresentation } from '../ui/stage-presentation';
+import { header, mobileTabBar, scriptViewer, setPageTitle, siteFooter } from '../ui/common';
 import { Stage } from '../engine/stage';
 import { Player } from '../engine/player';
 import { withoutNarration } from '../engine/narration';
@@ -21,18 +22,16 @@ export function storyPlayer(host: HTMLElement, opts: { onDone?: () => void; with
   const viewer = scriptViewer(false);
   const stage = new Stage(stageBox, { label: t('storyTitle') });
   const player = new Player(stage, {
-    onStep: (i) => viewer.highlight(i),
+    onStep: (i) => { presentation.step(i); viewer.highlight(i); },
     onCaption: (text) => {
       caption.textContent = text ?? '';
       caption.classList.toggle('show', !!text);
     },
   });
   player.setSpeed(speed);
-  const playBtn = button(`⏸ ${t('pause')}`, () => {
-    if (player.paused) player.resume();
-    else player.pause();
-    playBtn.textContent = player.paused ? `▶ ${t('play')}` : `⏸ ${t('pause')}`;
-  }, 'secondary');
+  const presentation = stagePresentation(stageBox, stage, player, () => {
+    if (current) void run(current);
+  });
   const speedBtns = [0.5, 1, 1.5, 2].map((x) => h('button', {
     type: 'button',
     class: `chip num ${x === speed ? 'on' : ''}`,
@@ -51,12 +50,11 @@ export function storyPlayer(host: HTMLElement, opts: { onDone?: () => void; with
       narration = !narration;
       narrBtn.classList.toggle('on', narration);
       narrBtn.setAttribute('aria-pressed', String(narration));
-      if (current) void run(current);
+      if (current && !presentation.replay.disabled) void run(current);
     },
   }, `🗣️ ${t('narration')}`);
   const controls = h('div', { class: 'controls' },
-    playBtn,
-    button(`⟲ ${t('replay')}`, () => { if (current) void run(current); }, 'secondary'),
+    presentation.play, presentation.replay,
     h('div', { class: 'seg', role: 'group', 'aria-label': t('speed') }, ...speedBtns),
     narrBtn);
   host.append(stageBox, caption, controls);
@@ -66,11 +64,19 @@ export function storyPlayer(host: HTMLElement, opts: { onDone?: () => void; with
     current = bundle;
     const steps = narration ? bundle.script : withoutNarration(bundle.script);
     viewer.load(steps);
-    playBtn.textContent = `⏸ ${t('pause')}`;
+    stageBox.querySelector('.start-overlay')?.remove();
+    presentation.begin(bundle, steps);
     const finished = await player.play(steps, storySource(bundle));
     if (finished) opts.onDone?.();
   }
-  return { run, stop: () => player.stop() };
+  function preview(bundle: StoryBundle) {
+    current = bundle;
+    presentation.preview(bundle);
+    const start = h('button', { type: 'button', class: 'start-overlay', 'aria-label': t('play') }, h('span', {}, '▶'));
+    start.addEventListener('click', () => void run(bundle));
+    stageBox.append(start);
+  }
+  return { run, preview, fail: presentation.fail, stop: () => player.stop() };
 }
 
 export function renderStory(root: HTMLElement, r: { collection: string; story: string | null; index: number }): () => void {
@@ -92,7 +98,8 @@ export function renderStory(root: HTMLElement, r: { collection: string; story: s
   );
   const sp = storyPlayer(body);
   void loadCollection(r.collection).then((coll) => {
-    if (!alive || !coll.stories.length) return;
+    if (!alive) return;
+    if (!coll.stories.length) return sp.fail();
     const byId = r.story ? coll.stories.findIndex((s) => s.id === r.story) : -1;
     const at = byId >= 0 ? byId : Math.min(Math.max(r.index, 1), coll.stories.length) - 1;
     const ref = coll.stories[at];
@@ -125,13 +132,8 @@ export function renderStory(root: HTMLElement, r: { collection: string; story: s
       }
     }
 
-    const start = h('button', { type: 'button', class: 'start-overlay', 'aria-label': t('play') }, h('span', {}, '▶'));
-    body.querySelector('.stage-box')?.appendChild(start);
-    start.addEventListener('click', () => {
-      start.remove();
-      void loadStory(ref).then((bundle) => (alive ? sp.run(bundle) : undefined));
-    });
-  });
+    return loadStory(ref).then((bundle) => { if (alive) sp.preview(bundle); });
+  }).catch(() => { if (alive) sp.fail(); });
   return () => {
     alive = false;
     sp.stop();

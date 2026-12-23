@@ -113,7 +113,7 @@ export function renderToneExercise(opts: ToneExerciseOpts): { el: HTMLElement; c
           class: 'btn btn-secondary small',
           'aria-label': t('listenSlow'),
           onclick: opts.playSlow,
-        }, `🐢 ${t('listenSlow')}`))),
+        }, t('listenSlow')))),
     transcript(opts.reading),
     grid,
   );
