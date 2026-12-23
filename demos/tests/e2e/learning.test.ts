@@ -382,3 +382,40 @@ test('Kids finish short tone practice without counting partial or repeated round
     }
   });
 });
+
+test('Kids artwork scales on dense screens: vector cover, stickers and trail, at least 2x painted tiles', async () => {
+  const p = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 } });
+  const watch = await watchPage(p);
+  try {
+    await p.goto(server.url);
+    await p.locator('.sky-word').first().waitFor();
+    assert.equal(await p.locator('.day-stamp svg').count(), 7);
+    assert.equal(await p.locator('.play-tile img').count(), 5);
+    for (const width of [320, 390, 680, 768, 880, 1440, 2560]) {
+      await p.setViewportSize({ width, height: 900 });
+      const cover = await p.locator('.hero img').evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        return img.currentSrc;
+      });
+      assert.match(cover, /\.svg$/, `vector cover at ${width}px`);
+      const blurry = await p.locator('.play-tile img').evaluateAll(async (tiles: HTMLImageElement[]) => {
+        await Promise.all(tiles.map(img => img.decode()));
+        return tiles.filter(img => img.naturalWidth < img.width * devicePixelRatio || img.naturalHeight < img.height * devicePixelRatio)
+          .map(img => img.currentSrc);
+      });
+      assert.deepEqual(blurry, [], `painted tiles at ${width}px`);
+    }
+    for (const selector of ['.album-btn .collectible', '.unit .nodes']) {
+      if (selector === '.unit .nodes') await p.locator('.hero a[href^="#/learn/"]').click();
+      const src = await p.locator(selector).first().evaluate(async el => {
+        const background = getComputedStyle(el).backgroundImage;
+        const image = new Image();
+        image.src = background.slice(5, -2);
+        await image.decode();
+        return background;
+      });
+      assert.match(src, /\.svg"\)/);
+    }
+    assert.deepEqual(watch.problems, []);
+  } finally { await p.close(); }
+});

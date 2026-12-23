@@ -1,5 +1,5 @@
 import type { CollectionBundle } from '../../shared/bundle-types.ts';
-import { h } from '../dom';
+import { h, s } from '../dom';
 import { locale, t } from '../i18n';
 import { kidActivity, kidWeek, routines, weekdays, type KidGoal } from '../kid-week';
 import { activeCheckpoint, progress, todayKey } from '../progress';
@@ -25,6 +25,15 @@ export function finishDay() {
 
 export function stopLink() {
   return h('a', { href: '#/', class: 'btn btn-primary' }, t('kidStop'));
+}
+
+function dayStamp(complete: boolean, today: boolean) {
+  const mark = complete
+    ? s('path', { d: 'm5 12 5 5L20 7', stroke: 'currentColor', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' })
+    : today ? s('path', { d: 'm12 2 3 6.5 7 .9-5.1 5 .9 7-5.8-3.3-6 3.3 1-7-5-5 7-.9Z', fill: '#ffe486', stroke: '#fff3c0', 'stroke-linejoin': 'round' })
+      : s('circle', { cx: 12, cy: 12, r: 2, fill: 'currentColor' });
+  return h('span', { class: 'day-stamp', 'aria-hidden': 'true' },
+    s('svg', { viewBox: '0 0 24 24', width: '60%', height: '60%' }, mark));
 }
 
 function weekdayName(width: 'short' | 'long') {
@@ -90,7 +99,7 @@ export function kidWeekPanel(link: HTMLAnchorElement) {
       weekMeter(week), h('p', {}, prompt));
     stamps.replaceChildren(...week.days.map(({ weekday, complete, today }) =>
       h('li', { class: complete ? 'complete' : '', 'aria-current': today ? 'date' : undefined },
-        today ? t('today') : name(weekday), h('span', { class: 'day-stamp', 'aria-hidden': 'true' }, complete ? '✓' : today ? '★' : '·'),
+        today ? t('today') : name(weekday), dayStamp(complete, today),
         complete ? h('span', { class: 'visually-hidden' }, t('kidChecked')) : null)));
   }
   function wake() { if (!document.hidden) refresh(); }

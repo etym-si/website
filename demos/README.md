@@ -4,6 +4,8 @@ Start with the 36-character course or choose a theme in the larger course. A les
 
 In Kids mode, open **My week → Set our schedule** to choose the first weekday and two, three or four practice days. The default week starts Saturday and suggests one lesson, tones, reading in context and a recall quiz on separate days. Shorter plans keep the lesson and reading. Completing a lesson, review, shared reading or game earns one check per local day, regardless of order. Daily challenges are optional. The device stores up to seven recent practice dates. Activities in Adults mode don't earn Kids checks.
 
+The Kids cover, course trail and sticker sheet in `src/art/` are editable SVG drawings. Keep them free of raster embeds and external references. The cover uses a single scene with responsive framing. Keep the 4 × 4 sticker layout aligned with `src/treasures.ts`. Painted game tiles should be at least twice their largest displayed width and height.
+
 | Screen | Route | What it shows |
 |---|---|---|
 | 🎭 Evolution Theater | `#/theater/<system>/<id>` (e.g. `#/theater/han/马`) | Any sign going **picture → oracle bone → bronze → seal → clerical → regular → simplified**, with the live animation script shown beside it — and a **real artifact** for each stage |
