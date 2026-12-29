@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-14
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 14", zh-Hans: 赵孟頫《真草千字文》第14页, zh-Hant: 趙孟頫《真草千字文》第14頁 }
+image: { file: zhao-14.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/车
+    marks:
+      - box: [0.66333, 0.61102, 0.03833, 0.0601]
+        label: { en: "車 in 車駕肥輕 · column 2, row 7", zh-Hans: “車駕肥輕”里的“車” · 右起第2列第7字, zh-Hant: 「車駕肥輕」裡的「車」 · 右起第2列第7字 }
+  - sign: han/时
+    marks:
+      - box: [0.42167, 0.36644, 0.03611, 0.06093]
+        label: { en: "時 in 佐時阿衡 · column 6, row 4", zh-Hans: “佐時阿衡”里的“時” · 右起第6列第4字, zh-Hant: 「佐時阿衡」裡的「時」 · 右起第6列第4字 }
+  - sign: han/公
+    marks:
+      - box: [0.31056, 0.54424, 0.03, 0.03005]
+        label: { en: "公 in 桓公匡合 · column 8, row 6", zh-Hans: “桓公匡合”里的“公” · 右起第8列第6字, zh-Hant: 「桓公匡合」裡的「公」 · 右起第8列第6字 }
+  - sign: han/合
+    marks:
+      - box: [0.30222, 0.66861, 0.04444, 0.04841]
+        label: { en: "合 in 桓公匡合 · column 8, row 8", zh-Hans: “桓公匡合”里的“合” · 右起第8列第8字, zh-Hant: 「桓公匡合」裡的「合」 · 右起第8列第8字 }
+  - sign: han/汉
+    marks:
+      - box: [0.19889, 0.44407, 0.03556, 0.06093]
+        label: { en: "漢 in 綺回漢惠 · column 10, row 5", zh-Hans: “綺回漢惠”里的“漢” · 右起第10列第5字, zh-Hant: 「綺回漢惠」裡的「漢」 · 右起第10列第5字 }
+  - sign: han/说
+    marks:
+      - box: [0.19389, 0.601, 0.04389, 0.04841]
+        label: { en: "說 in 說感武丁 · column 10, row 7", zh-Hans: “說感武丁”里的“說” · 右起第10列第7字, zh-Hant: 「說感武丁」裡的「說」 · 右起第10列第7字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=14
+  width: 1800
+  height: 1198

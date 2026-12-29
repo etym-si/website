@@ -1,15 +1,13 @@
 /* Brief secondary motion. These groups have no layout transforms. The player
    controls their CSS animations alongside the scripted actor movement. */
 @media (prefers-reduced-motion: no-preference) {
-  .pic-rays, .pic-flow, .pic-wing { transform-box: fill-box; transform-origin: center; }
+  .pic-flow, .pic-wing { transform-box: fill-box; transform-origin: center; }
   .pic-wing { transform-origin: 30% 8%; }
-  .ambient-on .pic-rays { animation: pic-spin 3.6s ease-in-out; }
   .ambient-on .pic-flow { animation: pic-drift 2.6s ease-in-out; }
   .ambient-on .pic-flow:nth-child(odd) { animation-direction: reverse; }
   .ambient-on .pic-stream { animation: pic-stream 1.6s linear 2; }
   .ambient-on .pic-wing { animation: pic-flap 1.8s ease-in-out 2; }
 }
-@keyframes pic-spin { 50% { transform: rotate(18deg); } }
 @keyframes pic-drift {
   25% { transform: translateY(-3px); }
   75% { transform: translateY(3px); }

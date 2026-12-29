@@ -90,6 +90,8 @@ test('photo jobs come from artifact files, and results are schema-checked before
   assert.deepEqual(photoJobs(selectArtifacts(content, ['heji6057'], true), true), [
     { id: 'heji6057', title: 'File:Shang Inscribed Ox Scapula (for divination).jpg', file: 'heji6057.jpg', refresh: true },
   ]);
+  assert.throws(() => selectArtifacts(content, ['seal-sun'], true), /page/);
+  assert.ok(selectArtifacts(content, [], true).every(a => !a.data.image.commons.endsWith('.pdf')));
   assert.throws(() => selectArtifacts(content, ['nope'], false), /unknown artifact nope/);
 
   const dir = path.join(TMP_DIR, 'ingest-photos');

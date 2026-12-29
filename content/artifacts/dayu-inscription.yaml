@@ -13,16 +13,16 @@ occurrences:
       zh-Hans: 在“雩”（祈雨祭祀）字里出现了三次
       zh-Hant: 在「雩」（祈雨祭祀）字裡出現了三次
     marks:
-      - box: [ 0.714, 0.285, 0.038, 0.033 ]
+      - box: [ 0.7178, 0.2878, 0.0348, 0.0333 ]
         label: { en: "雨 at the top of 雩 (column 5: “雩殷正百辟”)", zh-Hans: 第5行“雩”字上半部的“雨”（“雩殷正百辟”）, zh-Hant: 第5行「雩」字上半部的「雨」（「雩殷正百辟」） }
-      - box: [ 0.836, 0.704, 0.039, 0.035 ]
+      - box: [ 0.8409, 0.7044, 0.0314, 0.0367 ]
         label: { en: "雨 at the top of 雩 (column 3: “在雩御事”)", zh-Hans: 第3行“雩”字上半部的“雨”（“在雩御事”）, zh-Hant: 第3行「雩」字上半部的「雨」（「在雩御事」） }
-      - box: [ 0.331, 0.356, 0.033, 0.031 ]
+      - box: [ 0.3264, 0.3567, 0.0337, 0.0333 ]
         label: { en: "雨 at the top of 雩 (column 13: “雩我其遹省”)", zh-Hans: 第13行“雩”字上半部的“雨”（“雩我其遹省”）, zh-Hant: 第13行「雩」字上半部的「雨」（「雩我其遹省」） }
   - sign: han/田
     phrase: { en: "in “殷邊侯、田” (column 5, right above 雩)", zh-Hans: 在第5行的“殷边侯、田”里（就在“雩”字正上方）, zh-Hant: 在第5行的「殷邊侯、田」裡（就在「雩」字正上方） }
     marks:
-      - box: [ 0.714, 0.241, 0.034, 0.031 ]
+      - box: [ 0.7178, 0.2411, 0.0348, 0.0244 ]
         label: { en: 田 in “殷邊侯、田” (column 5), zh-Hans: 第5行“殷边侯、田”里的“田”, zh-Hant: 第5行「殷邊侯、田」裡的「田」 }
   - sign: han/马
     phrase:
@@ -30,7 +30,7 @@ occurrences:
       zh-Hans: 在第14行的“锡车马”（赏赐车和马）里
       zh-Hant: 在第14行的「錫車馬」（賞賜車和馬）裡
     marks:
-      - box: [ 0.27, 0.798, 0.036, 0.05 ]
+      - box: [ 0.2787, 0.7933, 0.0337, 0.0522 ]
         label: { en: "馬 (“horse”) right under 車 (“chariot”), column 14", zh-Hans: 第14行“车”字正下方的“马”, zh-Hant: 第14行「車」字正下方的「馬」 }
   - sign: han/夫
     phrase:
@@ -38,9 +38,9 @@ occurrences:
       zh-Hans: 在第15、16行的“六百又五十又九夫”和“千又五十夫”里
       zh-Hant: 在第15、16行的「六百又五十又九夫」和「千又五十夫」裡
     marks:
-      - box: [ 0.197, 0.675, 0.032, 0.05 ]
+      - box: [ 0.1963, 0.6733, 0.0325, 0.0544 ]
         label: { en: 夫 (“men”) in “六百又五十又九夫” — 659 men (column 15), zh-Hans: 第15行“六百又五十又九夫”（659人）里的“夫”, zh-Hant: 第15行「六百又五十又九夫」（659人）裡的「夫」 }
-      - box: [ 0.148, 0.672, 0.031, 0.05 ]
+      - box: [ 0.1487, 0.6711, 0.0325, 0.0567 ]
         label: { en: "夫 (“men”) in “千又五十夫” — 1,050 men (column 16)", zh-Hans: 第16行“千又五十夫”（1050人）里的“夫”, zh-Hant: 第16行「千又五十夫」（1050人）裡的「夫」 }
   - sign: han/月
     phrase:
@@ -48,15 +48,43 @@ occurrences:
       zh-Hans: 在第1行开头的“隹九月”（在九月）里
       zh-Hant: 在第1行開頭的「隹九月」（在九月）裡
     marks:
-      - box: [ 0.933, 0.176, 0.031, 0.054 ]
+      - box: [ 0.9268, 0.1822, 0.0348, 0.0389 ]
         label: { en: "月 (“month”) in “隹九月” (column 1, 3rd character)", zh-Hans: 第1行第3个字：“隹九月”里的“月”, zh-Hant: 第1行第3個字：「隹九月」裡的「月」 }
+  - sign: han/车
+    text: { en: "Look just above 馬 in 錫車馬. The wheels and axle in 車 show the chariot given with the horses.", zh-Hans: 找找“錫車馬”中“馬”上面的“車”。车轮和车轴还清晰可见。, zh-Hant: 找找「錫車馬」中「馬」上面的「車」。車輪和車軸還清晰可見。 }
+    marks:
+      - box: [ 0.2787, 0.73, 0.0453, 0.0578 ]
+  - sign: han/九
+    text: { en: "Read down the first column on the right. The 九 above 月 dates the inscription to the ninth month.", zh-Hans: 从右边第一列往下看，“九”在“月”上面，合起来是九月。, zh-Hant: 從右邊第一列往下看，「九」在「月」上面，合起來是九月。 }
+    marks:
+      - box: [ 0.9268, 0.1289, 0.0256, 0.0411 ]
+  - sign: han/王
+    text: { en: "The first column names the king, 王, just below the date 九月. Notice the broad base of the character.", zh-Hans: 右起第一列，“九月”下方是“王”。看看最下面那一横有多宽。, zh-Hant: 右起第一列，「九月」下方是「王」。看看最下面那一橫有多寬。 }
+    marks:
+      - box: [ 0.9303, 0.2356, 0.0279, 0.0433 ]
+  - sign: han/天
+    text: { en: "In the second column from the right, 天 has a large head above outstretched arms. Compare the smaller head of 大 a little farther down.", zh-Hans: 右起第二列，“天”像一个张开双臂、头很大的人。和下方的“大”比一比。, zh-Hant: 右起第二列，「天」像一個張開雙臂、頭很大的人。和下方的「大」比一比。 }
+    marks:
+      - box: [ 0.8885, 0.24, 0.0267, 0.0444 ]
+  - sign: han/大
+    text: { en: "The figure with arms and legs spread wide is 大. Look a little higher in the same column for 天 with its much larger head.", zh-Hans: 张开手脚的人形是“大”。顺着这一列往上看，“天”的头大得多。, zh-Hant: 張開手腳的人形是「大」。順著這一列往上看，「天」的頭大得多。 }
+    marks:
+      - box: [ 0.8897, 0.3522, 0.0279, 0.0533 ]
+  - sign: han/三
+    text: { en: "Three short horizontal strokes make 三 on the left side of this bronze rubbing.", zh-Hans: 在拓片的左侧，三条短横线组成了“三”。, zh-Hant: 在拓片的左側，三條短橫線組成了「三」。 }
+    marks:
+      - box: [ 0.1394, 0.2444, 0.0314, 0.0389 ]
+  - sign: han/人
+    text: { en: "Near the middle of the rubbing, 人 looks like a person in profile with one arm extended.", zh-Hans: 拓片中部的“人”像一个侧身伸手的人。, zh-Hant: 拓片中部的「人」像一個側身伸手的人。 }
+    marks:
+      - box: [ 0.5273, 0.6067, 0.0395, 0.0411 ]
 templates:
   exact:
     title: { en: The Da Yu ding (大盂鼎), zh-Hans: 大盂鼎, zh-Hant: 大盂鼎 }
     text:
-      en: This {sign} was copied from the Da Yu ding{takenFrom}, a giant bronze cauldron cast about 3,000 years ago. Look at the red circles on this ink rubbing of its inscription!
-      zh-Hans: 这个“{sign}”描自大盂鼎{takenFrom}。大盂鼎是约3000年前铸造的大青铜鼎，看拓片上的红圈！大盂鼎现藏中国国家博物馆。
-      zh-Hant: 這個「{sign}」描自大盂鼎{takenFrom}。大盂鼎是約3000年前鑄造的大青銅鼎，看拓片上的紅圈！大盂鼎現藏中國國家博物館。
+      en: This {sign} was copied from the Da Yu ding{takenFrom}, a giant bronze cauldron cast about 3,000 years ago. The rubbing preserves its inscription.
+      zh-Hans: 这个“{sign}”描自大盂鼎{takenFrom}。大盂鼎是约3000年前铸造的大青铜鼎，这张拓片保存了它的铭文。大盂鼎现藏中国国家博物馆。
+      zh-Hant: 這個「{sign}」描自大盂鼎{takenFrom}。大盂鼎是約3000年前鑄造的大青銅鼎，這張拓片保存了它的銘文。大盂鼎現藏中國國家博物館。
   appears:
     text:
       en: "{tracedFrom}You can also spot {sign} circled in red on this ink rubbing of the Da Yu ding (about 3,000 years old), {phrase}!"

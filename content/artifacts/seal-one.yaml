@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-one
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 一 and 天
+  zh-Hans: 《说文解字》卷一上 · 一、天
+  zh-Hant: 《說文解字》卷一上 · 一、天
+image:
+  file: seal-one.jpg
+  commons: "File:說文解字卷一上~卷一下.pdf"
+occurrences:
+  - sign: han/一
+    text:
+      en: Look at the top of the rightmost column for the small seal form of 一 (“one”). The smaller writing below it explains the character.
+      zh-Hans: 在最右一栏的上方找找小篆“一”。下面的小字是对这个字的解释。
+      zh-Hant: 在最右一欄的上方找找小篆「一」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.7673, 0.09, 0.1298, 0.04]
+  - sign: han/天
+    text:
+      en: Look just below the center of the page for the small seal form of 天 (“sky”). The smaller writing below it explains the character.
+      zh-Hans: 在页面中央稍下方找找小篆“天”。下面的小字是对这个字的解释。
+      zh-Hant: 在頁面中央稍下方找找小篆「天」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.3649, 0.505, 0.1158, 0.125]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E4%B8%80%E4%B8%8A~%E5%8D%B7%E4%B8%80%E4%B8%8B.pdf?page=38
+  width: 855
+  height: 1200

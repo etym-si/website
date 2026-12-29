@@ -8,8 +8,16 @@ image: { file: hu-ding-rubbing.jpg, commons: File:沈韵初旧藏曶鼎铭拓片
 occurrences:
   - sign: han/门
     marks:
-      - box: [ 0.118, 0.152, 0.039, 0.053 ]
+      - box: [ 0.6317, 0.8864, 0.0383, 0.0439 ]
         label: { en: 門 (“gate”) in “于王參門” — at the King’s Three Gates, zh-Hans: “于王参门”（在周王的三门）里的“门”, zh-Hant: 「于王參門」（在周王的三門）裡的「門」 }
+  - sign: han/王
+    text: { en: "In 于王參門, 王 stands above 參 and 門. Follow the column down to the two leaves of the gate.", zh-Hans: “于王參門”的“王”在“參”上面，顺着往下看还能找到两扇门。, zh-Hant: 「于王參門」的「王」在「參」上面，順著往下看還能找到兩扇門。 }
+    marks:
+      - box: [ 0.6317, 0.7712, 0.0283, 0.0379 ]
+  - sign: han/月
+    text: { en: "月 follows 六 in the date 六月, the sixth month. Look for the curved edge on the right of the rubbing.", zh-Hans: 拓片右侧的“月”紧跟在“六”后面，合起来就是六月。, zh-Hant: 拓片右側的「月」緊跟在「六」後面，合起來就是六月。 }
+    marks:
+      - box: [ 0.9417, 0.3182, 0.03, 0.0348 ]
 templates:
   exact:
     text:

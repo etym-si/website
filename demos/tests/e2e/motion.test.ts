@@ -81,31 +81,44 @@ test('real picture effects pause with playback, finish without loops and leave t
     const [{ Stage }, { Player }, { loadCollection, loadSign, system }, { signSource }] =
       await Promise.all(['engine/stage', 'engine/player', 'content', 'play-source'].map(load));
     const coll = await loadCollection('film-36');
-    const sun = await loadSign(coll.signs['han/日']);
-    const stage = new Stage(document.body);
-    const player = new Player(stage);
-    const run = player.play([
-      { do: 'place', actor: 'sun', at: [500, 310], size: 250 },
-      { do: 'picture', actor: 'sun', pic: sun.key, ms: 100 },
-      { do: 'ambient', actor: 'sun', motion: 'pulse' },
-      { do: 'wait', ms: 400 },
-    ], signSource(sun, system(sun.system), { audio: false }));
-    await new Promise<void>(resolve => {
-      const ready = () => stage.svg.querySelector('.pic-rays') ? resolve() : requestAnimationFrame(ready);
-      ready();
-    });
-    player.pause();
-    const effects = (stage.svg as SVGSVGElement).getAnimations({ subtree: true });
-    const paused = effects.map(effect => effect.playState);
-    player.resume();
-    await run;
-    const remaining = stage.svg.getAnimations({ subtree: true }).length;
-    const drawn = stage.svg.querySelector('.pic-rays').getBBox().width;
-    player.stop();
-    return { paused, remaining, drawn };
+
+    async function exercise(key: string, selector: string, ms: number) {
+      const sign = await loadSign(coll.signs[key]);
+      const stage = new Stage(document.body);
+      const player = new Player(stage);
+      const run = player.play([
+        { do: 'place', actor: 'hero', at: [500, 310], size: 250 },
+        { do: 'picture', actor: 'hero', pic: sign.key, ms },
+        { do: 'ambient', actor: 'hero', motion: 'pulse' },
+        { do: 'wait', ms: 400 },
+      ], signSource(sign, system(sign.system), { audio: false }));
+      await new Promise<void>(resolve => {
+        const ready = () => stage.svg.querySelector(selector) ? resolve() : requestAnimationFrame(ready);
+        ready();
+      });
+      player.pause();
+      const effects = (stage.svg as SVGSVGElement).getAnimations({ subtree: true });
+      const paused = effects.map(effect => effect.playState);
+      player.resume();
+      await run;
+      const remaining = stage.svg.getAnimations({ subtree: true }).length;
+      const drawn = (stage.svg.querySelector(selector) as SVGGraphicsElement).getBBox().width;
+      const rays = stage.svg.querySelectorAll('.pic-rays').length;
+      player.stop();
+      stage.svg.remove();
+      return { paused, remaining, drawn, rays };
+    }
+
+    return {
+      water: await exercise('han/水', '.pic-flow', 100),
+      sun: await exercise('han/日', '.pic-sunlight', 200),
+    };
   });
-  assert.ok(result.paused.length && result.paused.every(x => x === 'paused'), result.paused.join(','));
-  assert.equal(result.remaining, 0);
-  assert.ok(result.drawn > 0);
+  for (const [name, sample] of Object.entries(result)) {
+    assert.ok(sample.paused.length && sample.paused.every(x => x === 'paused'), `${name}: ${sample.paused.join(',')}`);
+    assert.equal(sample.remaining, 0, name);
+    assert.ok(sample.drawn > 0, name);
+    assert.equal(sample.rays, 0, name);
+  }
   await page.close();
 });

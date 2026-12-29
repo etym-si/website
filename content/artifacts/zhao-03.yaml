@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-03
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 3", zh-Hans: 赵孟頫《真草千字文》第3页, zh-Hant: 趙孟頫《真草千字文》第3頁 }
+image: { file: zhao-03.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/天
+    marks:
+      - box: [0.20556, 0.16277, 0.03333, 0.04174]
+        label: { en: "天 in 天地玄黃 · column 5, row 1", zh-Hans: “天地玄黃”里的“天” · 右起第5列第1字, zh-Hant: 「天地玄黃」裡的「天」 · 右起第5列第1字 }
+  - sign: han/地
+    marks:
+      - box: [0.2, 0.2404, 0.03889, 0.03422]
+        label: { en: "地 in 天地玄黃 · column 5, row 2", zh-Hans: “天地玄黃”里的“地” · 右起第5列第2字, zh-Hant: 「天地玄黃」裡的「地」 · 右起第5列第2字 }
+  - sign: han/黄
+    marks:
+      - box: [0.2, 0.36394, 0.03778, 0.05593]
+        label: { en: "黃 in 天地玄黃 · column 5, row 4", zh-Hans: “天地玄黃”里的“黃” · 右起第5列第4字, zh-Hant: 「天地玄黃」裡的「黃」 · 右起第5列第4字 }
+  - sign: han/日
+    marks:
+      - box: [0.20778, 0.77963, 0.015, 0.02671]
+        label: { en: "日 in 日月 · column 5, row 9", zh-Hans: “日月”里的“日” · 右起第5列第9字, zh-Hant: 「日月」裡的「日」 · 右起第5列第9字 }
+  - sign: han/月
+    marks:
+      - box: [0.20667, 0.83806, 0.01833, 0.05092]
+        label: { en: "月 in 日月 · column 5, row 10", zh-Hans: “日月”里的“月” · 右起第5列第10字, zh-Hant: 「日月」裡的「月」 · 右起第5列第10字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=3
+  width: 1800
+  height: 1198

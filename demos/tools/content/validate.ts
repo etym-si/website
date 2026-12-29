@@ -116,6 +116,9 @@ function validateArtifact(content: ContentSet, a: ArtifactDoc, diags: Diags): vo
   if (!stageOf(content, data.stage)) diags.error(y, ['stage'], `unknown stage ${data.stage}`);
   if (!existsSync(a.photoAbs)) diags.error(y, ['image', 'file'], `photo file ${data.image.file} is missing next to the YAML`);
   if (!data.credit) diags.error(y, ['image'], `credit section missing (run npm run ingest:photos -- ${data.id})`);
+  if (/\.pdf$/i.test(data.image.commons) && !/\?page=[1-9]\d*$/.test(data.credit?.page ?? '')) {
+    diags.error(y, ['credit', 'page'], 'a facsimile must cite its one-based page number');
+  }
   (data.related ?? []).forEach((r, i) => { if (!content.artifacts.has(r)) diags.error(y, ['related', i], `unknown artifact ${r}`); });
   const seen = new Set<string>();
   (data.occurrences ?? []).forEach((o, i) => {

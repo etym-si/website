@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-fire
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 火
+  zh-Hans: 《说文解字》卷十上 · 火
+  zh-Hant: 《說文解字》卷十上 · 火
+image:
+  file: seal-fire.jpg
+  commons: "File:說文解字卷十上~卷十下.pdf"
+occurrences:
+  - sign: han/火
+    text:
+      en: Look near the upper left of the page for the small seal form of 火 (“fire”). The smaller writing below it explains the character.
+      zh-Hans: 在页面左上方找找小篆“火”。下面的小字是对这个字的解释。
+      zh-Hant: 在頁面左上方找找小篆「火」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.2267, 0.0567, 0.1241, 0.1217]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%8D%81%E4%B8%8A~%E5%8D%B7%E5%8D%81%E4%B8%8B.pdf?page=40
+  width: 838
+  height: 1200

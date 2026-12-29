@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-20
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 20", zh-Hans: 赵孟頫《真草千字文》第20页, zh-Hant: 趙孟頫《真草千字文》第20頁 }
+image: { file: zhao-20.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/老
+    marks:
+      - box: [0.54889, 0.15442, 0.03611, 0.05927]
+        label: { en: "老 in 老少異糧 · column 4, row 1", zh-Hans: “老少異糧”里的“老” · 右起第4列第1字, zh-Hant: 「老少異糧」裡的「老」 · 右起第4列第1字 }
+  - sign: han/少
+    marks:
+      - box: [0.55389, 0.22955, 0.03111, 0.05593]
+        label: { en: "少 in 老少異糧 · column 4, row 2", zh-Hans: “老少異糧”里的“少” · 右起第4列第2字, zh-Hant: 「老少異糧」裡的「少」 · 右起第4列第2字 }
+  - sign: han/巾
+    marks:
+      - box: [0.565, 0.83472, 0.02, 0.06511]
+        label: { en: "巾 in 侍巾 · column 4, row 10", zh-Hans: “侍巾”里的“巾” · 右起第4列第10字, zh-Hant: 「侍巾」裡的「巾」 · 右起第4列第10字 }
+  - sign: han/房
+    marks:
+      - box: [0.41333, 0.23873, 0.03889, 0.06177]
+        label: { en: "房 in 帷房 · column 6, row 2", zh-Hans: “帷房”里的“房” · 右起第6列第2字, zh-Hant: 「帷房」裡的「房」 · 右起第6列第2字 }
+  - sign: han/银
+    marks:
+      - box: [0.41056, 0.61436, 0.04667, 0.0601]
+        label: { en: "銀 in 銀燭煒煌 · column 6, row 7", zh-Hans: “銀燭煒煌”里的“銀” · 右起第6列第7字, zh-Hant: 「銀燭煒煌」裡的「銀」 · 右起第6列第7字 }
+  - sign: han/象
+    marks:
+      - box: [0.31056, 0.62437, 0.02944, 0.06845]
+        label: { en: "象 in 藍筍象床 · column 8, row 7", zh-Hans: “藍筍象床”里的“象” · 右起第8列第7字, zh-Hant: 「藍筍象床」裡的「象」 · 右起第8列第7字 }
+  - sign: han/床
+    marks:
+      - box: [0.30111, 0.71035, 0.04389, 0.0601]
+        label: { en: "床 in 藍筍象床 · column 8, row 8", zh-Hans: “藍筍象床”里的“床” · 右起第8列第8字, zh-Hant: 「藍筍象床」裡的「床」 · 右起第8列第8字 }
+  - sign: han/歌
+    marks:
+      - box: [0.30056, 0.8606, 0.045, 0.05426]
+        label: { en: "歌 in 弦歌 · column 8, row 10", zh-Hans: “弦歌”里的“歌” · 右起第8列第10字, zh-Hant: 「弦歌」裡的「歌」 · 右起第8列第10字 }
+  - sign: han/接
+    marks:
+      - box: [0.19444, 0.31219, 0.04111, 0.05342]
+        label: { en: "接 in 接杯舉觴 · column 10, row 3", zh-Hans: “接杯舉觴”里的“接” · 右起第10列第3字, zh-Hant: 「接杯舉觴」裡的「接」 · 右起第10列第3字 }
+  - sign: han/杯
+    marks:
+      - box: [0.19167, 0.38397, 0.04278, 0.04591]
+        label: { en: "杯 in 接杯舉觴 · column 10, row 4", zh-Hans: “接杯舉觴”里的“杯” · 右起第10列第4字, zh-Hant: 「接杯舉觴」裡的「杯」 · 右起第10列第4字 }
+  - sign: han/手
+    marks:
+      - box: [0.20167, 0.69366, 0.02667, 0.06928]
+        label: { en: "手 in 矯手頓足 · column 10, row 8", zh-Hans: “矯手頓足”里的“手” · 右起第10列第8字, zh-Hant: 「矯手頓足」裡的「手」 · 右起第10列第8字 }
+  - sign: han/足
+    marks:
+      - box: [0.19833, 0.85977, 0.03444, 0.04508]
+        label: { en: "足 in 矯手頓足 · column 10, row 10", zh-Hans: “矯手頓足”里的“足” · 右起第10列第10字, zh-Hant: 「矯手頓足」裡的「足」 · 右起第10列第10字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=20
+  width: 1800
+  height: 1198

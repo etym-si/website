@@ -32,27 +32,16 @@ picture:
   svg: |
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
       <g class="pic pic-sun">
-        <g class="pic-rays">
-          <path d="M167 74 L153.1 30.5 Q150 21 146.9 30.5 L133 74Z" fill="#e8453c" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M199.3 90.7 L205.5 60.2 Q207.5 50.4 200 57 L176.7 77.7Z" fill="#f39424" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M224.3 126.7 L255 92.9 Q261.7 85.5 251.9 87.6 L207.3 97.3Z" fill="#e8453c" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M226 163 L255.5 153.2 Q265 150 255.5 146.8 L226 137Z" fill="#f39424" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M207.3 202.7 L251.9 212.4 Q261.7 214.5 255 207.1 L224.3 173.3Z" fill="#e8453c" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M176.7 222.3 L200 243 Q207.5 249.6 205.5 239.8 L199.3 209.3Z" fill="#f39424" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M133 226 L146.9 269.5 Q150 279 153.1 269.5 L167 226Z" fill="#e8453c" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M100.7 209.3 L94.5 239.8 Q92.5 249.6 100 243 L123.3 222.3Z" fill="#f39424" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M75.7 173.3 L45 207.1 Q38.3 214.5 48.1 212.4 L92.7 202.7Z" fill="#e8453c" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M74 137 L44.5 146.8 Q35 150 44.5 153.2 L74 163Z" fill="#f39424" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M92.7 97.3 L48.1 87.6 Q38.3 85.5 45 92.9 L75.7 126.7Z" fill="#e8453c" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M123.3 77.7 L100 57 Q92.5 50.4 94.5 60.2 L100.7 90.7Z" fill="#f39424" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="pic-sunlight">
+          <circle class="pic-halo" cx="150" cy="150" r="150" fill="#ffbb55"/>
+          <circle class="pic-disc" cx="150" cy="150" r="92" fill="#ff9147"/>
         </g>
-        <circle cx="150" cy="150" r="88" fill="#f5b82e" stroke="#3a2e2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="155" cy="155" r="70" fill="#f8c544"/>
-        <circle cx="146" cy="146" r="60" fill="#ffd767"/>
-        <path d="M 94 136 A 60 60 0 0 1 120 98" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-        <circle cx="90" cy="158" r="4.5" fill="#ffffff" opacity="0.85"/>
-        <circle cx="150" cy="150" r="12" fill="#e8453c" stroke="#3a2e2a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="146.5" cy="146.5" r="3.2" fill="#ffffff" opacity="0.9"/>
+        <g class="pic-haze">
+          <path d="M1 130 Q30 125 52 126 L68 123 Q84 123 91 125 L128 129 Q74 133 1 130 M26 135 L71 133 L90 134 Q59 137 26 135" fill="#ffe7b7" opacity="0.54"/>
+          <path d="M167 176 Q179 172 195 173 C214 173 224 165 239 168 L251 167 Q260 166 269 170 L298 171 Q269 177 215 175 L193 177Z M190 181 L272 178 Q263 182 233 182Z" fill="#ffebc5" opacity="0.67"/>
+          <path d="M3 214 Q25 210 50 209 Q68 204 76 206 Q102 202 116 209 L183 213 Q144 215 116 214 L84 216Z M54 220 Q103 217 149 220 L120 222Z" fill="#ffdbac" opacity="0.82"/>
+          <path d="M14 216 Q47 213 77 213 L113 214 Q45 218 14 216 M204 173 Q242 170 287 172 L247 173Z" fill="#fff7dc" opacity="0.78"/>
+        </g>
       </g>
     </svg>
 journey: default

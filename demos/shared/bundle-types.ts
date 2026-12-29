@@ -20,7 +20,7 @@ export type CardKind = 'exact' | 'book' | 'appears' | 'example';
 export interface CardB {
   kind: CardKind; img: PhotoB; img2?: PhotoB; marks?: MarkB[];
   form?: { stage: string; index: number }; // the form the card is about (zoomed comparison glyph)
-  title: L10n; text: L10n; source?: string;
+  title: L10n; text: L10n; source?: string; glyphPage?: string;
 }
 /** One MP3 per bundle: a byte section per audio section (en, zh, …) and clip positions inside each section. */
 export interface AudioIndex {
@@ -41,7 +41,7 @@ export interface SignBundle {
   forms: FormB[];
   strokes: Record<string, StrokesB>; // keyed by the character itself (e.g. 馬, 马)
   stages: string[]; // the journey timeline, in order
-  cards: Record<string, (CardB | null)[]>; // stage → card per form index (formless stages use index 0)
+  cards: Record<string, (CardB | null)[]>; // stage → primary cards by form index (or 0), followed by other documented occurrences
   scripts: { full: Step[]; compact: Step[] };
   clip?: string; // pronunciation clip key (present in every audio section)
   audio: AudioIndex | null;

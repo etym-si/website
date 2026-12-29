@@ -177,15 +177,10 @@ export function mobileTabBar(active: NavSection = 'home'): HTMLElement {
   );
 }
 
-/** Clean site footer with attribution and unobtrusive Pack Inspector trigger. */
 export function siteFooter(): HTMLElement {
   return h('footer', { class: 'site-footer' },
     h('p', { class: 'footer-note' }, t('prototypeNote')),
-    h('div', { class: 'footer-meta' },
-      h('p', { class: 'credits' },
-        'Glyphs: Wikimedia Commons Ancient Chinese Characters Project (Public Domain) · Strokes: hanzi-writer-data (Arphic PL) · Inspired by 《三十六个字》 (1984)'),
-      packPill()),
-  );
+    packPill());
 }
 
 /** Collapsible panel that shows the animation script and highlights the step that is playing. */

@@ -455,7 +455,7 @@ export function renderTheater(root: HTMLElement, param: string | null): () => vo
         b.sources?.length
           ? h('div', { class: 'sources-row' },
             h('span', {}, `${t('sourcesTitle')}:`),
-            ...b.sources.map((src) => h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer' }, `${src.title} ↗`)))
+            ...b.sources.map((src) => h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer' }, `${/^\p{Script=Han}$/u.test(src.title) ? t('dictionaryEntry') + ': ' : ''}${src.title} ↗`)))
           : null)
       : null;
 

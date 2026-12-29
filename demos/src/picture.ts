@@ -1,5 +1,6 @@
 // Pictures arrive as sanitized JSON trees and are rebuilt with createElementNS — never parsed from markup.
 import { SVG_NS } from './dom';
+import { lightSun } from './sunlight';
 import { checkSvgTree, type SvgNode } from '../shared/svg-tree.ts';
 
 export function buildPicture(tree: SvgNode[]): SVGGElement {
@@ -11,9 +12,8 @@ export function buildPicture(tree: SvgNode[]): SVGGElement {
     for (const kid of kids) el.appendChild(make(kid));
     return el;
   };
-  if (tree.length === 1 && tree[0][0] === 'g') return make(tree[0]) as SVGGElement;
-  const g = document.createElementNS(SVG_NS, 'g');
-  g.setAttribute('class', 'pic');
-  for (const n of tree) g.appendChild(make(n));
+  const single = tree.length === 1 && tree[0][0] === 'g';
+  const g = (single ? make(tree[0]) : make(['g', { class: 'pic' }, tree])) as SVGGElement;
+  if (g.classList.contains('pic-sun')) lightSun(g);
   return g;
 }

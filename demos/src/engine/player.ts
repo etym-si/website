@@ -27,7 +27,7 @@ const GAITS: Record<Gait, { frames: Keyframe[]; ms: number }> = {
     { transform: 'translateY(0px) rotate(-3deg)' }, { transform: 'translateY(-7px) rotate(0deg)' },
     { transform: 'translateY(0px) rotate(3deg)' }, { transform: 'translateY(-7px) rotate(0deg)' }, { transform: 'translateY(0px) rotate(-3deg)' }] },
   hop: { ms: 520, frames: [{ transform: 'translateY(0px)', easing: 'ease-out' }, { transform: 'translateY(-28px)', easing: 'ease-in' }, { transform: 'translateY(0px)' }] },
-  fly: { ms: 340, frames: [{ transform: 'translateY(0px) scaleY(1)' }, { transform: 'translateY(-10px) scaleY(0.72)' }, { transform: 'translateY(0px) scaleY(1)' }] },
+  fly: { ms: 640, frames: [{ transform: 'translateY(0px)' }, { transform: 'translateY(-7px)' }, { transform: 'translateY(0px)' }] },
   swim: { ms: 800, frames: [{ transform: 'rotate(-7deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-7deg)' }] },
   gallop: { ms: 420, frames: [{ transform: 'translateY(0px) rotate(-4deg)' }, { transform: 'translateY(-15px) rotate(3deg)' }, { transform: 'translateY(0px) rotate(-4deg)' }] },
 };
@@ -220,7 +220,7 @@ export class Player {
         const pic = (st.target ?? 'picture') === 'picture';
         const from = pic ? a.picRot : a.rot;
         await this.anim(pic ? a.picSpin : a.spin, [{ transform: `rotate(${from}deg)` }, { transform: `rotate(${st.deg}deg)` }], st.ms ?? 900, gen,
-          { easing: 'cubic-bezier(.5,-0.3,.4,1.3)' });
+          { easing: 'cubic-bezier(.4,0,.2,1)' });
         if (pic) a.picRot = st.deg; else a.rot = st.deg;
         return;
       }
@@ -304,7 +304,7 @@ export class Player {
       }
       case 'scale': {
         const a = S.actor(st.actor);
-        await this.anim(a.zoom, [{ transform: `scale(${a.scale})` }, { transform: `scale(${st.to})` }], st.ms ?? 600, gen, { easing: 'cubic-bezier(.34,1.56,.64,1)' });
+        await this.anim(a.zoom, [{ transform: `scale(${a.scale})` }, { transform: `scale(${st.to})` }], st.ms ?? 600, gen, { easing: 'ease-out' });
         a.scale = st.to;
         return;
       }
@@ -382,6 +382,18 @@ export class Player {
     a.picDef = def;
     a.partPoses.clear();
     a.picSpin.replaceChildren(s('g', { transform: `scale(${a.size / 300}) translate(-150,-150)` }, buildPicture(def.tree)));
+    const light = a.pic.querySelector('.pic-sunlight');
+    const haze = a.pic.querySelector('.pic-haze');
+    if (light && haze && !this.reduced) {
+      // The disc has a fixed apparent size. Only its elevation and the drifting mist change.
+      await Promise.all([
+        this.anim(a.pic, [{ opacity: 0 }, { opacity: 1 }], ms * 0.36, gen),
+        this.anim(light, [{ transform: 'translateY(46px)' }, { transform: 'translateY(0px)' }], ms, gen,
+          { easing: 'cubic-bezier(.22,.45,.46,1)' }),
+        this.anim(haze, [{ transform: 'translateX(-10px)', opacity: 0.45 }, { transform: 'translateX(5px)', opacity: 1 }], ms, gen),
+      ]);
+      return;
+    }
     a.pic.classList.add('ambient-on');
     for (const effect of a.picSpin.getAnimations({ subtree: true })) {
       effect.playbackRate = this._speed;
@@ -390,10 +402,7 @@ export class Player {
       const remove = () => this.loops.delete(effect);
       void effect.finished.then(remove, remove);
     }
-    await this.anim(a.pic, [
-      { opacity: 0, transform: 'scale(0.4)' },
-      { opacity: 1, transform: 'scale(1.08)', offset: 0.7 },
-      { opacity: 1, transform: 'scale(1)' }], ms, gen, { easing: 'ease-out' });
+    await this.anim(a.pic, [{ opacity: 0 }, { opacity: 1 }], ms, gen);
   }
 
   private async drawGlyph(a: Actor, g: GlyphInstance, ms: number, gen: number): Promise<void> {

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-flower
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 華
+  zh-Hans: 《说文解字》卷六下 · 華
+  zh-Hant: 《說文解字》卷六下 · 華
+image:
+  file: seal-flower.jpg
+  commons: "File:說文解字卷六上~卷六下.pdf"
+occurrences:
+  - sign: han/花
+    text:
+      en: Look near the upper left of the page for the small seal headword 華. This is an older way of writing “flower”, now usually written 花.
+      zh-Hans: 在页面左上方找找小篆“華”。古人用“華”表示花朵，今天通常写作“花”。
+      zh-Hant: 在頁面左上方找找小篆「華」。古人用「華」表示花朵，今天通常寫作「花」。
+    marks:
+      - box: [0.2245, 0.0567, 0.1247, 0.12]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E5%85%AD%E4%B8%8A~%E5%8D%B7%E5%85%AD%E4%B8%8B.pdf?page=62
+  width: 842
+  height: 1200

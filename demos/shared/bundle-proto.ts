@@ -229,6 +229,7 @@ function writeCard(w: ProtoWriter, field: number, c: CardB | null): void {
     s.stringMap(9, c.title);
     s.stringMap(10, c.text);
     if (c.source !== undefined) s.string(11, c.source);
+    if (c.glyphPage) s.string(12, c.glyphPage);
   });
 }
 
@@ -244,6 +245,7 @@ function readCard(r: ProtoReader): CardB | null {
   const title: L10n = {};
   const text: L10n = {};
   let source: string | undefined;
+  let glyphPage: string | undefined;
   while (r.next()) {
     switch (r.field) {
       case 1: present = r.bool(); break;
@@ -273,6 +275,7 @@ function readCard(r: ProtoReader): CardB | null {
       case 9: r.stringMapEntry(title); break;
       case 10: r.stringMapEntry(text); break;
       case 11: source = r.string(); break;
+      case 12: glyphPage = r.string(); break;
       default: r.skip();
     }
   }
@@ -286,6 +289,7 @@ function readCard(r: ProtoReader): CardB | null {
     title,
     text,
     ...(source !== undefined ? { source } : {}),
+    ...(glyphPage ? { glyphPage } : {}),
   };
 }
 

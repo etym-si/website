@@ -228,7 +228,9 @@ function buildSignBundle(content: ContentSet, sys: SystemDoc, sign: SignDoc, pho
     ...(sign.example ? { example: sign.example } : {}),
     ...(d.story ? { topic: L(d.story.topic) } : {}),
     ...(d.origin ? { origin: { type: d.origin.type, ...(d.origin.parts ? { parts: d.origin.parts.map((p) => ({ char: p.char, role: p.role, ...(p.gloss ? { gloss: L(p.gloss) } : {}) })) } : {}) } } : {}),
-    ...(d.sources ? { sources: d.sources } : {}),
+    ...(d.sources ? { sources: d.sources.map(({ title, url }) => ({
+      title: title.replace(/^[^:]+: (?=\p{Script=Han}$)/u, ''), url,
+    })) } : {}),
     ...(sign.ext ? { ext: sign.ext } : {}),
     ...(picture ? { picture } : {}),
     forms: (d.forms ?? []).map(formB),

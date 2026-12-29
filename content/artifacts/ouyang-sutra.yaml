@@ -1,0 +1,387 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: ouyang-sutra
+kind: rubbing
+stage: han.regular
+title: { en: Heart Sutra (般若波羅蜜多心經), zh-Hans: 《般若波罗蜜多心经》, zh-Hant: 《般若波羅蜜多心經》 }
+image: { file: ouyang-sutra.jpg, commons: File:Prajnyaapaaramitaa Hridaya by Ouyang Xun.jpg }
+occurrences:
+  - sign: han/书
+    phrase:
+      en: "The line on the far right ends with 歐陽詢書. Here 書 means “written by” and follows the calligrapher’s name."
+      zh-Hans: 最右边一行以“歐陽詢書”结尾。“書”跟在名字后面，表示由谁书写。
+      zh-Hant: 最右邊一行以「歐陽詢書」結尾。「書」跟在名字後面，表示由誰書寫。
+    marks:
+      - box: [ 0.94, 0.5009, 0.0375, 0.0749 ]
+        label: { en: 書 in “歐陽詢書”, zh-Hans: “歐陽詢書”里的“書”, zh-Hant: 「歐陽詢書」裡的「書」 }
+  - sign: han/自
+    phrase:
+      en: "自 sits between 觀 and 在 in 觀自在, the name of the bodhisattva at the start of the sutra."
+      zh-Hans: “觀自在”是经文开头那位菩萨的名字。“自”就在“觀”和“在”之间。
+      zh-Hant: 「觀自在」是經文開頭那位菩薩的名字。「自」就在「觀」和「在」之間。
+    marks:
+      - box: [ 0.8375, 0.0783, 0.018, 0.0499 ]
+        label: { en: 自 in “觀自在”, zh-Hans: “觀自在”里的“自”, zh-Hant: 「觀自在」裡的「自」 }
+  - sign: han/在
+    phrase:
+      en: "In 觀自在菩薩, 在 ends the name 觀自在. The next two characters mean “bodhisattva.”"
+      zh-Hans: “觀自在菩薩”里，“在”是名字“觀自在”的最后一个字，下面两个字就是“菩薩”。
+      zh-Hant: 「觀自在菩薩」裡，「在」是名字「觀自在」的最後一個字，下面兩個字就是「菩薩」。
+    marks:
+      - box: [ 0.8305, 0.1403, 0.0285, 0.0508 ]
+        label: { en: 在 in “觀自在菩薩”, zh-Hans: “觀自在菩薩”里的“在”, zh-Hant: 「觀自在菩薩」裡的「在」 }
+  - sign: han/行
+    phrase:
+      en: "Here 行 in 行深 means to practice. It tells us what the bodhisattva is doing."
+      zh-Hans: “行深”里的“行”是修行的意思，说的是菩萨在做什么。
+      zh-Hant: 「行深」裡的「行」是修行的意思，說的是菩薩在做什麼。
+    marks:
+      - box: [ 0.8305, 0.3279, 0.028, 0.0491 ]
+        label: { en: 行 in “行深”, zh-Hans: “行深”里的“行”, zh-Hant: 「行深」裡的「行」 }
+  - sign: han/时
+    phrase:
+      en: "時 means “when” here. It follows the last character of 般若波羅蜜多 and comes just before 照見."
+      zh-Hans: “般若波羅蜜多”后面的“時”表示“……的时候”，接下来就是“照見”。
+      zh-Hant: 「般若波羅蜜多」後面的「時」表示「……的時候」，接下來就是「照見」。
+    marks:
+      - box: [ 0.8295, 0.8124, 0.0345, 0.0559 ]
+        label: { en: 時 in “般若波羅蜜多時”, zh-Hans: “般若波羅蜜多時”里的“時”, zh-Hant: 「般若波羅蜜多時」裡的「時」 }
+  - sign: han/见
+    phrase:
+      en: "At the foot of the column, 見 completes 照見, to see clearly."
+      zh-Hans: 这一行的末尾是“照見”。“見”就是看见，两个字合起来是看清楚的意思。
+      zh-Hant: 這一行的末尾是「照見」。「見」就是看見，兩個字合起來是看清楚的意思。
+    marks:
+      - box: [ 0.831, 0.9355, 0.0285, 0.0465 ]
+        label: { en: 見 in “照見”, zh-Hans: “照見”里的“見”, zh-Hant: 「照見」裡的「見」 }
+  - sign: han/五
+    phrase:
+      en: "五 means “five” in 五蘊. The sutra names these five groups later on: 色、受、想、行、識."
+      zh-Hans: “五蘊”的“五”指五类。经文后面还列出了这五类：色、受、想、行、識。
+      zh-Hant: 「五蘊」的「五」指五類。經文後面還列出了這五類：色、受、想、行、識。
+    marks:
+      - box: [ 0.7895, 0.0172, 0.0315, 0.0387 ]
+        label: { en: 五 in “五蘊”, zh-Hans: “五蘊”里的“五”, zh-Hant: 「五蘊」裡的「五」 }
+  - sign: han/一
+    phrase:
+      en: "The single stroke 一 joins 切 to make 一切, meaning “all.”"
+      zh-Hans: 只有一横的“一”和“切”连起来读作“一切”，表示全部。
+      zh-Hant: 只有一橫的「一」和「切」連起來讀作「一切」，表示全部。
+    marks:
+      - box: [ 0.795, 0.346, 0.026, 0.0172 ]
+        label: { en: 一 in “一切”, zh-Hans: “一切”里的“一”, zh-Hant: 「一切」裡的「一」 }
+  - sign: han/利
+    phrase:
+      en: "利 is the middle character of 舍利子, the Chinese name for Śāriputra. It helps spell the sound of the name."
+      zh-Hans: “利”是人名“舍利子”中间的字，在这里用来记名字的读音。
+      zh-Hant: 「利」是人名「舍利子」中間的字，在這裡用來記名字的讀音。
+    marks:
+      - box: [ 0.703, 0.3296, 0.029, 0.0465 ]
+        label: { en: 利 in “舍利子”, zh-Hans: “舍利子”里的“利”, zh-Hant: 「舍利子」裡的「利」 }
+  - sign: han/子
+    phrase:
+      en: "子 completes the name 舍利子. The sutra addresses this person twice."
+      zh-Hans: “子”是人名“舍利子”的最后一个字。经文里两次叫到这个名字。
+      zh-Hant: 「子」是人名「舍利子」的最後一個字。經文裡兩次叫到這個名字。
+    marks:
+      - box: [ 0.7065, 0.383, 0.025, 0.0534 ]
+        label: { en: 子 in “舍利子”, zh-Hans: “舍利子”里的“子”, zh-Hant: 「舍利子」裡的「子」 }
+  - sign: han/色
+    phrase:
+      en: "In 空不異色, 色 means physical form, not just color."
+      zh-Hans: “空不異色”的“色”指物质形态，不只是颜色。
+      zh-Hant: 「空不異色」的「色」指物質形態，不只是顏色。
+    marks:
+      - box: [ 0.754, 0.2057, 0.0285, 0.0542 ]
+        label: { en: 色 in “空不異色”, zh-Hans: “空不異色”里的“色”, zh-Hant: 「空不異色」裡的「色」 }
+  - sign: han/不
+    phrase:
+      en: "In 不垢不淨, 不 appears twice: neither stained nor clean. The first 不 is circled."
+      zh-Hans: “不垢不淨”里有两个“不”，意思是既不脏也不净。红圈里是第一个“不”。
+      zh-Hant: 「不垢不淨」裡有兩個「不」，意思是既不髒也不淨。紅圈裡是第一個「不」。
+    marks:
+      - box: [ 0.667, 0.0155, 0.0295, 0.0465 ]
+        label: { en: 不 in “不垢不淨”, zh-Hans: “不垢不淨”里的“不”, zh-Hant: 「不垢不淨」裡的「不」 }
+  - sign: han/是
+    phrase:
+      en: "In 色即是空, 是 means “is.” The whole line says “form is emptiness.”"
+      zh-Hans: “色即是空”里的“是”把“色”和“空”连了起来。“即是”就是“就是”。
+      zh-Hant: 「色即是空」裡的「是」把「色」和「空」連了起來。「即是」就是「就是」。
+    marks:
+      - box: [ 0.754, 0.3787, 0.0265, 0.0568 ]
+        label: { en: 是 in “色即是空”, zh-Hans: “色即是空”里的“是”, zh-Hant: 「色即是空」裡的「是」 }
+  - sign: han/受
+    phrase:
+      en: "受 comes first in 受想行識. It means a feeling, such as finding something pleasant or unpleasant."
+      zh-Hans: “受想行識”开头的“受”指感受，比如觉得舒服或不舒服。
+      zh-Hant: 「受想行識」開頭的「受」指感受，比如覺得舒服或不舒服。
+    marks:
+      - box: [ 0.751, 0.7556, 0.027, 0.0525 ]
+        label: { en: 受 in “受想行識”, zh-Hans: “受想行識”里的“受”, zh-Hant: 「受想行識」裡的「受」 }
+  - sign: han/想
+    phrase:
+      en: "In 受想行識, 想 comes between 受 and 行. It refers to recognizing what we perceive."
+      zh-Hans: “受想行識”里的“想”在“受”和“行”之间，指辨认出自己感知到的事物。
+      zh-Hant: 「受想行識」裡的「想」在「受」和「行」之間，指辨認出自己感知到的事物。
+    marks:
+      - box: [ 0.75, 0.8176, 0.028, 0.0542 ]
+        label: { en: 想 in “受想行識”, zh-Hans: “受想行識”里的“想”, zh-Hant: 「受想行識」裡的「想」 }
+  - sign: han/识
+    phrase:
+      en: "At the top of this column, 想行識 ends with 識. Here 識 means consciousness, our awareness of things."
+      zh-Hans: 这一行开头的“想行識”以“識”结尾。在这里，“識”指对事物的觉知。
+      zh-Hant: 這一行開頭的「想行識」以「識」結尾。在這裡，「識」指對事物的覺知。
+    marks:
+      - box: [ 0.6225, 0.1386, 0.0365, 0.0602 ]
+        label: { en: 識 in “想行識”, zh-Hans: “想行識”里的“識”, zh-Hant: 「想行識」裡的「識」 }
+  - sign: han/相
+    phrase:
+      en: "Read 相 as xiàng in 空相, where it means “characteristic,” not xiāng as in 相互."
+      zh-Hans: “空相”里的“相”读 xiàng，指特征，和“相互”的“相”读音不同。
+      zh-Hant: 「空相」裡的「相」讀 xiàng，指特徵，和「相互」的「相」讀音不同。
+    marks:
+      - box: [ 0.7055, 0.6954, 0.028, 0.0465 ]
+        label: { en: 相 in “空相”, zh-Hans: “空相”里的“相”, zh-Hant: 「空相」裡的「相」 }
+  - sign: han/生
+    phrase:
+      en: "生 means “arise” in 不生不滅, neither arising nor passing away."
+      zh-Hans: “不生不滅”是说既不产生，也不消失。这里的“生”就是产生。
+      zh-Hant: 「不生不滅」是說既不產生，也不消失。這裡的「生」就是產生。
+    marks:
+      - box: [ 0.708, 0.8167, 0.0215, 0.0491 ]
+        label: { en: 生 in “不生不滅”, zh-Hans: “不生不滅”里的“生”, zh-Hant: 「不生不滅」裡的「生」 }
+  - sign: han/中
+    phrase:
+      en: "中 means “in” here. In this sutra, 空中 means “in emptiness,” not “up in the air.”"
+      zh-Hans: 这里的“中”表示“在……之中”。经文中的“空中”不是指天空，而是指空性之中。
+      zh-Hant: 這裡的「中」表示「在……之中」。經文中的「空中」不是指天空，而是指空性之中。
+    marks:
+      - box: [ 0.6685, 0.6936, 0.023, 0.0525 ]
+        label: { en: 中 in “空中”, zh-Hans: “空中”里的“中”, zh-Hant: 「空中」裡的「中」 }
+  - sign: han/眼
+    phrase:
+      en: "The list 眼耳鼻舌身意 starts with 眼, the eye we see with."
+      zh-Hans: “眼耳鼻舌身意”列出了六项，第一项就是用来看东西的“眼”。
+      zh-Hant: 「眼耳鼻舌身意」列出了六項，第一項就是用來看東西的「眼」。
+    marks:
+      - box: [ 0.6275, 0.2616, 0.031, 0.0482 ]
+        label: { en: 眼 in “眼耳鼻舌身意”, zh-Hans: “眼耳鼻舌身意”里的“眼”, zh-Hant: 「眼耳鼻舌身意」裡的「眼」 }
+  - sign: han/耳
+    phrase:
+      en: "Read down the column: 眼耳鼻 means “eyes, ears, nose.” 耳 is in the middle."
+      zh-Hans: 顺着这一行往下读，“眼耳鼻”分别指眼睛、耳朵、鼻子。“耳”在中间。
+      zh-Hant: 順著這一行往下讀，「眼耳鼻」分別指眼睛、耳朵、鼻子。「耳」在中間。
+    marks:
+      - box: [ 0.6335, 0.3279, 0.022, 0.0473 ]
+        label: { en: 耳 in “眼耳鼻”, zh-Hans: “眼耳鼻”里的“耳”, zh-Hant: 「眼耳鼻」裡的「耳」 }
+  - sign: han/舌
+    phrase:
+      en: "In 鼻舌身, 舌 is the tongue we taste with. It comes right after 鼻, the nose."
+      zh-Hans: “鼻舌身”里的“舌”指尝味道的舌头，紧跟在“鼻”后面。
+      zh-Hant: 「鼻舌身」裡的「舌」指嚐味道的舌頭，緊跟在「鼻」後面。
+    marks:
+      - box: [ 0.6305, 0.4535, 0.0235, 0.043 ]
+        label: { en: 舌 in “鼻舌身”, zh-Hans: “鼻舌身”里的“舌”, zh-Hant: 「鼻舌身」裡的「舌」 }
+  - sign: han/身
+    phrase:
+      en: "The middle character in 舌身意 is 身, the body with which we feel touch."
+      zh-Hans: “舌身意”中间的“身”指身体，我们用它感受触碰。
+      zh-Hant: 「舌身意」中間的「身」指身體，我們用它感受觸碰。
+    marks:
+      - box: [ 0.628, 0.5, 0.0255, 0.0594 ]
+        label: { en: 身 in “舌身意”, zh-Hans: “舌身意”里的“身”, zh-Hant: 「舌身意」裡的「身」 }
+  - sign: han/意
+    phrase:
+      en: "The list 眼耳鼻舌身意 ends with 意, the mind. It comes just below 身, the body."
+      zh-Hans: “眼耳鼻舌身意”最后的“意”指心意，就在表示身体的“身”字下面。
+      zh-Hant: 「眼耳鼻舌身意」最後的「意」指心意，就在表示身體的「身」字下面。
+    marks:
+      - box: [ 0.6275, 0.5663, 0.0285, 0.0568 ]
+        label: { en: 意 in “眼耳鼻舌身意”, zh-Hans: “眼耳鼻舌身意”里的“意”, zh-Hant: 「眼耳鼻舌身意」裡的「意」 }
+  - sign: han/至
+    phrase:
+      en: "乃至 means “all the way to.” 至 takes us from the first item in a list to the last."
+      zh-Hans: “乃至”的“至”表示到达。“乃至”把列举的第一项一直连到最后一项。
+      zh-Hant: 「乃至」的「至」表示到達。「乃至」把列舉的第一項一直連到最後一項。
+    marks:
+      - box: [ 0.5945, 0.3219, 0.021, 0.0491 ]
+        label: { en: 至 in “乃至”, zh-Hans: “乃至”里的“至”, zh-Hant: 「乃至」裡的「至」 }
+  - sign: han/明
+    phrase:
+      en: "In 大明咒, 明 means “bright.” Together the characters mean “mantra of great light.”"
+      zh-Hans: “大明咒”的“明”是光明的意思。“大明”就是大光明。
+      zh-Hant: 「大明咒」的「明」是光明的意思。「大明」就是大光明。
+    marks:
+      - box: [ 0.311, 0.0783, 0.029, 0.0465 ]
+        label: { en: 明 in “大明咒”, zh-Hans: “大明咒”里的“明”, zh-Hant: 「大明咒」裡的「明」 }
+  - sign: han/老
+    phrase:
+      en: "老 means “growing old.” It comes right before 死, death, in 無老死."
+      zh-Hans: “無老死”里的“老”指衰老。经文把“老”和“死”放在一起说。
+      zh-Hant: 「無老死」裡的「老」指衰老。經文把「老」和「死」放在一起說。
+    marks:
+      - box: [ 0.5485, 0.3201, 0.029, 0.0516 ]
+        label: { en: 老 in “無老死”, zh-Hans: “無老死”里的“老”, zh-Hant: 「無老死」裡的「老」 }
+  - sign: han/道
+    phrase:
+      en: "道 means “path.” It follows 滅 across a column break and refers to the path out of suffering."
+      zh-Hans: “道”指离苦的道路。上一行以“滅”结尾，换到这一行就读到“道”。
+      zh-Hant: 「道」指離苦的道路。上一行以「滅」結尾，換到這一行就讀到「道」。
+    marks:
+      - box: [ 0.512, 0.0146, 0.029, 0.0542 ]
+        label: { en: 道 in “滅道”, zh-Hans: “滅道”里的“道”, zh-Hant: 「滅道」裡的「道」 }
+  - sign: han/得
+    phrase:
+      en: "得 means “to gain.” Put 無 before it and 無得 means “nothing to gain.”"
+      zh-Hans: “得”是得到的意思。前面加上“無”，“無得”就是无所得。
+      zh-Hant: 「得」是得到的意思。前面加上「無」，「無得」就是無所得。
+    marks:
+      - box: [ 0.5105, 0.3253, 0.0315, 0.0559 ]
+        label: { en: 得 in “無得”, zh-Hans: “無得”里的“得”, zh-Hant: 「無得」裡的「得」 }
+  - sign: han/以
+    phrase:
+      en: "In 以無所得故, 以 and 故 frame the reason: “because there is nothing to gain.”"
+      zh-Hans: “以無所得故”里，“以”和“故”一前一后，合起来表示“因为”。
+      zh-Hant: 「以無所得故」裡，「以」和「故」一前一後，合起來表示「因為」。
+    marks:
+      - box: [ 0.512, 0.395, 0.0275, 0.0353 ]
+        label: { en: 以 in “以無所得故”, zh-Hans: “以無所得故”里的“以”, zh-Hant: 「以無所得故」裡的「以」 }
+  - sign: han/多
+    phrase:
+      en: "多 helps spell the last sound of the Sanskrit word pāramitā in 波羅蜜多. It does not mean “many” here."
+      zh-Hans: “波羅蜜多”是梵语的音译。“多”记的是最后一个音，不是数量多的意思。
+      zh-Hant: 「波羅蜜多」是梵語的音譯。「多」記的是最後一個音，不是數量多的意思。
+    marks:
+      - box: [ 0.4715, 0.333, 0.0245, 0.0551 ]
+        label: { en: 多 in “波羅蜜多”, zh-Hans: “波羅蜜多”里的“多”, zh-Hant: 「波羅蜜多」裡的「多」 }
+  - sign: han/心
+    phrase:
+      en: "心 means “mind” in 心無罣礙. The phrase describes a mind free of obstacles."
+      zh-Hans: “心無罣礙”里的“心”指内心。这句话说心里没有牵挂和阻碍。
+      zh-Hant: 「心無罣礙」裡的「心」指內心。這句話說心裡沒有牽掛和阻礙。
+    marks:
+      - box: [ 0.468, 0.4647, 0.029, 0.0336 ]
+        label: { en: 心 in “心無罣礙”, zh-Hans: “心無罣礙”里的“心”, zh-Hant: 「心無罣礙」裡的「心」 }
+  - sign: han/远
+    phrase:
+      en: "遠 and 離 together mean “to stay far away.” Here 遠離 comes just before 顛倒夢想, confused thoughts and dreams."
+      zh-Hans: “遠離”就是离得远远的。经文里说要远离的是“顛倒夢想”，也就是颠倒错乱的念头。
+      zh-Hant: 「遠離」就是離得遠遠的。經文裡說要遠離的是「顛倒夢想」，也就是顛倒錯亂的念頭。
+    marks:
+      - box: [ 0.431, 0.2057, 0.032, 0.0594 ]
+        label: { en: 遠 in “遠離”, zh-Hans: “遠離”里的“遠”, zh-Hant: 「遠離」裡的「遠」 }
+  - sign: han/三
+    phrase:
+      en: "The three strokes of 三 count the three times in 三世: past, present and future."
+      zh-Hans: “三世”的“三”有三横，指过去、现在、未来这三个时期。
+      zh-Hant: 「三世」的「三」有三橫，指過去、現在、未來這三個時期。
+    marks:
+      - box: [ 0.427, 0.8296, 0.0295, 0.0404 ]
+        label: { en: 三 in “三世”, zh-Hans: “三世”里的“三”, zh-Hant: 「三世」裡的「三」 }
+  - sign: han/知
+    phrase:
+      en: "知 means “to know.” 故知 introduces what we can learn from the lines above."
+      zh-Hans: “故知”里的“知”是知道的意思。“故知”就是“所以知道”。
+      zh-Hant: 「故知」裡的「知」是知道的意思。「故知」就是「所以知道」。
+    marks:
+      - box: [ 0.3455, 0.2633, 0.0355, 0.0465 ]
+        label: { en: 知 in “故知”, zh-Hans: “故知”里的“知”, zh-Hant: 「故知」裡的「知」 }
+  - sign: han/大
+    phrase:
+      en: "大 opens the phrase 大明咒. It means “great” and describes the chant that follows."
+      zh-Hans: “大明咒”开头的“大”有伟大的意思，用来赞叹这句咒语。
+      zh-Hant: 「大明咒」開頭的「大」有偉大的意思，用來讚歎這句咒語。
+    marks:
+      - box: [ 0.3145, 0.0155, 0.0285, 0.0491 ]
+        label: { en: 大 in “大明咒”, zh-Hans: “大明咒”里的“大”, zh-Hant: 「大明咒」裡的「大」 }
+  - sign: han/上
+    phrase:
+      en: "上 means “above.” 無上 means nothing stands above it, or “unsurpassed.”"
+      zh-Hans: “上”指上面。“無上”是说没有比它更高的了。
+      zh-Hant: 「上」指上面。「無上」是說沒有比它更高的了。
+    marks:
+      - box: [ 0.308, 0.3408, 0.0295, 0.0353 ]
+        label: { en: 上 in “無上”, zh-Hans: “無上”里的“上”, zh-Hant: 「無上」裡的「上」 }
+  - sign: han/等
+    phrase:
+      en: "Two 等 characters sit one below the other in 無等等咒. The first one is circled."
+      zh-Hans: “無等等咒”有两个上下相连的“等”。红圈标出的是上面的一个。
+      zh-Hant: 「無等等咒」有兩個上下相連的「等」。紅圈標出的是上面的一個。
+    marks:
+      - box: [ 0.308, 0.574, 0.0295, 0.0602 ]
+        label: { en: 等 in “無等等咒”, zh-Hans: “無等等咒”里的“等”, zh-Hant: 「無等等咒」裡的「等」 }
+  - sign: han/能
+    phrase:
+      en: "能 means “can.” The words 能除 describe the power to take suffering away."
+      zh-Hans: “能除”的“能”表示可以。这里说的是能够消除痛苦。
+      zh-Hant: 「能除」的「能」表示可以。這裡說的是能夠消除痛苦。
+    marks:
+      - box: [ 0.306, 0.7547, 0.0285, 0.0551 ]
+        label: { en: 能 in “能除”, zh-Hans: “能除”里的“能”, zh-Hant: 「能除」裡的「能」 }
+  - sign: han/真
+    phrase:
+      en: "真 begins 真實不虛. The phrase stresses that something is true, not false."
+      zh-Hans: “真實不虛”先说“真實”，再说“不虛”，强调这是真的。
+      zh-Hant: 「真實不虛」先說「真實」，再說「不虛」，強調這是真的。
+    marks:
+      - box: [ 0.2685, 0.0775, 0.031, 0.0577 ]
+        label: { en: 真 in “真實不虛”, zh-Hans: “真實不虛”里的“真”, zh-Hant: 「真實不虛」裡的「真」 }
+  - sign: han/说
+    phrase:
+      en: "說 means “to say” in 故說. It introduces the words of a chant."
+      zh-Hans: “故說”的“說”是说出、念出的意思，引出后面的咒语。
+      zh-Hant: 「故說」的「說」是說出、念出的意思，引出後面的咒語。
+    marks:
+      - box: [ 0.2655, 0.3985, 0.0375, 0.0448 ]
+        label: { en: 說 in “故說”, zh-Hans: “故說”里的“說”, zh-Hant: 「故說」裡的「說」 }
+  - sign: han/九
+    phrase:
+      en: "The small date line reads 貞觀九年. 九 tells us it names the ninth year of the Zhenguan era."
+      zh-Hans: 左侧小字写着“貞觀九年”。“九”表示落款写的是贞观第九年。
+      zh-Hant: 左側小字寫著「貞觀九年」。「九」表示落款寫的是貞觀第九年。
+    marks:
+      - box: [ 0.053, 0.2496, 0.0265, 0.0241 ]
+        label: { en: 九 in “貞觀九年”, zh-Hans: “貞觀九年”里的“九”, zh-Hant: 「貞觀九年」裡的「九」 }
+  - sign: han/年
+    phrase:
+      en: "In the small date line, 年 means “year.” 貞觀九年 names the ninth year of the Zhenguan era."
+      zh-Hans: 左侧落款“貞觀九年”的“年”指年份，前面的“九”告诉我们是第九年。
+      zh-Hant: 左側落款「貞觀九年」的「年」指年份，前面的「九」告訴我們是第九年。
+    marks:
+      - box: [ 0.0525, 0.2762, 0.0225, 0.0379 ]
+        label: { en: 年 in “貞觀九年”, zh-Hans: “貞觀九年”里的“年”, zh-Hant: 「貞觀九年」裡的「年」 }
+  - sign: han/十
+    phrase:
+      en: "十 is “ten.” The small date line uses 十月 to name the tenth lunar month."
+      zh-Hans: 落款小字“十月”的“十”是数字十，表示农历第十个月。
+      zh-Hant: 落款小字「十月」的「十」是數字十，表示農曆第十個月。
+    marks:
+      - box: [ 0.056, 0.3167, 0.019, 0.0215 ]
+        label: { en: 十 in “十月”, zh-Hans: “十月”里的“十”, zh-Hant: 「十月」裡的「十」 }
+  - sign: han/月
+    phrase:
+      en: "月 means “month” in 十月, the tenth lunar month named in the small date line."
+      zh-Hans: 落款的“十月”里，“月”指月份。“十月”就是农历第十个月。
+      zh-Hant: 落款的「十月」裡，「月」指月份。「十月」就是農曆第十個月。
+    marks:
+      - box: [ 0.059, 0.3408, 0.014, 0.0353 ]
+        label: { en: 月 in “十月”, zh-Hans: “十月”里的“月”, zh-Hant: 「十月」裡的「月」 }
+  - sign: han/日
+    phrase:
+      en: "In the small writing on the left, 日 means “day.” It sits just below 旦 in the date."
+      zh-Hans: 左边小字“旦日”里的“日”指日子。它就在“旦”的正下方。
+      zh-Hant: 左邊小字「旦日」裡的「日」指日子。它就在「旦」的正下方。
+    marks:
+      - box: [ 0.0595, 0.4053, 0.0135, 0.0215 ]
+        label: { en: 日 in “旦日”, zh-Hans: “旦日”里的“日”, zh-Hant: 「旦日」裡的「日」 }
+templates:
+  appears:
+    text:
+      en: This Heart Sutra was probably put together from characters written by Ouyang Xun. The red circle shows {shown} in regular script. {phrase}
+      zh-Hans: 这篇《心经》很可能是后人把欧阳询写过的字收集起来排成的。红圈里是“{shown}”的楷书写法。{phrase}
+      zh-Hant: 這篇《心經》很可能是後人把歐陽詢寫過的字收集起來排成的。紅圈裡是「{shown}」的楷書寫法。{phrase}
+credit:
+  author: Ouyang Xun (attributed; likely a later compilation)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3APrajnyaapaaramitaa_Hridaya_by_Ouyang_Xun.jpg
+  width: 2000
+  height: 1162

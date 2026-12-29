@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: zhao-08
+kind: book
+stage: han.regular
+title: { en: "Thousand Character Classic · Zhao Mengfu, p. 8", zh-Hans: 赵孟頫《真草千字文》第8页, zh-Hant: 趙孟頫《真草千字文》第8頁 }
+image: { file: zhao-08.jpg, commons: "File:WUL-chi06 02774 眞草千字文.pdf" }
+occurrences:
+  - sign: han/名
+    marks:
+      - box: [0.65778, 0.15359, 0.03389, 0.05092]
+        label: { en: "名 in 名立 · column 2, row 1", zh-Hans: “名立”里的“名” · 右起第2列第1字, zh-Hant: 「名立」裡的「名」 · 右起第2列第1字 }
+  - sign: han/立
+    marks:
+      - box: [0.65833, 0.22871, 0.04056, 0.05092]
+        label: { en: "立 in 名立 · column 2, row 2", zh-Hans: “名立”里的“立” · 右起第2列第2字, zh-Hant: 「名立」裡的「立」 · 右起第2列第2字 }
+  - sign: han/正
+    marks:
+      - box: [0.66611, 0.52421, 0.02944, 0.03422]
+        label: { en: "正 in 形端表正 · column 2, row 6", zh-Hans: “形端表正”里的“正” · 右起第2列第6字, zh-Hant: 「形端表正」裡的「正」 · 右起第2列第6字 }
+  - sign: han/谷
+    marks:
+      - box: [0.66, 0.65442, 0.04944, 0.04508]
+        label: { en: "谷 in 空谷傳聲 · column 2, row 8", zh-Hans: “空谷傳聲”里的“谷” · 右起第2列第8字, zh-Hant: 「空谷傳聲」裡的「谷」 · 右起第2列第8字 }
+  - sign: han/习
+    marks:
+      - box: [0.55333, 0.31302, 0.02944, 0.05843]
+        label: { en: "習 in 虛堂習聽 · column 4, row 3", zh-Hans: “虛堂習聽”里的“習” · 右起第4列第3字, zh-Hant: 「虛堂習聽」裡的「習」 · 右起第4列第3字 }
+  - sign: han/听
+    marks:
+      - box: [0.54944, 0.37896, 0.04111, 0.05509]
+        label: { en: "聽 in 虛堂習聽 · column 4, row 4", zh-Hans: “虛堂習聽”里的“聽” · 右起第4列第4字, zh-Hant: 「虛堂習聽」裡的「聽」 · 右起第4列第4字 }
+  - sign: han/因
+    marks:
+      - box: [0.56, 0.53255, 0.02611, 0.05342]
+        label: { en: "因 in 禍因惡積 · column 4, row 6", zh-Hans: “禍因惡積”里的“因” · 右起第4列第6字, zh-Hant: 「禍因惡積」裡的「因」 · 右起第4列第6字 }
+  - sign: han/尺
+    marks:
+      - box: [0.41222, 0.3222, 0.03944, 0.03673]
+        label: { en: "尺 in 尺璧非寶 · column 6, row 3", zh-Hans: “尺璧非寶”里的“尺” · 右起第6列第3字, zh-Hant: 「尺璧非寶」裡的「尺」 · 右起第6列第3字 }
+  - sign: han/非
+    marks:
+      - box: [0.41889, 0.46077, 0.02722, 0.0384]
+        label: { en: "非 in 尺璧非寶 · column 6, row 5", zh-Hans: “尺璧非寶”里的“非” · 右起第6列第5字, zh-Hant: 「尺璧非寶」裡的「非」 · 右起第6列第5字 }
+  - sign: han/宝
+    marks:
+      - box: [0.41556, 0.52254, 0.03389, 0.06093]
+        label: { en: "寶 in 尺璧非寶 · column 6, row 6", zh-Hans: “尺璧非寶”里的“寶” · 右起第6列第6字, zh-Hant: 「尺璧非寶」裡的「寶」 · 右起第6列第6字 }
+  - sign: han/寸
+    marks:
+      - box: [0.415, 0.60518, 0.03111, 0.05259]
+        label: { en: "寸 in 寸陰是競 · column 6, row 7", zh-Hans: “寸陰是競”里的“寸” · 右起第6列第7字, zh-Hant: 「寸陰是競」裡的「寸」 · 右起第6列第7字 }
+  - sign: han/是
+    marks:
+      - box: [0.41111, 0.75376, 0.04556, 0.05927]
+        label: { en: "是 in 寸陰是競 · column 6, row 9", zh-Hans: “寸陰是競”里的“是” · 右起第6列第9字, zh-Hant: 「寸陰是競」裡的「是」 · 右起第6列第9字 }
+  - sign: han/父
+    marks:
+      - box: [0.30111, 0.23623, 0.04, 0.03506]
+        label: { en: "父 in 資父事君 · column 8, row 2", zh-Hans: “資父事君”里的“父” · 右起第8列第2字, zh-Hant: 「資父事君」裡的「父」 · 右起第8列第2字 }
+  - sign: han/事
+    marks:
+      - box: [0.30056, 0.28464, 0.03444, 0.07095]
+        label: { en: "事 in 資父事君 · column 8, row 3", zh-Hans: “資父事君”里的“事” · 右起第8列第3字, zh-Hant: 「資父事君」裡的「事」 · 右起第8列第3字 }
+  - sign: han/力
+    marks:
+      - box: [0.19278, 0.23706, 0.025, 0.04174]
+        label: { en: "力 in 竭力 · column 10, row 2", zh-Hans: “竭力”里的“力” · 右起第10列第2字, zh-Hant: 「竭力」裡的「力」 · 右起第10列第2字 }
+templates:
+  appears:
+    text:
+      en: "Find {shown} in the regular script of this 1880 edition of Zhao Mengfu’s calligraphy. Read the columns from right to left and each column from top to bottom."
+      zh-Hans: 这是1880年刊印的赵孟頫《真草千字文》。从右往左看，每列从上往下读，找找楷书的“{shown}”。
+      zh-Hant: 這是1880年刊印的趙孟頫《真草千字文》。從右往左看，每列從上往下讀，找找楷書的「{shown}」。
+credit:
+  author: 趙孟頫 (1254–1322)
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3AWUL-chi06_02774_%E7%9C%9E%E8%8D%89%E5%8D%83%E5%AD%97%E6%96%87.pdf?page=8
+  width: 1800
+  height: 1198

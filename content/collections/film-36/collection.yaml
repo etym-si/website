@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../../_schema/collection.schema.json
 id: film-36
 system: han
-title: { en: Thirty-Six Characters, zh-Hans: 三十六个字, zh-Hant: 三十六個字 }
+title: { en: 36 Starter Characters, zh-Hans: 36字启蒙冒险, zh-Hant: 36字啟蒙冒險 }
 featured: [ 日, 马, 山, 鸟, 象, 木 ]
 units:
   - n: 1

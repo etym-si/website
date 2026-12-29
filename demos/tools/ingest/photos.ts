@@ -17,14 +17,17 @@ export interface PhotoJob { id: string; title: string; file: string; refresh: bo
 export interface PhotoResult { id: string; error?: string; author?: string; license?: string; page?: string; width?: number; height?: number }
 
 export function selectArtifacts(content: ContentSet, ids: string[], refresh: boolean): ArtifactDoc[] {
+  // A whole-document thumbnail would silently move every circle onto the cover.
+  const isPage = (a: ArtifactDoc) => /\.pdf$/i.test(a.data.image.commons);
   if (ids.length) {
     return ids.map((id) => {
       const a = content.artifacts.get(id);
       if (!a) throw new Error(`unknown artifact ${id}`);
+      if (isPage(a)) throw new Error(`${id}: extract the cited page and review its marks manually`);
       return a;
     });
   }
-  return [...content.artifacts.values()].filter((a) => refresh || !existsSync(a.photoAbs) || !a.data.credit);
+  return [...content.artifacts.values()].filter((a) => !isPage(a) && (refresh || !existsSync(a.photoAbs) || !a.data.credit));
 }
 
 export const photoJobs = (artifacts: ArtifactDoc[], refresh: boolean): PhotoJob[] =>

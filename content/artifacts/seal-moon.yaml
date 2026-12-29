@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../_schema/artifact.schema.json
+id: seal-moon
+kind: book
+stage: han.seal
+title:
+  en: Shuowen Jiezi — 月
+  zh-Hans: 《说文解字》卷七上 · 月
+  zh-Hant: 《說文解字》卷七上 · 月
+image:
+  file: seal-moon.jpg
+  commons: "File:說文解字卷七上~卷七下.pdf"
+occurrences:
+  - sign: han/月
+    text:
+      en: Look near the top center of the page for the small seal form of 月 (“moon”). The smaller writing below it explains the character.
+      zh-Hans: 在页面上方靠近中间的位置找找小篆“月”。下面的小字是对这个字的解释。
+      zh-Hant: 在頁面上方靠近中間的位置找找小篆「月」。下面的小字是對這個字的解釋。
+    marks:
+      - box: [0.5162, 0.0608, 0.1078, 0.1175]
+credit:
+  author: 許慎
+  license: Public domain
+  page: https://commons.wikimedia.org/wiki/File%3A%E8%AA%AA%E6%96%87%E8%A7%A3%E5%AD%97%E5%8D%B7%E4%B8%83%E4%B8%8A~%E5%8D%B7%E4%B8%83%E4%B8%8B.pdf?page=21
+  width: 835
+  height: 1200

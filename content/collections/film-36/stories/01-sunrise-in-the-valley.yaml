@@ -21,18 +21,21 @@ script:
       en: "Look! Behind the eastern ridge, a warm red sun begins to climb: 日!"
       zh-Hans: 看呀！东边的山脊后面，一轮红彤彤的太阳慢慢爬了上来：“日”！
       zh-Hant: 看呀！東邊的山脊後面，一輪紅彤彤的太陽慢慢爬了上來：「日」！
-  - { do: place, actor: sun, at: [ 330, 330 ], size: 120, back: true }
-  - { do: draw, actor: sun, glyph: { sign: 日, stage: oracle }, ms: 1200, color: "#b8321f" }
+  - { do: place, actor: sun, at: [ 418, 363 ], size: 152, back: true }
   - do: together
     steps:
-      - { do: wash, actor: sun, color: "#e8453c", size: 150, opacity: 0.55 }
-      - { do: bg, tone: dawn, ms: 2600 }
-      - { do: move, actor: sun, to: [ 290, 115 ], ms: 3000, ease: "cubic-bezier(.3,0,.3,1)" }
+      - { do: picture, actor: sun, pic: 日, ms: 2800 }
+      - { do: bg, tone: dawn, ms: 3400 }
+      - { do: move, actor: sun, to: [ 310, 115 ], ms: 3900, ease: "cubic-bezier(.32,.12,.48,1)" }
+  - do: together
+    steps:
+      - { do: draw, actor: sun, glyph: { sign: 日, stage: oracle }, ms: 1500, color: "#a4361b" }
+      - { do: bg, tone: paper, ms: 1900 }
   - do: together
     steps:
       - tagSay: { actor: sun, sign: 日, dx: 120, dy: 125 }
-      - { do: bg, tone: paper, ms: 2200 }
-  - { do: ambient, actor: sun, motion: pulse }
+      - { do: clearPicture, actor: sun, ms: 1100 }
+      - { do: wash, actor: sun, color: "#ffad47", size: 158, opacity: 0.36, ms: 1200 }
   - narrate:
       en: "Warm sunlight melts the mountain snow, and a clear stream rushes down the valley: 水!"
       zh-Hans: 温暖的阳光融化了山顶的积雪，清澈的溪水顺着山谷哗哗流淌：“水”！
